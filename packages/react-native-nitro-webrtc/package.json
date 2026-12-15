@@ -43,6 +43,7 @@
     "android/fix-prefab.gradle",
     "android/src",
     "nitrogen/generated",
+    "app.plugin.js",
     "react-native.config.js",
     "Package.swift",
     "NitroWebRTC.podspec",
@@ -68,6 +69,7 @@
       "types": "./src/hooks/index.ts",
       "default": "./src/hooks/index.ts"
     },
+    "./app.plugin.js": "./app.plugin.js",
     "./package.json": "./package.json"
   },
   "imports": {

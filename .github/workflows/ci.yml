@@ -1,0 +1,117 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
+
+jobs:
+  js-and-native-tests:
+    name: Typecheck, Specs, Unit & C/C++ Sanitizer Tests
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Bun
+        uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: latest
+
+      - name: Install dependencies
+        run: bun install --frozen-lockfile
+
+      - name: Regenerate Nitrogen specs and verify clean git diff
+        run: |
+          bun run specs
+          git diff --exit-code
+          if [ -n "$(git status --porcelain)" ]; then
+            echo "Nitrogen generated output is stale. Run 'bun run specs' and commit the changes."
+            git status --short
+            exit 1
+          fi
+
+      - name: Typecheck packages and tests
+        run: bun run typecheck
+
+      - name: Run JavaScript/TypeScript test suite
+        run: bun run test
+
+      - name: Verify Expo CNG config plugins load cleanly in Node CommonJS
+        run: |
+          node -e "const p = require('./packages/react-native-nitro-webrtc/app.plugin.js'); if (typeof p !== 'function') process.exit(1);"
+          node -e "const p = require('./packages/react-native-nitro-webrtc-noise-suppression/app.plugin.js'); if (typeof p !== 'function') process.exit(1);"
+
+      - name: Run host C/C++ native tests (-Werror + ASan/UBSan)
+        run: |
+          clang --version
+          bun run test:native
+
+  apple-swiftpm-and-spi:
+    name: Apple SwiftPM Manifests & iOS Simulator SPI Compile
+    runs-on: macos-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Show Swift and Xcode versions
+        run: |
+          xcodebuild -version
+          swift --version
+
+      - name: Validate SwiftPM manifests across all 3 native packages
+        run: |
+          for pkg in \
+            packages/react-native-nitro-webrtc \
+            packages/react-native-nitro-webrtc-view \
+            packages/react-native-nitro-webrtc-noise-suppression
+          do
+            echo "Validating $pkg/Package.swift ..."
+            (cd "$pkg" && swift package dump-package > /dev/null)
+          done
+
+      - name: Compile NitroWebRTCSPI (C + Swift) for iOS Simulator
+        run: |
+          set -euo pipefail
+          OUT="$(mktemp -d)"
+          trap 'rm -rf "$OUT"' EXIT
+
+          CORE="packages/react-native-nitro-webrtc"
+          SDK="$(xcrun --sdk iphonesimulator --show-sdk-path)"
+
+          cat > "$OUT/module.modulemap" <<'EOF'
+          module NitroWebRTCSPIC {
+            umbrella "NitroWebRTCSPI"
+            export *
+          }
+          EOF
+          cp -R "$CORE/spi/c/include/NitroWebRTCSPI" "$OUT/NitroWebRTCSPI"
+
+          xcrun --sdk iphonesimulator clang \
+            -target arm64-apple-ios16.4-simulator \
+            -isysroot "$SDK" \
+            -std=c11 -Wall -Wextra -Werror \
+            -I"$CORE/spi/c/include" \
+            -c "$CORE/spi/c/NitroWebRTCSPIC.c" \
+            -o "$OUT/NitroWebRTCSPIC.o"
+
+          xcrun --sdk iphonesimulator swiftc \
+            -target arm64-apple-ios16.4-simulator \
+            -sdk "$SDK" \
+            -swift-version 5 \
+            -enable-upcoming-feature MemberImportVisibility \
+            -module-name NitroWebRTCSPI \
+            -I "$OUT" \
+            -emit-module -emit-object \
+            "$CORE/spi/swift/NitroWebRTCSPI.swift" \
+            -o "$OUT/NitroWebRTCSPI.o"

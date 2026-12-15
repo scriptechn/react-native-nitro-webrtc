@@ -39,6 +39,26 @@ bun add @scriptechn/react-native-nitro-webrtc-noise-suppression
 
 **Permissions.** iOS `Info.plist`: `NSCameraUsageDescription` and `NSMicrophoneUsageDescription`, plus `UIBackgroundModes` `audio` (and `voip`) for calls in the background. Android: `CAMERA`, `RECORD_AUDIO` and `BLUETOOTH_CONNECT` in your app manifest. `INTERNET`, `ACCESS_NETWORK_STATE` and `MODIFY_AUDIO_SETTINGS` are merged from the library.
 
+### Expo CNG Config Plugins (`expo prebuild`)
+
+Both the core engine and DeepFilterNet3 package ship zero-manual-config Expo config plugins (`app.plugin.js`) that configure iOS permissions/background modes/iOS 16.4 deployment target, Android manifest permissions + `android.buildFeatures.prefab=true` + `minSdkVersion >= 24`, and ProGuard/R8 rules idempotently:
+
+```ts
+// app.config.ts
+export default {
+  expo: {
+    plugins: [
+      ['@scriptechn/react-native-nitro-webrtc', {
+        cameraPermission: 'Allow video consultations to access your camera.',
+        microphonePermission: 'Allow video consultations to access your microphone.',
+        enableVoipBackgroundMode: false, // set true only when using PushKit VoIP ringing
+      }],
+      '@scriptechn/react-native-nitro-webrtc-noise-suppression',
+    ],
+  },
+}
+```
+
 ## Quick start
 
 ```tsx

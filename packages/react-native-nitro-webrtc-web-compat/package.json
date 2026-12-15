@@ -1,0 +1,75 @@
+{
+  "name": "@scriptechn/react-native-nitro-webrtc-web-compat",
+  "version": "0.1.0",
+  "description": "W3C WebRTC + mediasoup-client compatibility layer (RTCPeerConnection, MediaStream, mediaDevices, globals) for @scriptechn/react-native-nitro-webrtc",
+  "author": "Script Technical Solutions",
+  "license": "MIT",
+  "main": "./src/index.ts",
+  "module": "./src/index.ts",
+  "types": "./src/index.ts",
+  "react-native": "./src/index.ts",
+  "source": "./src/index.ts",
+  "publishConfig": {
+    "access": "public"
+  },
+  "homepage": "https://github.com/scriptechn/react-native-nitro-webrtc/tree/main/packages/react-native-nitro-webrtc-web-compat#readme",
+  "bugs": {
+    "url": "https://github.com/scriptechn/react-native-nitro-webrtc/issues"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/scriptechn/react-native-nitro-webrtc.git",
+    "directory": "packages/react-native-nitro-webrtc-web-compat"
+  },
+  "keywords": [
+    "react-native",
+    "nitro",
+    "webrtc",
+    "web-compat",
+    "rtcpeerconnection",
+    "w3c",
+    "mediasoup",
+    "mediasoup-client",
+    "shim"
+  ],
+  "files": [
+    "src",
+    "README.md",
+    "CHANGELOG.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "typecheck": "tsc --noEmit"
+  },
+  "exports": {
+    ".": {
+      "types": "./src/index.ts",
+      "default": "./src/index.ts"
+    },
+    "./globals": {
+      "types": "./src/globals.ts",
+      "default": "./src/globals.ts"
+    },
+    "./mediasoup": {
+      "types": "./src/mediasoup.ts",
+      "default": "./src/mediasoup.ts"
+    },
+    "./package.json": "./package.json"
+  },
+  "peerDependencies": {
+    "@scriptechn/react-native-nitro-webrtc": ">=0.1.0 <1.0.0",
+    "mediasoup-client": ">=3.7.0"
+  },
+  "peerDependenciesMeta": {
+    "mediasoup-client": {
+      "optional": true
+    }
+  },
+  "devDependencies": {
+    "@scriptechn/react-native-nitro-webrtc": "workspace:*",
+    "@types/sdp-transform": "catalog:",
+    "mediasoup-client": "catalog:",
+    "sdp-transform": "catalog:",
+    "typescript": "catalog:"
+  }
+}

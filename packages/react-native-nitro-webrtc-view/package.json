@@ -1,0 +1,91 @@
+{
+  "name": "@scriptechn/react-native-nitro-webrtc-view",
+  "version": "0.1.0",
+  "description": "Hardware-accelerated Fabric <RTCVideoView /> (AVSampleBufferDisplayLayer / EGL) for @scriptechn/react-native-nitro-webrtc",
+  "author": "Script Technical Solutions",
+  "license": "MIT",
+  "main": "./src/index.ts",
+  "module": "./src/index.ts",
+  "types": "./src/index.ts",
+  "react-native": "./src/index.ts",
+  "source": "./src/index.ts",
+  "publishConfig": {
+    "access": "public"
+  },
+  "homepage": "https://github.com/scriptechn/react-native-nitro-webrtc/tree/main/packages/react-native-nitro-webrtc-view#readme",
+  "bugs": {
+    "url": "https://github.com/scriptechn/react-native-nitro-webrtc/issues"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/scriptechn/react-native-nitro-webrtc.git",
+    "directory": "packages/react-native-nitro-webrtc-view"
+  },
+  "keywords": [
+    "react-native",
+    "nitro",
+    "webrtc",
+    "video-view",
+    "fabric",
+    "avsamplebufferdisplaylayer",
+    "egl"
+  ],
+  "files": [
+    "src",
+    "ios",
+    "android/build.gradle",
+    "android/gradle.properties",
+    "android/CMakeLists.txt",
+    "android/src",
+    "nitrogen/generated",
+    "react-native.config.js",
+    "Package.swift",
+    "NitroWebRTCView.podspec",
+    "nitro.json",
+    "README.md",
+    "CHANGELOG.md",
+    "LICENSE",
+    "!**/.build",
+    "!**/.swiftpm",
+    "!android/build",
+    "!android/.cxx"
+  ],
+  "scripts": {
+    "specs": "nitrogen",
+    "typecheck": "tsc --noEmit"
+  },
+  "exports": {
+    ".": {
+      "types": "./src/index.ts",
+      "default": "./src/index.ts"
+    },
+    "./package.json": "./package.json"
+  },
+  "imports": {
+    "#nitro/*": "./nitrogen/generated/shared/javascript/*.cjs"
+  },
+  "peerDependencies": {
+    "@scriptechn/react-native-nitro-webrtc": ">=0.1.0 <1.0.0",
+    "react": ">=19.0.0",
+    "react-native": ">=0.88.0",
+    "react-native-nitro-modules": ">=1.0.0-alpha.nightly.138.g43e09c161101"
+  },
+  "devDependencies": {
+    "@scriptechn/react-native-nitro-webrtc": "workspace:*",
+    "@types/react": "catalog:",
+    "@types/react-test-renderer": "catalog:",
+    "nitrogen": "catalog:",
+    "react": "catalog:",
+    "react-native": "catalog:",
+    "react-native-nitro-modules": "catalog:",
+    "react-test-renderer": "catalog:",
+    "typescript": "catalog:"
+  },
+  "swiftpmConfig": {
+    "name": "NitroWebRTCView",
+    "dependencies": [
+      "react-native-nitro-modules",
+      "@scriptechn/react-native-nitro-webrtc"
+    ]
+  }
+}

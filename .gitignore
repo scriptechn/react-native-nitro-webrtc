@@ -1,0 +1,27 @@
+node_modules/
+.nitro/
+.build/
+.swiftpm/
+DerivedData/
+*.xcresult
+*.xcuserstate
+apps/example/android/.gradle/
+apps/example/android/app/build/
+apps/example/android/build/
+apps/example/android/local.properties
+.DS_Store
+*.log
+dist/
+coverage/
+
+__pycache__/
+*.pyc
+
+# Native build output
+android/build/
+android/.cxx/
+android/.gradle/
+packages/*/android/build/
+packages/*/android/.cxx/
+packages/*/apple/DeepFilterNet.xcframework/
+packages/*/android/libs/

@@ -1,0 +1,43 @@
+# @scriptechn/react-native-nitro-webrtc-view
+
+## 0.1.0
+
+- **React Native 0.88+ port.** Published as `@scriptechn/react-native-nitro-webrtc-view`. The view is now a Nitro `HybridView`, rendered with Fabric through nitrogen's generated host component.
+- `<RTCVideoView />` takes React Native `ViewProps` (`style`, `testID`, accessibility), `track` or `trackId`, `mirror`, `objectFit`, `androidRenderMode`, `onFirstFrameRendered` and `onVideoSizeChanged`. Its `ref` is an `RTCVideoViewRef` with `captureFrameToFile()` and `hybridView`. Callbacks reach native with a stable identity.
+- The Swift and Kotlin hybrid views are thin wrappers around the unchanged `SampleBufferVideoView` (iOS) and `RTCVideoHostView` (Android) renderers. `onDropView()` detaches the video sink and callbacks, `prepareForRecycle()` resets the props, and `dispose()` does the final teardown. The iOS renderer only changed its dispatch queue label.
+- NitroUI-only props (`layout`, gesture recognizers, children) are gone. Use React Native layout and wrapper views.
+- iOS builds through React Native SwiftPM (`NitroWebRTCSPI` from the core package). Android links the core project, with no copy of the SPI.
+
+## Earlier releases, as `nitro-ui-webrtc-view` for NitroUI
+
+### 0.2.0
+
+#### Breaking
+
+- **Picture-in-Picture is removed.** The `enablePiP` prop and the `startPiP()` and `stopPiP()` methods are gone. Delete them from your code. Picture-in-Picture belongs to a call-level plugin built on `NitroWebRTCSPI`, and no such plugin ships yet.
+
+#### Changed
+
+- The view is now only a renderer: `<RTCVideoView />` and `captureFrameToFile()`.
+- On iOS the view always stops receiving frames when it leaves the window and starts again when it returns.
+
+### 0.1.1
+
+- Published via tokenless GitHub Actions OIDC Trusted Publishing with SLSA v1 provenance (no runtime or API changes from `0.1.0`).
+
+### 0.1.0
+
+First public release. A native `<RTCVideoView />` for NitroUI that draws `nitro-ui-webrtc` video tracks.
+
+#### Highlights
+
+- **One component.** `<RTCVideoView track={videoTrack} />` with `mirror`, `objectFit` (`cover` or `contain`), `onFirstFrameRendered` and `onVideoSizeChanged`.
+- **Picture-in-Picture.** `startPiP()` and `stopPiP()` on the view ref. On iOS, `enablePiP` also floats the video by itself when the app is left mid-call.
+- **Snapshots.** `captureFrameToFile()` writes the frame on screen to a PNG and resolves with its path.
+- **iOS renderer.** `AVSampleBufferDisplayLayer` fed from a serial render queue that always shows the latest frame, with a zero-copy path for hardware-decoded frames.
+- **Android renderer.** `TextureView` (default) or `SurfaceView`, chosen with `androidRenderMode`, drawing on the EGL context shared with the core engine.
+
+#### Platform notes
+
+- On Android, `startPiP()` puts the whole Activity into Picture-in-Picture (API 26+), `stopPiP()` resolves without doing anything, and `enablePiP` has no effect. The Activity must declare `android:supportsPictureInPicture="true"`.
+- `captureFrameToFile()` rejects until the view has drawn its first frame.

@@ -1,0 +1,141 @@
+buildscript {
+  repositories {
+    google()
+    mavenCentral()
+  }
+
+  dependencies {
+    classpath "com.android.tools.build:gradle:9.3.1"
+  }
+}
+
+def reactNativeArchitectures() {
+  def value = rootProject.getProperties().get("reactNativeArchitectures")
+  return value ? value.split(",") : ["armeabi-v7a", "x86", "x86_64", "arm64-v8a"]
+}
+
+apply plugin: "com.android.library"
+apply plugin: "org.jetbrains.kotlin.android"
+apply from: "../nitrogen/generated/android/NitroWebRTCView+autolinking.gradle"
+
+apply plugin: "com.facebook.react"
+
+def getExtOrDefault(name) {
+  return rootProject.ext.has(name) ? rootProject.ext.get(name) : project.properties["NitroWebRTCView_" + name]
+}
+
+def getExtOrIntegerDefault(name) {
+  return rootProject.ext.has(name) ? rootProject.ext.get(name) : (project.properties["NitroWebRTCView_" + name]).toInteger()
+}
+
+// The core (@scriptechn/react-native-nitro-webrtc) provides the Kotlin NitroWebRTCSPI facade, the shared
+// EglBase and Chromium's org.webrtc classes (as an `api` dependency). Find its Gradle project by package
+// folder, so this works with React Native autolinking (`:scriptechn_react-native-nitro-webrtc`) and custom names.
+def nitroWebRtcCoreProject = rootProject.allprojects.find { p ->
+  p != project && p.projectDir.name == "android" && p.projectDir.parentFile?.name == "react-native-nitro-webrtc"
+} ?: rootProject.findProject(":scriptechn_react-native-nitro-webrtc")
+if (nitroWebRtcCoreProject == null) {
+  throw new GradleException(
+    "@scriptechn/react-native-nitro-webrtc-view requires @scriptechn/react-native-nitro-webrtc. " +
+      "Install it and rebuild so React Native autolinking adds its Gradle project."
+  )
+}
+
+android {
+  namespace "com.margelo.nitro.webrtcview"
+
+  ndkVersion getExtOrDefault("ndkVersion")
+  compileSdkVersion getExtOrIntegerDefault("compileSdkVersion")
+
+  defaultConfig {
+    minSdkVersion getExtOrIntegerDefault("minSdkVersion")
+    targetSdkVersion getExtOrIntegerDefault("targetSdkVersion")
+
+    externalNativeBuild {
+      cmake {
+        cppFlags "-frtti -fexceptions -Wall -Wextra -fstack-protector-all"
+        arguments "-DANDROID_STL=c++_shared",
+          "-DANDROID_SUPPORT_FLEXIBLE_PAGE_SIZES=ON",
+          "-DNITRO_WEBRTC_PREFAB_PACKAGE=${nitroWebRtcCoreProject.name}".toString()
+        abiFilters (*reactNativeArchitectures())
+
+        buildTypes {
+          debug {
+            cppFlags "-O1 -g"
+          }
+          release {
+            cppFlags "-O2"
+          }
+        }
+      }
+    }
+  }
+
+  externalNativeBuild {
+    cmake {
+      path "CMakeLists.txt"
+    }
+  }
+
+  packagingOptions {
+    excludes = [
+            "META-INF",
+            "META-INF/**",
+            "**/libc++_shared.so",
+            "**/libNitroModules.so",
+            "**/libNitroWebRTCSPI.so",
+            "**/libfbjni.so",
+            "**/libjsi.so",
+            "**/libfolly_json.so",
+            "**/libfolly_runtime.so",
+            "**/libglog.so",
+            "**/libhermes.so",
+            "**/libhermes-executor-debug.so",
+            "**/libhermes_executor.so",
+            "**/libreactnative.so",
+            "**/libreactnativejni.so",
+            "**/libturbomodulejsijni.so",
+            "**/libreact_nativemodule_core.so",
+            "**/libjscexecutor.so"
+    ]
+  }
+
+  buildFeatures {
+    prefab true
+  }
+
+  buildTypes {
+    release {
+      minifyEnabled false
+    }
+  }
+
+  lintOptions {
+    disable "GradleCompatible"
+  }
+
+  compileOptions {
+    sourceCompatibility JavaVersion.VERSION_1_8
+    targetCompatibility JavaVersion.VERSION_1_8
+  }
+
+  sourceSets {
+    main {
+      java.srcDirs += ["${project.buildDir}/generated/source/codegen/java"]
+    }
+  }
+}
+
+repositories {
+  mavenCentral()
+  google()
+}
+
+dependencies {
+  // The React Native Gradle plugin supplies the version.
+  implementation "com.facebook.react:react-android"
+  implementation project(":react-native-nitro-modules")
+  // Kotlin NitroWebRTCSPI facade + org.webrtc (EglBase, EglRenderer, SurfaceViewRenderer, VideoFrame).
+  implementation project(nitroWebRtcCoreProject.path)
+  implementation "androidx.annotation:annotation:1.9.1"
+}

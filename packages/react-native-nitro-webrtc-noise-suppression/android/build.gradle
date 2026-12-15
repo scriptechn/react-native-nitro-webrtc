@@ -1,0 +1,307 @@
+import java.io.RandomAccessFile
+import java.nio.channels.FileLock
+import java.security.MessageDigest
+
+buildscript {
+  repositories {
+    google()
+    mavenCentral()
+  }
+
+  dependencies {
+    classpath "com.android.tools.build:gradle:9.3.1"
+  }
+}
+
+def reactNativeArchitectures() {
+  def value = rootProject.getProperties().get("reactNativeArchitectures")
+  return value ? value.split(",") : ["armeabi-v7a", "x86", "x86_64", "arm64-v8a"]
+}
+
+apply plugin: "com.android.library"
+apply plugin: "org.jetbrains.kotlin.android"
+apply from: "../nitrogen/generated/android/NitroWebRTCNoiseSuppression+autolinking.gradle"
+
+apply plugin: "com.facebook.react"
+
+def getExtOrDefault(name) {
+  return rootProject.ext.has(name) ? rootProject.ext.get(name) : project.properties["NitroWebRTCNoiseSuppression_" + name]
+}
+
+def getExtOrIntegerDefault(name) {
+  return rootProject.ext.has(name) ? rootProject.ext.get(name) : (project.properties["NitroWebRTCNoiseSuppression_" + name]).toInteger()
+}
+
+// ---------------------------------------------------------------------------------------------
+// The core (@scriptechn/react-native-nitro-webrtc) publishes libNitroWebRTCSPI.so through Prefab
+// under its Gradle project name. Find that project by its package folder, so this works with
+// React Native autolinking (`:scriptechn_react-native-nitro-webrtc`) and with custom names.
+// ---------------------------------------------------------------------------------------------
+def nitroWebRtcCoreProject = rootProject.allprojects.find { p ->
+  p != project && p.projectDir.name == "android" && p.projectDir.parentFile?.name == "react-native-nitro-webrtc"
+} ?: rootProject.findProject(":scriptechn_react-native-nitro-webrtc")
+if (nitroWebRtcCoreProject == null) {
+  throw new GradleException(
+    "@scriptechn/react-native-nitro-webrtc-noise-suppression requires @scriptechn/react-native-nitro-webrtc. " +
+      "Install it and rebuild so React Native autolinking adds its Gradle project."
+  )
+}
+
+// ---------------------------------------------------------------------------------------------
+// Prebuilt DeepFilterNet3 static libraries (`libdf.a` for arm64-v8a, armeabi-v7a, x86_64;
+// default ~8 MB DeepFilterNet3_onnx model, MIT/Apache-2.0).
+// Downloaded once into Gradle's user cache, verified by SHA-256, and passed to CMake via
+// `-DNITRO_DEEPFILTERNET_LIB_DIR=...` so `android/CMakeLists.txt` links `libdf.a`.
+//
+// Overrides:
+//   -PnitroDeepFilterNetLibDir=/path/to/android-libs  (use local prebuilt `libdf.a` directory)
+//   -PnitroDeepFilterNetDisabled=true                 (build stub without neural backend)
+// ---------------------------------------------------------------------------------------------
+def nitroDfTag = "deepfilternet-0.5.7-dfn3.1"
+def nitroDfUrl = "https://github.com/qusaieilouti99/nitro-ui-webrtc/releases/download/${nitroDfTag}/deepfilternet-android-libs.tar.gz"
+def nitroDfSha256 = "6ef1875a1e3128a17b3343c218155cd8e3948625d7d8ea130d722d33a3298541"
+def nitroDfShortSha = nitroDfSha256.take(12)
+
+def nitroDfDisabled = (findProperty("nitroDeepFilterNetDisabled") ?: "false").toString().trim().toBoolean()
+def nitroDfCustomDir = (findProperty("nitroDeepFilterNetLibDir") ?: "").toString().trim()
+def nitroDfResolvedDir = null
+
+if (!nitroDfDisabled) {
+  if (!nitroDfCustomDir.isEmpty()) {
+    nitroDfResolvedDir = file(nitroDfCustomDir)
+  } else {
+    def cacheDir = new File(gradle.gradleUserHomeDir, "caches/scriptechn-react-native-nitro-webrtc-noise-suppression")
+    def archiveFile = new File(cacheDir, "${nitroDfTag}-${nitroDfShortSha}.tar.gz")
+    def extractDir = new File(cacheDir, "extracted-${nitroDfTag}-${nitroDfShortSha}")
+    def readyMarker = new File(extractDir, ".ready")
+    def lockFile = new File(cacheDir, "${nitroDfTag}-${nitroDfShortSha}.lock")
+
+    def computeSha256 = { File targetFile ->
+      def digest = MessageDigest.getInstance("SHA-256")
+      targetFile.withInputStream { stream ->
+        byte[] buffer = new byte[65536]
+        int read
+        while ((read = stream.read(buffer)) != -1) {
+          digest.update(buffer, 0, read)
+        }
+      }
+      digest.digest().collect { String.format("%02x", it) }.join()
+    }
+
+    def isCacheReady = {
+      readyMarker.isFile() &&
+        readyMarker.text.trim() == nitroDfSha256 &&
+        new File(extractDir, "arm64-v8a/libdf.a").isFile() &&
+        archiveFile.isFile() &&
+        archiveFile.length() > 0L
+    }
+
+    if (!isCacheReady()) {
+      cacheDir.mkdirs()
+      def lockRaf = new RandomAccessFile(lockFile, "rw")
+      def lockChannel = lockRaf.channel
+      FileLock fileLock = null
+      try {
+        fileLock = lockChannel.lock()
+        if (!isCacheReady()) {
+          if (!archiveFile.isFile() || computeSha256(archiveFile) != nitroDfSha256) {
+            if (gradle.startParameter.offline) {
+              throw new GradleException(
+                "Gradle is running in offline mode and cached DeepFilterNet3 archive is missing at " +
+                  "${archiveFile}. Run once online, pass -PnitroDeepFilterNetLibDir=<path>, or set -PnitroDeepFilterNetDisabled=true."
+              )
+            }
+            def tmpFile = new File(cacheDir, "${archiveFile.name}.${System.nanoTime()}.tmp")
+            logger.lifecycle("Downloading DeepFilterNet3 Android staticlibs (${nitroDfTag})...")
+            HttpURLConnection conn = null
+            try {
+              def currentUrl = new URL(nitroDfUrl)
+              def maxRedirects = 10
+              def redirectCount = 0
+              while (true) {
+                conn = (HttpURLConnection) currentUrl.openConnection()
+                conn.instanceFollowRedirects = false
+                conn.connectTimeout = 30_000
+                conn.readTimeout = 180_000
+                conn.connect()
+                def code = conn.responseCode
+                if (code in [301, 302, 303, 307, 308]) {
+                  if (redirectCount >= maxRedirects) {
+                    throw new GradleException("Too many HTTP redirects while downloading ${nitroDfUrl}.")
+                  }
+                  def nextLocation = conn.getHeaderField("Location")
+                  if (!nextLocation) {
+                    throw new GradleException("HTTP ${code} redirect missing Location header for ${nitroDfUrl}.")
+                  }
+                  currentUrl = new URL(conn.URL, nextLocation)
+                  conn.disconnect()
+                  conn = null
+                  redirectCount++
+                  continue
+                }
+                if (code != 200) {
+                  throw new GradleException("Failed to download ${nitroDfUrl} (HTTP ${code}).")
+                }
+                break
+              }
+              conn.inputStream.withCloseable { input ->
+                tmpFile.withOutputStream { output -> output << input }
+              }
+              def actualSha = computeSha256(tmpFile)
+              if (actualSha != nitroDfSha256) {
+                tmpFile.delete()
+                throw new GradleException(
+                  "SHA-256 mismatch for ${nitroDfUrl}: expected ${nitroDfSha256}, got ${actualSha}."
+                )
+              }
+              if (!tmpFile.renameTo(archiveFile)) {
+                archiveFile.bytes = tmpFile.bytes
+                tmpFile.delete()
+              }
+            } finally {
+              if (conn != null) {
+                try { conn.disconnect() } catch (Throwable ignored) {}
+              }
+              if (tmpFile.exists()) tmpFile.delete()
+            }
+          }
+
+          def tmpExtract = new File(cacheDir, "extract-tmp-${System.nanoTime()}")
+          tmpExtract.mkdirs()
+          try {
+            copy {
+              from tarTree(resources.gzip(archiveFile))
+              into tmpExtract
+            }
+            if (!new File(tmpExtract, "arm64-v8a/libdf.a").isFile()) {
+              throw new GradleException(
+                "Extracted DeepFilterNet3 archive (${nitroDfTag}) is missing arm64-v8a/libdf.a."
+              )
+            }
+            new File(tmpExtract, ".ready").text = nitroDfSha256
+            if (extractDir.exists()) extractDir.deleteDir()
+            if (!tmpExtract.renameTo(extractDir)) {
+              throw new GradleException("Failed to move extracted DeepFilterNet3 libs to ${extractDir}")
+            }
+          } finally {
+            if (tmpExtract.exists()) tmpExtract.deleteDir()
+          }
+        }
+      } finally {
+        if (fileLock != null) {
+          try { fileLock.release() } catch (Throwable ignored) {}
+        }
+        try { lockChannel.close() } catch (Throwable ignored) {}
+        try { lockRaf.close() } catch (Throwable ignored) {}
+      }
+    }
+    nitroDfResolvedDir = extractDir
+  }
+}
+
+def nitroCmakeArguments = [
+  "-DANDROID_STL=c++_shared",
+  "-DANDROID_SUPPORT_FLEXIBLE_PAGE_SIZES=ON",
+  "-DNITRO_WEBRTC_PREFAB_PACKAGE=${nitroWebRtcCoreProject.name}".toString(),
+]
+if (nitroDfResolvedDir != null) {
+  nitroCmakeArguments << "-DNITRO_DEEPFILTERNET_LIB_DIR=${nitroDfResolvedDir.absolutePath}".toString()
+}
+
+android {
+  namespace "com.margelo.nitro.webrtcns"
+
+  ndkVersion getExtOrDefault("ndkVersion")
+  compileSdkVersion getExtOrIntegerDefault("compileSdkVersion")
+
+  defaultConfig {
+    minSdkVersion getExtOrIntegerDefault("minSdkVersion")
+    targetSdkVersion getExtOrIntegerDefault("targetSdkVersion")
+
+    externalNativeBuild {
+      cmake {
+        cppFlags "-frtti -fexceptions -Wall -Wextra -fstack-protector-all"
+        arguments(*nitroCmakeArguments)
+        abiFilters (*reactNativeArchitectures())
+
+        buildTypes {
+          debug {
+            cppFlags "-O1 -g"
+          }
+          release {
+            cppFlags "-O2"
+          }
+        }
+      }
+    }
+  }
+
+  externalNativeBuild {
+    cmake {
+      path "CMakeLists.txt"
+    }
+  }
+
+  packagingOptions {
+    excludes = [
+            "META-INF",
+            "META-INF/**",
+            "**/libc++_shared.so",
+            "**/libNitroModules.so",
+            // Imported from the core through Prefab and shipped by the core only (same as libNitroModules.so),
+            // which avoids duplicate lib/<abi>/libNitroWebRTCSPI.so entries when the app merges native libs.
+            "**/libNitroWebRTCSPI.so",
+            "**/libfbjni.so",
+            "**/libjsi.so",
+            "**/libfolly_json.so",
+            "**/libfolly_runtime.so",
+            "**/libglog.so",
+            "**/libhermes.so",
+            "**/libhermes-executor-debug.so",
+            "**/libhermes_executor.so",
+            "**/libreactnative.so",
+            "**/libreactnativejni.so",
+            "**/libturbomodulejsijni.so",
+            "**/libreact_nativemodule_core.so",
+            "**/libjscexecutor.so"
+    ]
+  }
+
+  buildFeatures {
+    prefab true
+  }
+
+  buildTypes {
+    release {
+      minifyEnabled false
+    }
+  }
+
+  lintOptions {
+    disable "GradleCompatible"
+  }
+
+  compileOptions {
+    sourceCompatibility JavaVersion.VERSION_1_8
+    targetCompatibility JavaVersion.VERSION_1_8
+  }
+
+  sourceSets {
+    main {
+      java.srcDirs += ["${project.buildDir}/generated/source/codegen/java"]
+    }
+  }
+}
+
+repositories {
+  mavenCentral()
+  google()
+}
+
+dependencies {
+  // The React Native Gradle plugin supplies the version.
+  implementation "com.facebook.react:react-android"
+  implementation project(":react-native-nitro-modules")
+  // Prefab: libNitroWebRTCSPI.so + NitroWebRTCSPI C headers.
+  implementation project(nitroWebRtcCoreProject.path)
+}

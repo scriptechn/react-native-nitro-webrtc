@@ -1,0 +1,378 @@
+import java.io.RandomAccessFile
+import java.nio.channels.FileLock
+import java.security.MessageDigest
+import java.util.zip.ZipFile
+
+buildscript {
+  repositories {
+    google()
+    mavenCentral()
+  }
+
+  dependencies {
+    classpath "com.android.tools.build:gradle:9.3.1"
+  }
+}
+
+def reactNativeArchitectures() {
+  def value = rootProject.getProperties().get("reactNativeArchitectures")
+  return value ? value.split(",") : ["armeabi-v7a", "x86", "x86_64", "arm64-v8a"]
+}
+
+if (rootProject.findProperty("newArchEnabled")?.toString() == "false") {
+  throw new GradleException("@scriptechn/react-native-nitro-webrtc requires the React Native New Architecture. Set newArchEnabled=true in gradle.properties.")
+}
+
+apply plugin: "com.android.library"
+apply plugin: "org.jetbrains.kotlin.android"
+apply from: "../nitrogen/generated/android/NitroWebRTC+autolinking.gradle"
+apply from: "./fix-prefab.gradle"
+
+apply plugin: "com.facebook.react"
+
+def getExtOrDefault(name) {
+  return rootProject.ext.has(name) ? rootProject.ext.get(name) : project.properties["NitroWebRTC_" + name]
+}
+
+def getExtOrIntegerDefault(name) {
+  return rootProject.ext.has(name) ? rootProject.ext.get(name) : (project.properties["NitroWebRTC_" + name]).toInteger()
+}
+
+// ---------------------------------------------------------------------------------------------
+// Chromium WebRTC M159 AAR with ABI-stable FrameCryptor v2 (NWC1), FrameTransformer v1 (NWT1)
+// and AudioBridge v1 (NWA1) hooks.
+//
+// Downloaded once into Gradle's user cache, verified by SHA-256, and unpacked into classes.jar +
+// jniLibs so the library builds under FAIL_ON_PROJECT_REPOS without AGP's `hasLocalAarDeps` error.
+//
+// Air-gapped CI and enterprise mirrors can replace the GitHub Releases download with:
+//   -PnitroWebRtcMavenCoord=com.example:libwebrtc:M159-e2ee
+// ---------------------------------------------------------------------------------------------
+def nitroWebRtcVersion = "159.8154.2"
+def nitroWebRtcUrl = "https://github.com/qusaieilouti99/nitro-ui-webrtc-xcframework/releases/download/${nitroWebRtcVersion}/libwebrtc.aar"
+def nitroWebRtcSha256 = "4d809cb3d739e77bfeea141bd02615e7d13f7e2129d418b4e3774db3290158e1"
+def nitroShortSha = nitroWebRtcSha256.take(12)
+
+def nitroWebRtcAndroidDir = (buildscript.sourceFile ?: file(".")).parentFile
+def nitroConsumerProguard = new File(nitroWebRtcAndroidDir, "consumer-rules.pro")
+def nitroWebRtcMavenCoord = (findProperty("nitroWebRtcMavenCoord") ?: "").toString().trim()
+
+def nitroClassesJar = null
+def nitroJniDir = null
+
+if (nitroWebRtcMavenCoord.isEmpty()) {
+  def nitroCacheDir = new File(gradle.gradleUserHomeDir, "caches/scriptechn-react-native-nitro-webrtc")
+  def nitroWebRtcAar = new File(nitroCacheDir, "libwebrtc-${nitroWebRtcVersion}-${nitroShortSha}.aar")
+  def nitroExtractDir = new File(nitroCacheDir, "extracted-${nitroWebRtcVersion}-${nitroShortSha}")
+  nitroClassesJar = new File(nitroExtractDir, "classes.jar")
+  nitroJniDir = new File(nitroExtractDir, "jni")
+  def nitroReadyMarker = new File(nitroExtractDir, ".ready")
+  def nitroLockFile = new File(nitroCacheDir, "libwebrtc-${nitroWebRtcVersion}-${nitroShortSha}.lock")
+
+  def computeSha256 = { File targetFile ->
+    def digest = MessageDigest.getInstance("SHA-256")
+    targetFile.withInputStream { stream ->
+      byte[] buffer = new byte[65536]
+      int read
+      while ((read = stream.read(buffer)) != -1) {
+        digest.update(buffer, 0, read)
+      }
+    }
+    digest.digest().collect { String.format("%02x", it) }.join()
+  }
+
+  def isCacheReady = {
+    nitroReadyMarker.isFile() &&
+      nitroReadyMarker.text.trim() == nitroWebRtcSha256 &&
+      nitroClassesJar.isFile() &&
+      nitroJniDir.isDirectory() &&
+      nitroWebRtcAar.isFile() &&
+      nitroWebRtcAar.length() > 0L
+  }
+
+  // Fast path: avoid re-hashing the cached AAR or contending on file locks once ready.
+  if (!isCacheReady()) {
+    nitroCacheDir.mkdirs()
+    def lockRaf = new RandomAccessFile(nitroLockFile, "rw")
+    def lockChannel = lockRaf.channel
+    FileLock fileLock = null
+    try {
+      fileLock = lockChannel.lock()
+
+      // Re-check inside the lock in case a concurrent Gradle worker just finished.
+      if (!isCacheReady()) {
+        if (!nitroWebRtcAar.isFile() || computeSha256(nitroWebRtcAar) != nitroWebRtcSha256) {
+          if (gradle.startParameter.offline) {
+            throw new GradleException(
+              "Gradle is running in offline mode and cached Chromium WebRTC AAR is missing or invalid at " +
+                "${nitroWebRtcAar}. Run once online to populate the cache, or pass -PnitroWebRtcMavenCoord=<group:artifact:version>."
+            )
+          }
+
+          def tmpFile = new File(nitroCacheDir, "${nitroWebRtcAar.name}.${System.nanoTime()}.tmp")
+          logger.lifecycle("Downloading pure upstream Chromium WebRTC Android AAR (${nitroWebRtcVersion})...")
+          HttpURLConnection conn = null
+          try {
+            def currentUrl = new URL(nitroWebRtcUrl)
+            def maxRedirects = 10
+            def redirectCount = 0
+            while (true) {
+              conn = (HttpURLConnection) currentUrl.openConnection()
+              conn.instanceFollowRedirects = false
+              conn.connectTimeout = 30_000
+              conn.readTimeout = 120_000
+              conn.connect()
+              def code = conn.responseCode
+              if (code in [301, 302, 303, 307, 308]) {
+                if (redirectCount >= maxRedirects) {
+                  throw new GradleException(
+                    "Too many HTTP redirects (>${maxRedirects}) while downloading ${nitroWebRtcUrl}."
+                  )
+                }
+                def nextLocation = conn.getHeaderField("Location")
+                if (!nextLocation) {
+                  throw new GradleException(
+                    "HTTP ${code} redirect missing Location header while downloading ${nitroWebRtcUrl}."
+                  )
+                }
+                currentUrl = new URL(conn.URL, nextLocation)
+                conn.disconnect()
+                conn = null
+                redirectCount++
+                continue
+              }
+              if (code != 200) {
+                throw new GradleException("Failed to download ${nitroWebRtcUrl} (HTTP ${code}).")
+              }
+              break
+            }
+
+            conn.inputStream.withCloseable { input ->
+              tmpFile.withOutputStream { output -> output << input }
+            }
+            def actualSha = computeSha256(tmpFile)
+            if (actualSha != nitroWebRtcSha256) {
+              tmpFile.delete()
+              throw new GradleException(
+                "SHA-256 mismatch for ${nitroWebRtcUrl}: expected ${nitroWebRtcSha256}, got ${actualSha}."
+              )
+            }
+            if (!tmpFile.renameTo(nitroWebRtcAar)) {
+              nitroWebRtcAar.bytes = tmpFile.bytes
+              tmpFile.delete()
+            }
+          } finally {
+            if (conn != null) {
+              try { conn.disconnect() } catch (Throwable ignored) {}
+            }
+            if (tmpFile.exists()) tmpFile.delete()
+          }
+        }
+
+        def tmpExtract = new File(nitroCacheDir, "extract-tmp-${System.nanoTime()}")
+        tmpExtract.mkdirs()
+        try {
+          new ZipFile(nitroWebRtcAar).withCloseable { zip ->
+            zip.entries().each { entry ->
+              if (entry.isDirectory()) return
+              if (entry.name == "classes.jar" || entry.name.startsWith("jni/")) {
+                def outFile = new File(tmpExtract, entry.name)
+                outFile.parentFile.mkdirs()
+                zip.getInputStream(entry).withCloseable { input ->
+                  outFile.withOutputStream { output -> output << input }
+                }
+              }
+            }
+          }
+          // Verify extracted classes.jar ships jni_zero classes and required reflection/bridge targets.
+          def extractedJar = new File(tmpExtract, "classes.jar")
+          if (!extractedJar.isFile()) {
+            throw new GradleException("libwebrtc.aar (${nitroWebRtcVersion}) is missing classes.jar.")
+          }
+          new ZipFile(extractedJar).withCloseable { jarZip ->
+            def hasEntry = { String name -> jarZip.getEntry(name) != null }
+            if (hasEntry("org/jni_zero/NativeMethods.class")) {
+              def requiredJniClasses = [
+                "J/N.class",
+                "org/jni_zero/GEN_JNI.class",
+                "org/webrtc/PeerConnectionJni.class",
+                "org/webrtc/PeerConnectionFactoryJni.class",
+                "org/webrtc/RtpSenderJni.class",
+                "org/webrtc/RtpReceiverJni.class",
+                "org/webrtc/NativeLifecycleLock.class",
+              ]
+              def missing = requiredJniClasses.findAll { !hasEntry(it) }
+              if (!missing.isEmpty()) {
+                throw new GradleException(
+                  "libwebrtc.aar (${nitroWebRtcVersion}) classes.jar is missing required jni_zero classes: ${missing}"
+                )
+              }
+            }
+            def readClassBytes = { String entryName ->
+              def entry = jarZip.getEntry(entryName)
+              if (entry == null) {
+                throw new GradleException("libwebrtc.aar (${nitroWebRtcVersion}) is missing ${entryName}")
+              }
+              jarZip.getInputStream(entry).withCloseable { it.bytes }
+            }
+            def transceiverBytes = new String(readClassBytes("org/webrtc/RtpTransceiver.class"), "ISO-8859-1")
+            if (!transceiverBytes.contains("lifecycleLock") && !transceiverBytes.contains("nativeRtpTransceiver")) {
+              throw new GradleException(
+                "libwebrtc.aar (${nitroWebRtcVersion}) RtpTransceiver lacks both lifecycleLock and nativeRtpTransceiver."
+              )
+            }
+            def senderBytes = new String(readClassBytes("org/webrtc/RtpSender.class"), "ISO-8859-1")
+            if (!senderBytes.contains("setNitroFrameEncryptorBridge") || !senderBytes.contains("setNativeFrameTransformerPointer")) {
+              throw new GradleException(
+                "libwebrtc.aar (${nitroWebRtcVersion}) RtpSender is missing Nitro bridge hooks."
+              )
+            }
+            def factoryBytes = new String(readClassBytes("org/webrtc/PeerConnectionFactory.class"), "ISO-8859-1")
+            if (!factoryBytes.contains("setNitroAudioBridgePointer")) {
+              throw new GradleException(
+                "libwebrtc.aar (${nitroWebRtcVersion}) PeerConnectionFactory is missing NitroAudioBridge hook."
+              )
+            }
+          }
+          new File(tmpExtract, ".ready").text = nitroWebRtcSha256
+          if (nitroExtractDir.exists()) nitroExtractDir.deleteDir()
+          if (!tmpExtract.renameTo(nitroExtractDir)) {
+            throw new GradleException("Failed to move extracted WebRTC cache to ${nitroExtractDir}")
+          }
+        } finally {
+          if (tmpExtract.exists()) tmpExtract.deleteDir()
+        }
+      }
+    } finally {
+      if (fileLock != null) {
+        try { fileLock.release() } catch (Throwable ignored) {}
+      }
+      try { lockChannel.close() } catch (Throwable ignored) {}
+      try { lockRaf.close() } catch (Throwable ignored) {}
+    }
+  }
+}
+
+def nitroSpiHeadersDir = new File(nitroWebRtcAndroidDir, "../spi/c/include").canonicalFile
+
+android {
+  namespace "com.margelo.nitro.webrtc"
+
+  ndkVersion getExtOrDefault("ndkVersion")
+  compileSdkVersion getExtOrIntegerDefault("compileSdkVersion")
+
+  defaultConfig {
+    minSdkVersion getExtOrIntegerDefault("minSdkVersion")
+    targetSdkVersion getExtOrIntegerDefault("targetSdkVersion")
+    consumerProguardFiles nitroConsumerProguard
+
+    externalNativeBuild {
+      cmake {
+        cppFlags "-frtti -fexceptions -Wall -Wextra -fstack-protector-all"
+        arguments "-DANDROID_STL=c++_shared", "-DANDROID_SUPPORT_FLEXIBLE_PAGE_SIZES=ON"
+        abiFilters (*reactNativeArchitectures())
+        // Build both libraries; libNitroWebRTCSPI.so is also published through Prefab below.
+        targets "NitroWebRTC", "NitroWebRTCSPI"
+
+        buildTypes {
+          debug {
+            cppFlags "-O1 -g"
+          }
+          release {
+            cppFlags "-O2"
+          }
+        }
+      }
+    }
+  }
+
+  externalNativeBuild {
+    cmake {
+      path "CMakeLists.txt"
+    }
+  }
+
+  buildFeatures {
+    prefab true
+    // Publishes libNitroWebRTCSPI.so + its C headers as a Prefab package named after this Gradle project
+    // (React Native autolinking names it `scriptechn_react-native-nitro-webrtc`). Plugins import it with
+    // `find_package(<that name> REQUIRED CONFIG)` and link `<that name>::NitroWebRTCSPI`.
+    prefabPublishing true
+  }
+
+  prefab {
+    NitroWebRTCSPI {
+      headers nitroSpiHeadersDir.absolutePath
+    }
+  }
+
+  packagingOptions {
+    excludes = [
+            "META-INF",
+            "META-INF/**",
+            "**/libc++_shared.so",
+            "**/libNitroModules.so",
+            "**/libfbjni.so",
+            "**/libjsi.so",
+            "**/libfolly_json.so",
+            "**/libfolly_runtime.so",
+            "**/libglog.so",
+            "**/libhermes.so",
+            "**/libhermes-executor-debug.so",
+            "**/libhermes_executor.so",
+            "**/libreactnative.so",
+            "**/libreactnativejni.so",
+            "**/libturbomodulejsijni.so",
+            "**/libreact_nativemodule_core.so",
+            "**/libjscexecutor.so"
+    ]
+  }
+
+  buildTypes {
+    release {
+      minifyEnabled false
+    }
+  }
+
+  lintOptions {
+    disable "GradleCompatible"
+  }
+
+  compileOptions {
+    sourceCompatibility JavaVersion.VERSION_1_8
+    targetCompatibility JavaVersion.VERSION_1_8
+  }
+
+  sourceSets {
+    main {
+      java.srcDirs += ["${project.buildDir}/generated/source/codegen/java"]
+      if (nitroJniDir != null) {
+        jniLibs.srcDir(nitroJniDir)
+      }
+    }
+  }
+}
+
+repositories {
+  mavenCentral()
+  google()
+}
+
+dependencies {
+  // The React Native Gradle plugin supplies the version.
+  implementation "com.facebook.react:react-android"
+  implementation project(":react-native-nitro-modules")
+
+  // Chromium's org.webrtc Java API is part of this library's public (Kotlin SPI) surface, so plugins
+  // such as the video view get it transitively without declaring the engine themselves.
+  if (!nitroWebRtcMavenCoord.isEmpty()) {
+    api(nitroWebRtcMavenCoord)
+  } else {
+    api(files(nitroClassesJar))
+  }
+
+  implementation "androidx.annotation:annotation:1.9.1"
+  implementation "androidx.activity:activity:1.10.1"
+  implementation "androidx.core:core:1.16.0"
+  implementation "androidx.startup:startup-runtime:1.2.0"
+}

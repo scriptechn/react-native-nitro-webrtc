@@ -19,28 +19,5 @@ enum class AndroidRenderMode(@DoNotStrip @Keep val value: Int) {
   TEXTURE(0),
   SURFACE(1);
 
-  /**
-   * Get the String value this AndroidRenderMode represents.
-   */
-  val stringValue: String
-    get() =
-      when (this) {
-        TEXTURE -> "texture"
-        SURFACE -> "surface"
-      }
-
-  override fun toString(): String = stringValue
-
-  companion object {
-    /**
-     * Get a AndroidRenderMode for the given String value, or
-     * return `null` if the given value was invalid/unknown.
-     */
-    fun fromString(value: String): AndroidRenderMode? =
-      when (value) {
-        "texture" -> TEXTURE
-        "surface" -> SURFACE
-        else -> null
-      }
-  }
+  companion object
 }

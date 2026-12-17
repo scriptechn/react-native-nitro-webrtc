@@ -15,13 +15,13 @@ import com.facebook.proguard.annotations.DoNotStrip
  */
 @Suppress("ClassName")
 @DoNotStrip
-sealed class StatsValue private constructor(@DoNotStrip private val index: Int) {
+sealed class StatsValue {
   @DoNotStrip
-  data class First(@DoNotStrip val value: Boolean): StatsValue(0)
+  data class First(@DoNotStrip val value: Boolean): StatsValue()
   @DoNotStrip
-  data class Second(@DoNotStrip val value: String): StatsValue(1)
+  data class Second(@DoNotStrip val value: String): StatsValue()
   @DoNotStrip
-  data class Third(@DoNotStrip val value: Double): StatsValue(2)
+  data class Third(@DoNotStrip val value: Double): StatsValue()
 
   inline fun <reified T> asType(): T? {
     return when (this) {
@@ -63,15 +63,12 @@ sealed class StatsValue private constructor(@DoNotStrip private val index: Int) 
 
   companion object {
     @JvmStatic
-    @JvmName("createFirst")
     @DoNotStrip
     fun create(value: Boolean): StatsValue = First(value)
     @JvmStatic
-    @JvmName("createSecond")
     @DoNotStrip
     fun create(value: String): StatsValue = Second(value)
     @JvmStatic
-    @JvmName("createThird")
     @DoNotStrip
     fun create(value: Double): StatsValue = Third(value)
   }

@@ -12,8 +12,6 @@ import com.facebook.jni.HybridData
 import com.facebook.proguard.annotations.DoNotStrip
 import dalvik.annotation.optimization.FastNative
 import com.margelo.nitro.core.Promise
-import com.margelo.nitro.core.Callback
-import com.margelo.nitro.webrtc.HybridPeerConnection
 import com.margelo.nitro.core.HybridObject
 
 /**
@@ -32,23 +30,23 @@ abstract class HybridPeerConnectionSpec: HybridObject() {
   @get:DoNotStrip
   @get:Keep
   abstract val connectionState: PeerConnectionState
-
+  
   @get:DoNotStrip
   @get:Keep
   abstract val iceConnectionState: IceConnectionState
-
+  
   @get:DoNotStrip
   @get:Keep
   abstract val iceGatheringState: IceGatheringState
-
+  
   @get:DoNotStrip
   @get:Keep
   abstract val signalingState: SignalingState
-
+  
   @get:DoNotStrip
   @get:Keep
   abstract val localDescription: SessionDescription?
-
+  
   @get:DoNotStrip
   @get:Keep
   abstract val remoteDescription: SessionDescription?
@@ -57,95 +55,135 @@ abstract class HybridPeerConnectionSpec: HybridObject() {
   @DoNotStrip
   @Keep
   abstract fun createOffer(options: OfferOptions?): Promise<SessionDescription>
-
+  
   @DoNotStrip
   @Keep
   abstract fun createAnswer(options: AnswerOptions?): Promise<SessionDescription>
-
+  
   @DoNotStrip
   @Keep
   abstract fun setLocalDescription(description: SessionDescription?): Promise<Unit>
-
+  
   @DoNotStrip
   @Keep
   abstract fun setRemoteDescription(description: SessionDescription): Promise<Unit>
-
+  
   @DoNotStrip
   @Keep
   abstract fun addIceCandidate(candidate: IceCandidate): Promise<Unit>
-
+  
   @DoNotStrip
   @Keep
   abstract fun setConfiguration(configuration: RTCConfiguration): Unit
-
+  
   @DoNotStrip
   @Keep
   abstract fun restartIce(): Unit
-
+  
   @DoNotStrip
   @Keep
   abstract fun getStats(track: HybridMediaStreamTrackSpec?): Promise<RTCStatsReport>
-
+  
   @DoNotStrip
   @Keep
   abstract fun addTrack(track: HybridMediaStreamTrackSpec, streamIds: Array<String>?): HybridRtpSenderSpec
-
+  
   @DoNotStrip
   @Keep
   abstract fun removeTrack(sender: HybridRtpSenderSpec): Unit
-
+  
   @DoNotStrip
   @Keep
   abstract fun addTransceiver(trackOrKind: Variant_HybridMediaStreamTrackSpec_MediaKind, options: RtpTransceiverInit?): HybridRtpTransceiverSpec
-
+  
   @DoNotStrip
   @Keep
   abstract fun getSenders(): Array<HybridRtpSenderSpec>
-
+  
   @DoNotStrip
   @Keep
   abstract fun getReceivers(): Array<HybridRtpReceiverSpec>
-
+  
   @DoNotStrip
   @Keep
   abstract fun getTransceivers(): Array<HybridRtpTransceiverSpec>
-
+  
   @DoNotStrip
   @Keep
   abstract fun createDataChannel(label: String, options: DataChannelInit?): HybridDataChannelSpec
-
+  
+  abstract fun addOnIceCandidateListener(listener: (candidate: IceCandidate?) -> Unit): ListenerSubscription
+  
   @DoNotStrip
   @Keep
-  abstract fun addOnIceCandidateListener(listener: Callback<(candidate: IceCandidate?) -> Unit>): ListenerSubscription
-
+  private fun addOnIceCandidateListener_cxx(listener: Func_void_std__optional_IceCandidate_): ListenerSubscription {
+    val __result = addOnIceCandidateListener(listener)
+    return __result
+  }
+  
+  abstract fun addOnTrackListener(listener: (event: TrackEvent) -> Unit): ListenerSubscription
+  
   @DoNotStrip
   @Keep
-  abstract fun addOnTrackListener(listener: Callback<(event: TrackEvent) -> Unit>): ListenerSubscription
-
+  private fun addOnTrackListener_cxx(listener: Func_void_TrackEvent): ListenerSubscription {
+    val __result = addOnTrackListener(listener)
+    return __result
+  }
+  
+  abstract fun addOnDataChannelListener(listener: (channel: HybridDataChannelSpec) -> Unit): ListenerSubscription
+  
   @DoNotStrip
   @Keep
-  abstract fun addOnDataChannelListener(listener: Callback<(channel: HybridDataChannelSpec) -> Unit>): ListenerSubscription
-
+  private fun addOnDataChannelListener_cxx(listener: Func_void_std__shared_ptr_HybridDataChannelSpec_): ListenerSubscription {
+    val __result = addOnDataChannelListener(listener)
+    return __result
+  }
+  
+  abstract fun addOnNegotiationNeededListener(listener: () -> Unit): ListenerSubscription
+  
   @DoNotStrip
   @Keep
-  abstract fun addOnNegotiationNeededListener(listener: Callback<() -> Unit>): ListenerSubscription
-
+  private fun addOnNegotiationNeededListener_cxx(listener: Func_void): ListenerSubscription {
+    val __result = addOnNegotiationNeededListener(listener)
+    return __result
+  }
+  
+  abstract fun addOnConnectionStateChangeListener(listener: (state: PeerConnectionState) -> Unit): ListenerSubscription
+  
   @DoNotStrip
   @Keep
-  abstract fun addOnConnectionStateChangeListener(listener: Callback<(state: PeerConnectionState) -> Unit>): ListenerSubscription
-
+  private fun addOnConnectionStateChangeListener_cxx(listener: Func_void_PeerConnectionState): ListenerSubscription {
+    val __result = addOnConnectionStateChangeListener(listener)
+    return __result
+  }
+  
+  abstract fun addOnIceConnectionStateChangeListener(listener: (state: IceConnectionState) -> Unit): ListenerSubscription
+  
   @DoNotStrip
   @Keep
-  abstract fun addOnIceConnectionStateChangeListener(listener: Callback<(state: IceConnectionState) -> Unit>): ListenerSubscription
-
+  private fun addOnIceConnectionStateChangeListener_cxx(listener: Func_void_IceConnectionState): ListenerSubscription {
+    val __result = addOnIceConnectionStateChangeListener(listener)
+    return __result
+  }
+  
+  abstract fun addOnIceGatheringStateChangeListener(listener: (state: IceGatheringState) -> Unit): ListenerSubscription
+  
   @DoNotStrip
   @Keep
-  abstract fun addOnIceGatheringStateChangeListener(listener: Callback<(state: IceGatheringState) -> Unit>): ListenerSubscription
-
+  private fun addOnIceGatheringStateChangeListener_cxx(listener: Func_void_IceGatheringState): ListenerSubscription {
+    val __result = addOnIceGatheringStateChangeListener(listener)
+    return __result
+  }
+  
+  abstract fun addOnSignalingStateChangeListener(listener: (state: SignalingState) -> Unit): ListenerSubscription
+  
   @DoNotStrip
   @Keep
-  abstract fun addOnSignalingStateChangeListener(listener: Callback<(state: SignalingState) -> Unit>): ListenerSubscription
-
+  private fun addOnSignalingStateChangeListener_cxx(listener: Func_void_SignalingState): ListenerSubscription {
+    val __result = addOnSignalingStateChangeListener(listener)
+    return __result
+  }
+  
   @DoNotStrip
   @Keep
   abstract fun close(): Unit
@@ -162,39 +200,12 @@ abstract class HybridPeerConnectionSpec: HybridObject() {
     // C++ JHybridPeerConnectionSpec::CxxPart::initHybrid(...)
     @FastNative
     external override fun initHybrid(): HybridData
-
-    companion object {
-      @DoNotStrip
-      @Keep
-      @JvmField
-      val implementationClass_cxx: Class<out HybridPeerConnectionSpec> = HybridPeerConnection::class.java
-    }
   }
   override fun createCxxPart(): CxxPart {
     return CxxPart(this)
   }
 
-  interface Companion {
-    // Static Properties
-
-
-    // Static Methods
-    /** Creates an instance for JavaScript's `new PeerConnection(...)`. */
-    fun constructor(configuration: RTCConfiguration): HybridPeerConnection
-  }
-
-  protected companion object Bridge {
+  companion object {
     protected const val TAG = "HybridPeerConnectionSpec"
-
-    private val implementationCompanion: Companion
-      get() = HybridPeerConnection
-
-    // Constructor
-    @JvmStatic
-    @DoNotStrip
-    @Keep
-    private fun constructor_cxx(configuration: RTCConfiguration): HybridPeerConnectionSpec {
-      return HybridPeerConnection.constructor(configuration)
-    }
   }
 }

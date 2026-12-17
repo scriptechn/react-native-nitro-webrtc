@@ -19,28 +19,5 @@ enum class VideoFit(@DoNotStrip @Keep val value: Int) {
   CONTAIN(0),
   COVER(1);
 
-  /**
-   * Get the String value this VideoFit represents.
-   */
-  val stringValue: String
-    get() =
-      when (this) {
-        CONTAIN -> "contain"
-        COVER -> "cover"
-      }
-
-  override fun toString(): String = stringValue
-
-  companion object {
-    /**
-     * Get a VideoFit for the given String value, or
-     * return `null` if the given value was invalid/unknown.
-     */
-    fun fromString(value: String): VideoFit? =
-      when (value) {
-        "contain" -> CONTAIN
-        "cover" -> COVER
-        else -> null
-      }
-  }
+  companion object
 }

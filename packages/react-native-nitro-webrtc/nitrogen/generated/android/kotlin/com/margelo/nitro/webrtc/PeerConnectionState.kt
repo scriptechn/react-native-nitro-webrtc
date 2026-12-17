@@ -23,36 +23,5 @@ enum class PeerConnectionState(@DoNotStrip @Keep val value: Int) {
   DISCONNECTED(4),
   FAILED(5);
 
-  /**
-   * Get the String value this PeerConnectionState represents.
-   */
-  val stringValue: String
-    get() =
-      when (this) {
-        CONNECTING -> "connecting"
-        CLOSED -> "closed"
-        NEW -> "new"
-        CONNECTED -> "connected"
-        DISCONNECTED -> "disconnected"
-        FAILED -> "failed"
-      }
-
-  override fun toString(): String = stringValue
-
-  companion object {
-    /**
-     * Get a PeerConnectionState for the given String value, or
-     * return `null` if the given value was invalid/unknown.
-     */
-    fun fromString(value: String): PeerConnectionState? =
-      when (value) {
-        "connecting" -> CONNECTING
-        "closed" -> CLOSED
-        "new" -> NEW
-        "connected" -> CONNECTED
-        "disconnected" -> DISCONNECTED
-        "failed" -> FAILED
-        else -> null
-      }
-  }
+  companion object
 }

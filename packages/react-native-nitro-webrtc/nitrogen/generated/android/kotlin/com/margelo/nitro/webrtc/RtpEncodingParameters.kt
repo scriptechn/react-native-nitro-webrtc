@@ -9,6 +9,7 @@ package com.margelo.nitro.webrtc
 
 import androidx.annotation.Keep
 import com.facebook.proguard.annotations.DoNotStrip
+import java.util.Objects
 
 
 /**
@@ -36,25 +37,28 @@ data class RtpEncodingParameters(
   @Keep
   val scalabilityMode: String?
 ) {
+  /* primary constructor */
+
   override fun equals(other: Any?): Boolean {
     if (this === other) return true
     if (other !is RtpEncodingParameters) return false
-    return (this.rid == null && other.rid == null || this.rid != null && other.rid != null && this.rid == other.rid)
-      && this.active == other.active
-      && (this.maxBitrateBps == null && other.maxBitrateBps == null || this.maxBitrateBps != null && other.maxBitrateBps != null && this.maxBitrateBps.toBits() == other.maxBitrateBps.toBits())
-      && (this.maxFramerate == null && other.maxFramerate == null || this.maxFramerate != null && other.maxFramerate != null && this.maxFramerate.toBits() == other.maxFramerate.toBits())
-      && (this.scaleResolutionDownBy == null && other.scaleResolutionDownBy == null || this.scaleResolutionDownBy != null && other.scaleResolutionDownBy != null && this.scaleResolutionDownBy.toBits() == other.scaleResolutionDownBy.toBits())
-      && (this.scalabilityMode == null && other.scalabilityMode == null || this.scalabilityMode != null && other.scalabilityMode != null && this.scalabilityMode == other.scalabilityMode)
+    return Objects.deepEquals(this.rid, other.rid)
+      && Objects.deepEquals(this.active, other.active)
+      && Objects.deepEquals(this.maxBitrateBps, other.maxBitrateBps)
+      && Objects.deepEquals(this.maxFramerate, other.maxFramerate)
+      && Objects.deepEquals(this.scaleResolutionDownBy, other.scaleResolutionDownBy)
+      && Objects.deepEquals(this.scalabilityMode, other.scalabilityMode)
   }
 
   override fun hashCode(): Int {
-    var result = (if (this.rid != null) this.rid.hashCode() else 0)
-    result = 31 * result + this.active.hashCode()
-    result = 31 * result + (if (this.maxBitrateBps != null) this.maxBitrateBps.hashCode() else 0)
-    result = 31 * result + (if (this.maxFramerate != null) this.maxFramerate.hashCode() else 0)
-    result = 31 * result + (if (this.scaleResolutionDownBy != null) this.scaleResolutionDownBy.hashCode() else 0)
-    result = 31 * result + (if (this.scalabilityMode != null) this.scalabilityMode.hashCode() else 0)
-    return result
+    return arrayOf<Any?>(
+      rid,
+      active,
+      maxBitrateBps,
+      maxFramerate,
+      scaleResolutionDownBy,
+      scalabilityMode
+    ).contentDeepHashCode()
   }
 
   companion object {

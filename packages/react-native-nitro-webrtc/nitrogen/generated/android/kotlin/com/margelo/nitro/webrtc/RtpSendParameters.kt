@@ -9,6 +9,7 @@ package com.margelo.nitro.webrtc
 
 import androidx.annotation.Keep
 import com.facebook.proguard.annotations.DoNotStrip
+import java.util.Objects
 
 
 /**
@@ -24,17 +25,20 @@ data class RtpSendParameters(
   @Keep
   val degradationPreference: DegradationPreference?
 ) {
+  /* primary constructor */
+
   override fun equals(other: Any?): Boolean {
     if (this === other) return true
     if (other !is RtpSendParameters) return false
-    return this.encodings.contentDeepEquals(other.encodings)
-      && (this.degradationPreference == null && other.degradationPreference == null || this.degradationPreference != null && other.degradationPreference != null && this.degradationPreference == other.degradationPreference)
+    return Objects.deepEquals(this.encodings, other.encodings)
+      && Objects.deepEquals(this.degradationPreference, other.degradationPreference)
   }
 
   override fun hashCode(): Int {
-    var result = this.encodings.contentDeepHashCode()
-    result = 31 * result + (if (this.degradationPreference != null) this.degradationPreference.hashCode() else 0)
-    return result
+    return arrayOf<Any?>(
+      encodings,
+      degradationPreference
+    ).contentDeepHashCode()
   }
 
   companion object {

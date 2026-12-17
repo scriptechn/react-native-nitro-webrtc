@@ -9,6 +9,7 @@ package com.margelo.nitro.webrtc
 
 import androidx.annotation.Keep
 import com.facebook.proguard.annotations.DoNotStrip
+import java.util.Objects
 
 
 /**
@@ -27,19 +28,22 @@ data class IceCandidate(
   @Keep
   val sdpMLineIndex: Double?
 ) {
+  /* primary constructor */
+
   override fun equals(other: Any?): Boolean {
     if (this === other) return true
     if (other !is IceCandidate) return false
-    return this.candidate == other.candidate
-      && (this.sdpMid == null && other.sdpMid == null || this.sdpMid != null && other.sdpMid != null && this.sdpMid == other.sdpMid)
-      && (this.sdpMLineIndex == null && other.sdpMLineIndex == null || this.sdpMLineIndex != null && other.sdpMLineIndex != null && this.sdpMLineIndex.toBits() == other.sdpMLineIndex.toBits())
+    return Objects.deepEquals(this.candidate, other.candidate)
+      && Objects.deepEquals(this.sdpMid, other.sdpMid)
+      && Objects.deepEquals(this.sdpMLineIndex, other.sdpMLineIndex)
   }
 
   override fun hashCode(): Int {
-    var result = this.candidate.hashCode()
-    result = 31 * result + (if (this.sdpMid != null) this.sdpMid.hashCode() else 0)
-    result = 31 * result + (if (this.sdpMLineIndex != null) this.sdpMLineIndex.hashCode() else 0)
-    return result
+    return arrayOf<Any?>(
+      candidate,
+      sdpMid,
+      sdpMLineIndex
+    ).contentDeepHashCode()
   }
 
   companion object {

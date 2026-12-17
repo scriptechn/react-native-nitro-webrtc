@@ -1,18 +1,60 @@
 {
   "$schema": "https://nitro.margelo.com/nitro.schema.json",
-  "environment": "react-native",
   "cxxNamespace": ["webrtc"],
-  "apple": {
-    "moduleName": "NitroWebRTC"
+  "ios": {
+    "iosModuleName": "NitroWebRTC"
   },
   "android": {
-    "namespace": ["webrtc"],
-    "cxxLibName": "NitroWebRTC"
+    "androidNamespace": ["webrtc"],
+    "androidCxxLibName": "NitroWebRTC"
+  },
+  "autolinking": {
+    "AudioSession": {
+      "ios": {
+        "language": "swift",
+        "implementationClassName": "HybridAudioSession"
+      },
+      "android": {
+        "language": "kotlin",
+        "implementationClassName": "HybridAudioSession"
+      }
+    },
+    "MediaDevices": {
+      "ios": {
+        "language": "swift",
+        "implementationClassName": "HybridMediaDevices"
+      },
+      "android": {
+        "language": "kotlin",
+        "implementationClassName": "HybridMediaDevices"
+      }
+    },
+    "WebRTCDebug": {
+      "ios": {
+        "language": "swift",
+        "implementationClassName": "HybridWebRTCDebug"
+      },
+      "android": {
+        "language": "kotlin",
+        "implementationClassName": "HybridWebRTCDebug"
+      }
+    },
+    "WebRTCFactory": {
+      "ios": {
+        "language": "swift",
+        "implementationClassName": "HybridWebRTCFactory"
+      },
+      "android": {
+        "language": "kotlin",
+        "implementationClassName": "HybridWebRTCFactory"
+      }
+    }
   },
   "ignorePaths": [
     "**/node_modules",
     "**/.build",
     "**/.swiftpm",
+    "**/dist",
     "**/test"
   ]
 }

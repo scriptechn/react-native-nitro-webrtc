@@ -1,18 +1,26 @@
 {
   "$schema": "https://nitro.margelo.com/nitro.schema.json",
-  "environment": "react-native",
   "cxxNamespace": ["webrtcns"],
-  "apple": {
-    "moduleName": "NitroWebRTCNoiseSuppression"
+  "ios": {
+    "iosModuleName": "NitroWebRTCNoiseSuppression"
   },
   "android": {
-    "namespace": ["webrtcns"],
-    "cxxLibName": "NitroWebRTCNoiseSuppression"
+    "androidNamespace": ["webrtcns"],
+    "androidCxxLibName": "NitroWebRTCNoiseSuppression"
+  },
+  "autolinking": {
+    "NoiseSuppressorFactory": {
+      "all": {
+        "language": "c++",
+        "implementationClassName": "HybridNoiseSuppressorFactory"
+      }
+    }
   },
   "ignorePaths": [
     "**/node_modules",
     "**/.build",
     "**/.swiftpm",
+    "**/dist",
     "**/test"
   ]
 }

@@ -21,32 +21,5 @@ enum class AudioSessionMode(@DoNotStrip @Keep val value: Int) {
   MEDIA(2),
   AMBIENT(3);
 
-  /**
-   * Get the String value this AudioSessionMode represents.
-   */
-  val stringValue: String
-    get() =
-      when (this) {
-        VOICE_CHAT -> "voice-chat"
-        VIDEO_CHAT -> "video-chat"
-        MEDIA -> "media"
-        AMBIENT -> "ambient"
-      }
-
-  override fun toString(): String = stringValue
-
-  companion object {
-    /**
-     * Get a AudioSessionMode for the given String value, or
-     * return `null` if the given value was invalid/unknown.
-     */
-    fun fromString(value: String): AudioSessionMode? =
-      when (value) {
-        "voice-chat" -> VOICE_CHAT
-        "video-chat" -> VIDEO_CHAT
-        "media" -> MEDIA
-        "ambient" -> AMBIENT
-        else -> null
-      }
-  }
+  companion object
 }

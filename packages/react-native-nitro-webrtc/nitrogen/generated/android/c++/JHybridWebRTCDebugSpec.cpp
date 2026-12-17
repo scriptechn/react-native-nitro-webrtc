@@ -5,27 +5,18 @@
 /// Copyright © Marc Rousavy @ Margelo
 ///
 
-#include <NitroWebRTC/private/JHybridWebRTCDebugSpec.hpp>
-#include <NitroWebRTC/private/JWebRTCDebugStats.hpp>
+#include "JHybridWebRTCDebugSpec.hpp"
+
+// Forward declaration of `WebRTCDebugStats` to properly resolve imports.
+namespace margelo::nitro::webrtc { struct WebRTCDebugStats; }
+
+#include "WebRTCDebugStats.hpp"
+#include "JWebRTCDebugStats.hpp"
+#include <string>
 
 namespace margelo::nitro::webrtc {
 
-  JHybridWebRTCDebugSpec::~JHybridWebRTCDebugSpec() = default;
-
-  jni::local_ref<JWebRTCDebugStats> JHybridWebRTCDebugSpec::getStats() {
-    static const auto __method = JHybridWebRTCDebugSpec::JavaPart::javaClassStatic()->getStaticMethod<jni::local_ref<JWebRTCDebugStats>()>("getStats_cxx");
-    auto __result = __method(JHybridWebRTCDebugSpec::JavaPart::javaClassStatic());
-    return __result;
-  }
-
-  const std::shared_ptr<const HybridClass>& JHybridWebRTCDebugSpec::Class::get() {
-    static const auto hybridClass = HybridClass::create<Class>([](HybridClass& clazz) {
-      clazz.registerStaticHybridMethod("getStats", &JHybridWebRTCDebugSpec::getStats);
-    });
-    return hybridClass;
-  }
-
-  std::shared_ptr<JHybridWebRTCDebugSpec> JHybridWebRTCDebugSpecJavaPart::getJHybridWebRTCDebugSpec() {
+  std::shared_ptr<JHybridWebRTCDebugSpec> JHybridWebRTCDebugSpec::JavaPart::getJHybridWebRTCDebugSpec() {
     auto hybridObject = JHybridObject::JavaPart::getJHybridObject();
     auto castHybridObject = std::dynamic_pointer_cast<JHybridWebRTCDebugSpec>(hybridObject);
     if (castHybridObject == nullptr) [[unlikely]] {
@@ -38,13 +29,7 @@ namespace margelo::nitro::webrtc {
     return makeCxxInstance(jThis);
   }
 
-  jni::alias_ref<jni::JClass> JHybridWebRTCDebugSpec::CxxPart::getClass() {
-    static const auto __field = CxxPart::javaClassStatic()->getStaticField<jni::JClass>("implementationClass_cxx");
-    static const auto __class = jni::make_global(CxxPart::javaClassStatic()->getStaticFieldValue(__field));
-    return __class;
-  }
-
-  std::shared_ptr<JHybridObject> JHybridWebRTCDebugSpec::CxxPart::createHybridObject(jni::alias_ref<JHybridObject::JavaPart> javaPart) {
+  std::shared_ptr<JHybridObject> JHybridWebRTCDebugSpec::CxxPart::createHybridObject(const jni::local_ref<JHybridObject::JavaPart>& javaPart) {
     auto castJavaPart = jni::dynamic_ref_cast<JHybridWebRTCDebugSpec::JavaPart>(javaPart);
     if (castJavaPart == nullptr) [[unlikely]] {
       throw std::runtime_error("Failed to cast JHybridObject::JavaPart to JHybridWebRTCDebugSpec::JavaPart!");
@@ -59,9 +44,13 @@ namespace margelo::nitro::webrtc {
   }
 
   // Properties
-
+  
 
   // Methods
-
+  WebRTCDebugStats JHybridWebRTCDebugSpec::getStats() {
+    static const auto method = _javaPart->javaClassStatic()->getMethod<jni::local_ref<JWebRTCDebugStats>()>("getStats");
+    auto __result = method(_javaPart);
+    return __result->toCpp();
+  }
 
 } // namespace margelo::nitro::webrtc

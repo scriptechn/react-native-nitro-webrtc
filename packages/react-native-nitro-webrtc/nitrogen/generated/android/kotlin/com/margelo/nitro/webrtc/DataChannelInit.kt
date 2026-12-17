@@ -9,6 +9,7 @@ package com.margelo.nitro.webrtc
 
 import androidx.annotation.Keep
 import com.facebook.proguard.annotations.DoNotStrip
+import java.util.Objects
 
 
 /**
@@ -36,25 +37,28 @@ data class DataChannelInit(
   @Keep
   val id: Double?
 ) {
+  /* primary constructor */
+
   override fun equals(other: Any?): Boolean {
     if (this === other) return true
     if (other !is DataChannelInit) return false
-    return (this.ordered == null && other.ordered == null || this.ordered != null && other.ordered != null && this.ordered == other.ordered)
-      && (this.maxPacketLifeTime == null && other.maxPacketLifeTime == null || this.maxPacketLifeTime != null && other.maxPacketLifeTime != null && this.maxPacketLifeTime.toBits() == other.maxPacketLifeTime.toBits())
-      && (this.maxRetransmits == null && other.maxRetransmits == null || this.maxRetransmits != null && other.maxRetransmits != null && this.maxRetransmits.toBits() == other.maxRetransmits.toBits())
-      && (this.subprotocol == null && other.subprotocol == null || this.subprotocol != null && other.subprotocol != null && this.subprotocol == other.subprotocol)
-      && (this.negotiated == null && other.negotiated == null || this.negotiated != null && other.negotiated != null && this.negotiated == other.negotiated)
-      && (this.id == null && other.id == null || this.id != null && other.id != null && this.id.toBits() == other.id.toBits())
+    return Objects.deepEquals(this.ordered, other.ordered)
+      && Objects.deepEquals(this.maxPacketLifeTime, other.maxPacketLifeTime)
+      && Objects.deepEquals(this.maxRetransmits, other.maxRetransmits)
+      && Objects.deepEquals(this.subprotocol, other.subprotocol)
+      && Objects.deepEquals(this.negotiated, other.negotiated)
+      && Objects.deepEquals(this.id, other.id)
   }
 
   override fun hashCode(): Int {
-    var result = (if (this.ordered != null) this.ordered.hashCode() else 0)
-    result = 31 * result + (if (this.maxPacketLifeTime != null) this.maxPacketLifeTime.hashCode() else 0)
-    result = 31 * result + (if (this.maxRetransmits != null) this.maxRetransmits.hashCode() else 0)
-    result = 31 * result + (if (this.subprotocol != null) this.subprotocol.hashCode() else 0)
-    result = 31 * result + (if (this.negotiated != null) this.negotiated.hashCode() else 0)
-    result = 31 * result + (if (this.id != null) this.id.hashCode() else 0)
-    return result
+    return arrayOf<Any?>(
+      ordered,
+      maxPacketLifeTime,
+      maxRetransmits,
+      subprotocol,
+      negotiated,
+      id
+    ).contentDeepHashCode()
   }
 
   companion object {

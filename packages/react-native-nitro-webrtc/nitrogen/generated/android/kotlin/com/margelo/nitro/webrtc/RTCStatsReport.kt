@@ -9,6 +9,7 @@ package com.margelo.nitro.webrtc
 
 import androidx.annotation.Keep
 import com.facebook.proguard.annotations.DoNotStrip
+import java.util.Objects
 
 
 /**
@@ -24,17 +25,20 @@ data class RTCStatsReport(
   @Keep
   val entries: Array<RTCStatsEntry>
 ) {
+  /* primary constructor */
+
   override fun equals(other: Any?): Boolean {
     if (this === other) return true
     if (other !is RTCStatsReport) return false
-    return this.timestampMs.toBits() == other.timestampMs.toBits()
-      && this.entries.contentDeepEquals(other.entries)
+    return Objects.deepEquals(this.timestampMs, other.timestampMs)
+      && Objects.deepEquals(this.entries, other.entries)
   }
 
   override fun hashCode(): Int {
-    var result = this.timestampMs.hashCode()
-    result = 31 * result + this.entries.contentDeepHashCode()
-    return result
+    return arrayOf<Any?>(
+      timestampMs,
+      entries
+    ).contentDeepHashCode()
   }
 
   companion object {

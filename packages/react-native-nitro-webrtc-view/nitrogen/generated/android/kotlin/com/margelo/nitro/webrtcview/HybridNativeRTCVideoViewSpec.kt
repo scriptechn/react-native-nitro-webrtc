@@ -11,9 +11,7 @@ import androidx.annotation.Keep
 import com.facebook.jni.HybridData
 import com.facebook.proguard.annotations.DoNotStrip
 import dalvik.annotation.optimization.FastNative
-import com.margelo.nitro.core.Callback
 import com.margelo.nitro.core.Promise
-import com.margelo.nitro.webrtcview.HybridNativeRTCVideoView
 import com.margelo.nitro.core.HybridObject
 import com.margelo.nitro.views.HybridView
 
@@ -35,36 +33,52 @@ abstract class HybridNativeRTCVideoViewSpec: HybridView() {
   @set:DoNotStrip
   @set:Keep
   abstract var trackId: String?
-
+  
   @get:DoNotStrip
   @get:Keep
   @set:DoNotStrip
   @set:Keep
   abstract var mirror: Boolean
-
+  
   @get:DoNotStrip
   @get:Keep
   @set:DoNotStrip
   @set:Keep
   abstract var objectFit: VideoFit
-
+  
   @get:DoNotStrip
   @get:Keep
   @set:DoNotStrip
   @set:Keep
   abstract var androidRenderMode: AndroidRenderMode
-
-  @get:DoNotStrip
-  @get:Keep
-  @set:DoNotStrip
-  @set:Keep
-  abstract var onFirstFrameRendered: Callback<() -> Unit>?
-
-  @get:DoNotStrip
-  @get:Keep
-  @set:DoNotStrip
-  @set:Keep
-  abstract var onVideoSizeChanged: Callback<(dimensions: VideoDimensions) -> Unit>?
+  
+  abstract var onFirstFrameRendered: (() -> Unit)?
+  
+  private var onFirstFrameRendered_cxx: Func_void?
+    @Keep
+    @DoNotStrip
+    get() {
+      return onFirstFrameRendered?.let { Func_void_java(it) }
+    }
+    @Keep
+    @DoNotStrip
+    set(value) {
+      onFirstFrameRendered = value?.let { it }
+    }
+  
+  abstract var onVideoSizeChanged: ((dimensions: VideoDimensions) -> Unit)?
+  
+  private var onVideoSizeChanged_cxx: Func_void_VideoDimensions?
+    @Keep
+    @DoNotStrip
+    get() {
+      return onVideoSizeChanged?.let { Func_void_VideoDimensions_java(it) }
+    }
+    @Keep
+    @DoNotStrip
+    set(value) {
+      onVideoSizeChanged = value?.let { it }
+    }
 
   // Methods
   @DoNotStrip
@@ -83,30 +97,12 @@ abstract class HybridNativeRTCVideoViewSpec: HybridView() {
     // C++ JHybridNativeRTCVideoViewSpec::CxxPart::initHybrid(...)
     @FastNative
     external override fun initHybrid(): HybridData
-
-    companion object {
-      @DoNotStrip
-      @Keep
-      @JvmField
-      val implementationClass_cxx: Class<out HybridNativeRTCVideoViewSpec> = HybridNativeRTCVideoView::class.java
-    }
   }
   override fun createCxxPart(): CxxPart {
     return CxxPart(this)
   }
 
-  interface Companion {
-    // Static Properties
-
-
-    // Static Methods
-
-  }
-
-  protected companion object Bridge {
+  companion object {
     protected const val TAG = "HybridNativeRTCVideoViewSpec"
-
-    private val implementationCompanion: Companion
-      get() = HybridNativeRTCVideoView
   }
 }

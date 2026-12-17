@@ -19,11 +19,11 @@ bun add react-native-nitro-modules @scriptechn/react-native-nitro-webrtc @script
 | Peer dependency | Version |
 | --- | --- |
 | `@scriptechn/react-native-nitro-webrtc` | `>=0.1.0 <1.0.0` |
-| `react-native-nitro-modules` | `1.0.0-alpha.nightly.138.g43e09c161101` or newer |
-| `react-native` | `>=0.88.0`, New Architecture |
+| `react-native-nitro-modules` | `>=0.37.2 <1.0.0` |
+| `react-native` | `>=0.85.0`, New Architecture |
 | `react` | `>=19.0.0` |
 
-iOS 16.0 or newer, through React Native's Swift Package Manager integration. Camera and microphone permissions are described in the [core README](https://www.npmjs.com/package/@scriptechn/react-native-nitro-webrtc).
+iOS 16.0 or newer, through CocoaPods (`NitroWebRTCView.podspec`). Camera and microphone permissions are described in the [core README](https://www.npmjs.com/package/@scriptechn/react-native-nitro-webrtc).
 
 ## Example
 

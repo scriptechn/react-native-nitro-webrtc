@@ -24,4 +24,6 @@ android/.gradle/
 packages/*/android/build/
 packages/*/android/.cxx/
 packages/*/apple/DeepFilterNet.xcframework/
+packages/*/apple/.deepfilternet-ready
+packages/*/ios/Frameworks/
 packages/*/android/libs/

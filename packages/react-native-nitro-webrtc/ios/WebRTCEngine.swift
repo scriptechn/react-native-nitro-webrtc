@@ -1,7 +1,11 @@
-internal import Foundation
-internal import NitroWebRTCSPI
-internal import NitroWebRTCSPIC
-internal import WebRTC
+import Foundation
+#if canImport(NitroWebRTCSPI)
+import NitroWebRTCSPI
+#endif
+#if canImport(NitroWebRTCSPIC)
+import NitroWebRTCSPIC
+#endif
+import WebRTC
 
 /// Process-wide singleton managing the upstream Chromium WebRTC factory, dedicated
 /// off-main-thread queues, live track/connection registries for `NitroWebRTCSPI`,

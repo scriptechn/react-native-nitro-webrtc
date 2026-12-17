@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { AudioSession } from '../specs/AudioSession.nitro'
-import type { AudioRoute, AudioRouteKind } from '../specs/types/AudioSessionTypes'
+import { AudioSession } from '../native.js'
+import type { AudioRoute, AudioRouteKind } from '../specs/types/AudioSessionTypes.js'
 
 export interface UseAudioRouteResult {
   routes: AudioRoute[]

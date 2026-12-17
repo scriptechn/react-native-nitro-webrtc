@@ -9,6 +9,7 @@ package com.margelo.nitro.webrtc
 
 import androidx.annotation.Keep
 import com.facebook.proguard.annotations.DoNotStrip
+import java.util.Objects
 
 
 /**
@@ -45,31 +46,34 @@ data class WebRTCDebugStats(
   @Keep
   val activeVideoViews: Double
 ) {
+  /* primary constructor */
+
   override fun equals(other: Any?): Boolean {
     if (this === other) return true
     if (other !is WebRTCDebugStats) return false
-    return this.chromiumMilestone == other.chromiumMilestone
-      && this.platformEngine == other.platformEngine
-      && this.supportsNativeFrameEncryption == other.supportsNativeFrameEncryption
-      && this.supportsNativeAudioProcessing == other.supportsNativeAudioProcessing
-      && this.activePeerConnections.toBits() == other.activePeerConnections.toBits()
-      && this.activeVideoTracks.toBits() == other.activeVideoTracks.toBits()
-      && this.activeAudioTracks.toBits() == other.activeAudioTracks.toBits()
-      && this.activeDataChannels.toBits() == other.activeDataChannels.toBits()
-      && this.activeVideoViews.toBits() == other.activeVideoViews.toBits()
+    return Objects.deepEquals(this.chromiumMilestone, other.chromiumMilestone)
+      && Objects.deepEquals(this.platformEngine, other.platformEngine)
+      && Objects.deepEquals(this.supportsNativeFrameEncryption, other.supportsNativeFrameEncryption)
+      && Objects.deepEquals(this.supportsNativeAudioProcessing, other.supportsNativeAudioProcessing)
+      && Objects.deepEquals(this.activePeerConnections, other.activePeerConnections)
+      && Objects.deepEquals(this.activeVideoTracks, other.activeVideoTracks)
+      && Objects.deepEquals(this.activeAudioTracks, other.activeAudioTracks)
+      && Objects.deepEquals(this.activeDataChannels, other.activeDataChannels)
+      && Objects.deepEquals(this.activeVideoViews, other.activeVideoViews)
   }
 
   override fun hashCode(): Int {
-    var result = this.chromiumMilestone.hashCode()
-    result = 31 * result + this.platformEngine.hashCode()
-    result = 31 * result + this.supportsNativeFrameEncryption.hashCode()
-    result = 31 * result + this.supportsNativeAudioProcessing.hashCode()
-    result = 31 * result + this.activePeerConnections.hashCode()
-    result = 31 * result + this.activeVideoTracks.hashCode()
-    result = 31 * result + this.activeAudioTracks.hashCode()
-    result = 31 * result + this.activeDataChannels.hashCode()
-    result = 31 * result + this.activeVideoViews.hashCode()
-    return result
+    return arrayOf<Any?>(
+      chromiumMilestone,
+      platformEngine,
+      supportsNativeFrameEncryption,
+      supportsNativeAudioProcessing,
+      activePeerConnections,
+      activeVideoTracks,
+      activeAudioTracks,
+      activeDataChannels,
+      activeVideoViews
+    ).contentDeepHashCode()
   }
 
   companion object {

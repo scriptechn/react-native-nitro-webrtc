@@ -15,11 +15,11 @@ import com.facebook.proguard.annotations.DoNotStrip
  */
 @Suppress("ClassName")
 @DoNotStrip
-sealed class Variant_HybridMediaStreamTrackSpec_MediaKind private constructor(@DoNotStrip private val index: Int) {
+sealed class Variant_HybridMediaStreamTrackSpec_MediaKind {
   @DoNotStrip
-  data class First(@DoNotStrip val value: HybridMediaStreamTrackSpec): Variant_HybridMediaStreamTrackSpec_MediaKind(0)
+  data class First(@DoNotStrip val value: HybridMediaStreamTrackSpec): Variant_HybridMediaStreamTrackSpec_MediaKind()
   @DoNotStrip
-  data class Second(@DoNotStrip val value: MediaKind): Variant_HybridMediaStreamTrackSpec_MediaKind(1)
+  data class Second(@DoNotStrip val value: MediaKind): Variant_HybridMediaStreamTrackSpec_MediaKind()
 
   inline fun <reified T> asType(): T? {
     return when (this) {
@@ -53,11 +53,9 @@ sealed class Variant_HybridMediaStreamTrackSpec_MediaKind private constructor(@D
 
   companion object {
     @JvmStatic
-    @JvmName("createFirst")
     @DoNotStrip
     fun create(value: HybridMediaStreamTrackSpec): Variant_HybridMediaStreamTrackSpec_MediaKind = First(value)
     @JvmStatic
-    @JvmName("createSecond")
     @DoNotStrip
     fun create(value: MediaKind): Variant_HybridMediaStreamTrackSpec_MediaKind = Second(value)
   }

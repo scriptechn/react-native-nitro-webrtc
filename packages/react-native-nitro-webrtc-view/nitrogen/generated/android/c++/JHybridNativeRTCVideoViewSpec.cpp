@@ -5,42 +5,33 @@
 /// Copyright © Marc Rousavy @ Margelo
 ///
 
-#include <NitroWebRTCView/private/JHybridNativeRTCVideoViewSpec.hpp>
-#include <NitroModules/JNIConverter+String.hpp>
-#include <NitroModules/JSIConverter+JString.hpp>
-#include <NitroModules/JNIConverter+Optional.hpp>
-#include <NitroModules/JSIConverter+JOptional.hpp>
-#include <NitroModules/JNIConverter+Primitives.hpp>
-#include <NitroModules/JSIConverter+JNIPrimitives.hpp>
-#include <NitroWebRTCView/private/JVideoFit.hpp>
-#include <NitroWebRTCView/private/JAndroidRenderMode.hpp>
-#include <NitroWebRTCView/private/JCallback_void.hpp>
-#include <NitroModules/JNIConverter+Callback.hpp>
-#include <NitroWebRTCView/private/JCallback_void_VideoDimensions.hpp>
-#include <NitroWebRTCView/private/JVideoDimensions.hpp>
-#include <NitroModules/JNIConverter+Promise.hpp>
-#include <NitroModules/JSIConverter+JTypedPromise.hpp>
+#include "JHybridNativeRTCVideoViewSpec.hpp"
+
+// Forward declaration of `VideoFit` to properly resolve imports.
+namespace margelo::nitro::webrtcview { enum class VideoFit; }
+// Forward declaration of `AndroidRenderMode` to properly resolve imports.
+namespace margelo::nitro::webrtcview { enum class AndroidRenderMode; }
+// Forward declaration of `VideoDimensions` to properly resolve imports.
+namespace margelo::nitro::webrtcview { struct VideoDimensions; }
+
+#include <string>
+#include <optional>
+#include "VideoFit.hpp"
+#include "JVideoFit.hpp"
+#include "AndroidRenderMode.hpp"
+#include "JAndroidRenderMode.hpp"
+#include <functional>
+#include "JFunc_void.hpp"
+#include <NitroModules/JNICallable.hpp>
+#include "VideoDimensions.hpp"
+#include "JFunc_void_VideoDimensions.hpp"
+#include "JVideoDimensions.hpp"
+#include <NitroModules/Promise.hpp>
+#include <NitroModules/JPromise.hpp>
 
 namespace margelo::nitro::webrtcview {
 
-  JHybridNativeRTCVideoViewSpec::~JHybridNativeRTCVideoViewSpec() = default;
-
-
-
-  const std::shared_ptr<const HybridClass>& JHybridNativeRTCVideoViewSpec::Class::get() {
-    static const auto hybridClass = HybridClass::create<Class>([](HybridClass& clazz) {
-      clazz.registerHybridProperty("trackId", &JHybridNativeRTCVideoViewSpec::getTrackId, &JHybridNativeRTCVideoViewSpec::setTrackId);
-      clazz.registerHybridProperty("mirror", &JHybridNativeRTCVideoViewSpec::getMirror, &JHybridNativeRTCVideoViewSpec::setMirror);
-      clazz.registerHybridProperty("objectFit", &JHybridNativeRTCVideoViewSpec::getObjectFit, &JHybridNativeRTCVideoViewSpec::setObjectFit);
-      clazz.registerHybridProperty("androidRenderMode", &JHybridNativeRTCVideoViewSpec::getAndroidRenderMode, &JHybridNativeRTCVideoViewSpec::setAndroidRenderMode);
-      clazz.registerHybridProperty("onFirstFrameRendered", &JHybridNativeRTCVideoViewSpec::getOnFirstFrameRendered, &JHybridNativeRTCVideoViewSpec::setOnFirstFrameRendered);
-      clazz.registerHybridProperty("onVideoSizeChanged", &JHybridNativeRTCVideoViewSpec::getOnVideoSizeChanged, &JHybridNativeRTCVideoViewSpec::setOnVideoSizeChanged);
-      clazz.registerHybridMethod("captureFrameToFile", &JHybridNativeRTCVideoViewSpec::captureFrameToFile);
-    });
-    return hybridClass;
-  }
-
-  std::shared_ptr<JHybridNativeRTCVideoViewSpec> JHybridNativeRTCVideoViewSpecJavaPart::getJHybridNativeRTCVideoViewSpec() {
+  std::shared_ptr<JHybridNativeRTCVideoViewSpec> JHybridNativeRTCVideoViewSpec::JavaPart::getJHybridNativeRTCVideoViewSpec() {
     auto hybridObject = JHybridObject::JavaPart::getJHybridObject();
     auto castHybridObject = std::dynamic_pointer_cast<JHybridNativeRTCVideoViewSpec>(hybridObject);
     if (castHybridObject == nullptr) [[unlikely]] {
@@ -53,13 +44,7 @@ namespace margelo::nitro::webrtcview {
     return makeCxxInstance(jThis);
   }
 
-  jni::alias_ref<jni::JClass> JHybridNativeRTCVideoViewSpec::CxxPart::getClass() {
-    static const auto __field = CxxPart::javaClassStatic()->getStaticField<jni::JClass>("implementationClass_cxx");
-    static const auto __class = jni::make_global(CxxPart::javaClassStatic()->getStaticFieldValue(__field));
-    return __class;
-  }
-
-  std::shared_ptr<JHybridObject> JHybridNativeRTCVideoViewSpec::CxxPart::createHybridObject(jni::alias_ref<JHybridObject::JavaPart> javaPart) {
+  std::shared_ptr<JHybridObject> JHybridNativeRTCVideoViewSpec::CxxPart::createHybridObject(const jni::local_ref<JHybridObject::JavaPart>& javaPart) {
     auto castJavaPart = jni::dynamic_ref_cast<JHybridNativeRTCVideoViewSpec::JavaPart>(javaPart);
     if (castJavaPart == nullptr) [[unlikely]] {
       throw std::runtime_error("Failed to cast JHybridObject::JavaPart to JHybridNativeRTCVideoViewSpec::JavaPart!");
@@ -74,66 +59,93 @@ namespace margelo::nitro::webrtcview {
   }
 
   // Properties
-  jni::local_ref<JOptional<jni::JString>> JHybridNativeRTCVideoViewSpec::getTrackId() {
-    static const auto __method = CxxPart::getClass()->getNonvirtualMethod<jni::local_ref<JOptional<jni::JString>>()>("getTrackId");
-    auto __result = __method(_javaPart, CxxPart::getClass());
-    return __result;
+  std::optional<std::string> JHybridNativeRTCVideoViewSpec::getTrackId() {
+    static const auto method = _javaPart->javaClassStatic()->getMethod<jni::local_ref<jni::JString>()>("getTrackId");
+    auto __result = method(_javaPart);
+    return __result != nullptr ? std::make_optional(__result->toStdString()) : std::nullopt;
   }
-  void JHybridNativeRTCVideoViewSpec::setTrackId(const jni::local_ref<JOptional<jni::JString>>& trackId) {
-    static const auto __method = CxxPart::getClass()->getNonvirtualMethod<void(jni::alias_ref<JOptional<jni::JString>> /* trackId */)>("setTrackId");
-    __method(_javaPart, CxxPart::getClass(), trackId);
+  void JHybridNativeRTCVideoViewSpec::setTrackId(const std::optional<std::string>& trackId) {
+    static const auto method = _javaPart->javaClassStatic()->getMethod<void(jni::alias_ref<jni::JString> /* trackId */)>("setTrackId");
+    method(_javaPart, trackId.has_value() ? jni::make_jstring(trackId.value()) : nullptr);
   }
-  jboolean JHybridNativeRTCVideoViewSpec::getMirror() {
-    static const auto __method = CxxPart::getClass()->getNonvirtualMethod<jboolean()>("getMirror");
-    auto __result = __method(_javaPart, CxxPart::getClass());
-    return __result;
+  bool JHybridNativeRTCVideoViewSpec::getMirror() {
+    static const auto method = _javaPart->javaClassStatic()->getMethod<jboolean()>("getMirror");
+    auto __result = method(_javaPart);
+    return static_cast<bool>(__result);
   }
-  void JHybridNativeRTCVideoViewSpec::setMirror(jboolean mirror) {
-    static const auto __method = CxxPart::getClass()->getNonvirtualMethod<void(jboolean /* mirror */)>("setMirror");
-    __method(_javaPart, CxxPart::getClass(), mirror);
+  void JHybridNativeRTCVideoViewSpec::setMirror(bool mirror) {
+    static const auto method = _javaPart->javaClassStatic()->getMethod<void(jboolean /* mirror */)>("setMirror");
+    method(_javaPart, mirror);
   }
-  jni::local_ref<JVideoFit> JHybridNativeRTCVideoViewSpec::getObjectFit() {
-    static const auto __method = CxxPart::getClass()->getNonvirtualMethod<jni::local_ref<JVideoFit>()>("getObjectFit");
-    auto __result = __method(_javaPart, CxxPart::getClass());
-    return __result;
+  VideoFit JHybridNativeRTCVideoViewSpec::getObjectFit() {
+    static const auto method = _javaPart->javaClassStatic()->getMethod<jni::local_ref<JVideoFit>()>("getObjectFit");
+    auto __result = method(_javaPart);
+    return __result->toCpp();
   }
-  void JHybridNativeRTCVideoViewSpec::setObjectFit(const jni::local_ref<JVideoFit>& objectFit) {
-    static const auto __method = CxxPart::getClass()->getNonvirtualMethod<void(jni::alias_ref<JVideoFit> /* objectFit */)>("setObjectFit");
-    __method(_javaPart, CxxPart::getClass(), objectFit);
+  void JHybridNativeRTCVideoViewSpec::setObjectFit(VideoFit objectFit) {
+    static const auto method = _javaPart->javaClassStatic()->getMethod<void(jni::alias_ref<JVideoFit> /* objectFit */)>("setObjectFit");
+    method(_javaPart, JVideoFit::fromCpp(objectFit));
   }
-  jni::local_ref<JAndroidRenderMode> JHybridNativeRTCVideoViewSpec::getAndroidRenderMode() {
-    static const auto __method = CxxPart::getClass()->getNonvirtualMethod<jni::local_ref<JAndroidRenderMode>()>("getAndroidRenderMode");
-    auto __result = __method(_javaPart, CxxPart::getClass());
-    return __result;
+  AndroidRenderMode JHybridNativeRTCVideoViewSpec::getAndroidRenderMode() {
+    static const auto method = _javaPart->javaClassStatic()->getMethod<jni::local_ref<JAndroidRenderMode>()>("getAndroidRenderMode");
+    auto __result = method(_javaPart);
+    return __result->toCpp();
   }
-  void JHybridNativeRTCVideoViewSpec::setAndroidRenderMode(const jni::local_ref<JAndroidRenderMode>& androidRenderMode) {
-    static const auto __method = CxxPart::getClass()->getNonvirtualMethod<void(jni::alias_ref<JAndroidRenderMode> /* androidRenderMode */)>("setAndroidRenderMode");
-    __method(_javaPart, CxxPart::getClass(), androidRenderMode);
+  void JHybridNativeRTCVideoViewSpec::setAndroidRenderMode(AndroidRenderMode androidRenderMode) {
+    static const auto method = _javaPart->javaClassStatic()->getMethod<void(jni::alias_ref<JAndroidRenderMode> /* androidRenderMode */)>("setAndroidRenderMode");
+    method(_javaPart, JAndroidRenderMode::fromCpp(androidRenderMode));
   }
-  jni::local_ref<JOptional<JCallback<margelo::nitro::webrtcview::JCallback_void::JavaPart>>> JHybridNativeRTCVideoViewSpec::getOnFirstFrameRendered() {
-    static const auto __method = CxxPart::getClass()->getNonvirtualMethod<jni::local_ref<JOptional<JCallback<margelo::nitro::webrtcview::JCallback_void::JavaPart>>>()>("getOnFirstFrameRendered");
-    auto __result = __method(_javaPart, CxxPart::getClass());
-    return __result;
+  std::optional<std::function<void()>> JHybridNativeRTCVideoViewSpec::getOnFirstFrameRendered() {
+    static const auto method = _javaPart->javaClassStatic()->getMethod<jni::local_ref<JFunc_void::javaobject>()>("getOnFirstFrameRendered_cxx");
+    auto __result = method(_javaPart);
+    return __result != nullptr ? std::make_optional([&]() -> std::function<void()> {
+      if (__result->isInstanceOf(JFunc_void_cxx::javaClassStatic())) [[likely]] {
+        auto downcast = jni::static_ref_cast<JFunc_void_cxx::javaobject>(__result);
+        return downcast->cthis()->getFunction();
+      } else {
+        auto __resultRef = jni::make_global(__result);
+        return JNICallable<JFunc_void, void()>(std::move(__resultRef));
+      }
+    }()) : std::nullopt;
   }
-  void JHybridNativeRTCVideoViewSpec::setOnFirstFrameRendered(const jni::local_ref<JOptional<JCallback<margelo::nitro::webrtcview::JCallback_void::JavaPart>>>& onFirstFrameRendered) {
-    static const auto __method = CxxPart::getClass()->getNonvirtualMethod<void(jni::alias_ref<JOptional<JCallback<margelo::nitro::webrtcview::JCallback_void::JavaPart>>> /* onFirstFrameRendered */)>("setOnFirstFrameRendered");
-    __method(_javaPart, CxxPart::getClass(), onFirstFrameRendered);
+  void JHybridNativeRTCVideoViewSpec::setOnFirstFrameRendered(const std::optional<std::function<void()>>& onFirstFrameRendered) {
+    static const auto method = _javaPart->javaClassStatic()->getMethod<void(jni::alias_ref<JFunc_void::javaobject> /* onFirstFrameRendered */)>("setOnFirstFrameRendered_cxx");
+    method(_javaPart, onFirstFrameRendered.has_value() ? JFunc_void_cxx::fromCpp(onFirstFrameRendered.value()) : nullptr);
   }
-  jni::local_ref<JOptional<JCallback<margelo::nitro::webrtcview::JCallback_void_VideoDimensions::JavaPart>>> JHybridNativeRTCVideoViewSpec::getOnVideoSizeChanged() {
-    static const auto __method = CxxPart::getClass()->getNonvirtualMethod<jni::local_ref<JOptional<JCallback<margelo::nitro::webrtcview::JCallback_void_VideoDimensions::JavaPart>>>()>("getOnVideoSizeChanged");
-    auto __result = __method(_javaPart, CxxPart::getClass());
-    return __result;
+  std::optional<std::function<void(const VideoDimensions& /* dimensions */)>> JHybridNativeRTCVideoViewSpec::getOnVideoSizeChanged() {
+    static const auto method = _javaPart->javaClassStatic()->getMethod<jni::local_ref<JFunc_void_VideoDimensions::javaobject>()>("getOnVideoSizeChanged_cxx");
+    auto __result = method(_javaPart);
+    return __result != nullptr ? std::make_optional([&]() -> std::function<void(const VideoDimensions& /* dimensions */)> {
+      if (__result->isInstanceOf(JFunc_void_VideoDimensions_cxx::javaClassStatic())) [[likely]] {
+        auto downcast = jni::static_ref_cast<JFunc_void_VideoDimensions_cxx::javaobject>(__result);
+        return downcast->cthis()->getFunction();
+      } else {
+        auto __resultRef = jni::make_global(__result);
+        return JNICallable<JFunc_void_VideoDimensions, void(VideoDimensions)>(std::move(__resultRef));
+      }
+    }()) : std::nullopt;
   }
-  void JHybridNativeRTCVideoViewSpec::setOnVideoSizeChanged(const jni::local_ref<JOptional<JCallback<margelo::nitro::webrtcview::JCallback_void_VideoDimensions::JavaPart>>>& onVideoSizeChanged) {
-    static const auto __method = CxxPart::getClass()->getNonvirtualMethod<void(jni::alias_ref<JOptional<JCallback<margelo::nitro::webrtcview::JCallback_void_VideoDimensions::JavaPart>>> /* onVideoSizeChanged */)>("setOnVideoSizeChanged");
-    __method(_javaPart, CxxPart::getClass(), onVideoSizeChanged);
+  void JHybridNativeRTCVideoViewSpec::setOnVideoSizeChanged(const std::optional<std::function<void(const VideoDimensions& /* dimensions */)>>& onVideoSizeChanged) {
+    static const auto method = _javaPart->javaClassStatic()->getMethod<void(jni::alias_ref<JFunc_void_VideoDimensions::javaobject> /* onVideoSizeChanged */)>("setOnVideoSizeChanged_cxx");
+    method(_javaPart, onVideoSizeChanged.has_value() ? JFunc_void_VideoDimensions_cxx::fromCpp(onVideoSizeChanged.value()) : nullptr);
   }
 
   // Methods
-  jni::local_ref<JTypedPromise<jni::local_ref<jni::JString>>> JHybridNativeRTCVideoViewSpec::captureFrameToFile() {
-    static const auto __method = CxxPart::getClass()->getNonvirtualMethod<jni::local_ref<JTypedPromise<jni::local_ref<jni::JString>>>()>("captureFrameToFile");
-    auto __result = __method(_javaPart, CxxPart::getClass());
-    return __result;
+  std::shared_ptr<Promise<std::string>> JHybridNativeRTCVideoViewSpec::captureFrameToFile() {
+    static const auto method = _javaPart->javaClassStatic()->getMethod<jni::local_ref<JPromise::javaobject>()>("captureFrameToFile");
+    auto __result = method(_javaPart);
+    return [&]() {
+      auto __promise = Promise<std::string>::create();
+      __result->cthis()->addOnResolvedListener([=](const jni::alias_ref<jni::JObject>& __boxedResult) {
+        auto __result = jni::static_ref_cast<jni::JString>(__boxedResult);
+        __promise->resolve(__result->toStdString());
+      });
+      __result->cthis()->addOnRejectedListener([=](const jni::alias_ref<jni::JThrowable>& __throwable) {
+        jni::JniException __jniError(__throwable);
+        __promise->reject(std::make_exception_ptr(__jniError));
+      });
+      return __promise;
+    }();
   }
 
 } // namespace margelo::nitro::webrtcview

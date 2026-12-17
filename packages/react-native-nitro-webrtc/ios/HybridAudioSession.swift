@@ -1,13 +1,13 @@
-internal import AVFoundation
-internal import Darwin
-internal import Foundation
-internal import NitroModules
-internal import WebRTC
+import AVFoundation
+import Darwin
+import Foundation
+import NitroModules
+import WebRTC
 
 final class HybridAudioSession: HybridAudioSessionSpec {
   private static let lock = NSLock()
   private static var nextListenerId: UInt64 = 1
-  private static var routeListeners: [UInt64: any Callback<([AudioRoute]), Void>] = [:]
+  private static var routeListeners: [UInt64: ([AudioRoute]) -> Void] = [:]
   private static var routeObserver: NSObjectProtocol?
   private static var interruptionObserver: NSObjectProtocol?
   private static var resetObserver: NSObjectProtocol?
@@ -55,8 +55,12 @@ final class HybridAudioSession: HybridAudioSessionSpec {
   }
   #endif
 
-  static func configure(config: AudioSessionConfig) throws -> any Promise<Void> {
-    return Promise_void.parallel(WebRTCEngine.shared.audioQueue) {
+  override init() {
+    super.init()
+  }
+
+  func configure(config: AudioSessionConfig) throws -> Promise<Void> {
+    return Promise.parallel(WebRTCEngine.shared.audioQueue) {
       let avSession = AVAudioSession.sharedInstance()
       let rtcSession = RTCAudioSession.sharedInstance()
 
@@ -90,13 +94,13 @@ final class HybridAudioSession: HybridAudioSessionSpec {
         }
       }
 
-      lock.lock()
-      configuredCategory = category
-      configuredMode = mode
-      configuredOptions = options
-      allowBluetooth = btAllowed
-      ensureLifecycleObserversLocked()
-      lock.unlock()
+      Self.lock.lock()
+      Self.configuredCategory = category
+      Self.configuredMode = mode
+      Self.configuredOptions = options
+      Self.allowBluetooth = btAllowed
+      Self.ensureLifecycleObserversLocked()
+      Self.lock.unlock()
 
       rtcSession.lockForConfiguration()
       defer { rtcSession.unlockForConfiguration() }
@@ -105,17 +109,17 @@ final class HybridAudioSession: HybridAudioSessionSpec {
     }
   }
 
-  static func setActive(active: Bool) throws -> any Promise<Void> {
-    return Promise_void.parallel(WebRTCEngine.shared.audioQueue) {
+  func setActive(active: Bool) throws -> Promise<Void> {
+    return Promise.parallel(WebRTCEngine.shared.audioQueue) {
       let avSession = AVAudioSession.sharedInstance()
       let rtcSession = RTCAudioSession.sharedInstance()
 
-      lock.lock()
-      isSessionActive = active
+      Self.lock.lock()
+      Self.isSessionActive = active
       if active {
-        ensureLifecycleObserversLocked()
+        Self.ensureLifecycleObserversLocked()
       }
-      lock.unlock()
+      Self.lock.unlock()
 
       rtcSession.lockForConfiguration()
       defer { rtcSession.unlockForConfiguration() }
@@ -137,18 +141,18 @@ final class HybridAudioSession: HybridAudioSessionSpec {
     }
   }
 
-  static func getAvailableRoutes() throws -> [AudioRoute] {
-    return computeRoutes()
+  func getAvailableRoutes() throws -> [AudioRoute] {
+    return Self.computeRoutes()
   }
 
-  static func selectRoute(kind: AudioRouteKind) throws -> any Promise<Void> {
-    return Promise_void.parallel(WebRTCEngine.shared.audioQueue) {
+  func selectRoute(kind: AudioRouteKind) throws -> Promise<Void> {
+    return Promise.parallel(WebRTCEngine.shared.audioQueue) {
       let avSession = AVAudioSession.sharedInstance()
       let rtcSession = RTCAudioSession.sharedInstance()
 
-      lock.lock()
-      let btAllowed = allowBluetooth
-      lock.unlock()
+      Self.lock.lock()
+      let btAllowed = Self.allowBluetooth
+      Self.lock.unlock()
 
       if kind == .bluetooth && !btAllowed {
         return
@@ -163,14 +167,14 @@ final class HybridAudioSession: HybridAudioSessionSpec {
 
       case .earpiece:
         // Strip `.defaultToSpeaker` before clearing output override so iOS actually routes to the earpiece.
-        try removeDefaultToSpeakerIfNeeded(avSession)
+        try Self.removeDefaultToSpeakerIfNeeded(avSession)
         try avSession.overrideOutputAudioPort(.none)
         if let builtIn = avSession.availableInputs?.first(where: { $0.portType == .builtInMic }) {
           try avSession.setPreferredInput(builtIn)
         }
 
       case .bluetooth:
-        try removeDefaultToSpeakerIfNeeded(avSession)
+        try Self.removeDefaultToSpeakerIfNeeded(avSession)
         try avSession.overrideOutputAudioPort(.none)
         if let bt = avSession.availableInputs?.first(where: {
           $0.portType == .bluetoothHFP || $0.portType == .bluetoothLE
@@ -179,7 +183,7 @@ final class HybridAudioSession: HybridAudioSessionSpec {
         }
 
       case .wired:
-        try removeDefaultToSpeakerIfNeeded(avSession)
+        try Self.removeDefaultToSpeakerIfNeeded(avSession)
         try avSession.overrideOutputAudioPort(.none)
         if let wiredInput = avSession.availableInputs?.first(where: {
           $0.portType == .headsetMic || $0.portType == .usbAudio
@@ -202,7 +206,7 @@ final class HybridAudioSession: HybridAudioSessionSpec {
     }
   }
 
-  static func selectRouteById(routeId: String) throws -> any Promise<Void> {
+  func selectRouteById(routeId: String) throws -> Promise<Void> {
     if routeId == "speaker" {
       return try selectRoute(kind: .speaker)
     }
@@ -210,13 +214,13 @@ final class HybridAudioSession: HybridAudioSessionSpec {
       return try selectRoute(kind: .earpiece)
     }
 
-    return Promise_void.parallel(WebRTCEngine.shared.audioQueue) {
+    return Promise.parallel(WebRTCEngine.shared.audioQueue) {
       let avSession = AVAudioSession.sharedInstance()
       let rtcSession = RTCAudioSession.sharedInstance()
 
-      lock.lock()
-      let btAllowed = allowBluetooth
-      lock.unlock()
+      Self.lock.lock()
+      let btAllowed = Self.allowBluetooth
+      Self.lock.unlock()
 
       rtcSession.lockForConfiguration()
       defer { rtcSession.unlockForConfiguration() }
@@ -229,7 +233,7 @@ final class HybridAudioSession: HybridAudioSessionSpec {
         if isBluetooth && !btAllowed {
           return
         }
-        try removeDefaultToSpeakerIfNeeded(avSession)
+        try Self.removeDefaultToSpeakerIfNeeded(avSession)
         try avSession.overrideOutputAudioPort(.none)
         try avSession.setPreferredInput(matchedInput)
         return
@@ -243,7 +247,7 @@ final class HybridAudioSession: HybridAudioSessionSpec {
         if isBluetooth && !btAllowed {
           return
         }
-        try removeDefaultToSpeakerIfNeeded(avSession)
+        try Self.removeDefaultToSpeakerIfNeeded(avSession)
         try avSession.overrideOutputAudioPort(.none)
         return
       }
@@ -252,28 +256,28 @@ final class HybridAudioSession: HybridAudioSessionSpec {
     }
   }
 
-  static func addOnRouteChangeListener(
-    listener: any Callback<([AudioRoute]), Void>
+  func addOnRouteChangeListener(
+    listener: @escaping (_ routes: [AudioRoute]) -> Void
   ) throws -> ListenerSubscription {
-    lock.lock()
-    let id = nextListenerId
-    nextListenerId += 1
-    routeListeners[id] = listener
-    ensureRouteObserverLocked()
-    ensureLifecycleObserversLocked()
-    lock.unlock()
+    Self.lock.lock()
+    let id = Self.nextListenerId
+    Self.nextListenerId += 1
+    Self.routeListeners[id] = listener
+    Self.ensureRouteObserverLocked()
+    Self.ensureLifecycleObserversLocked()
+    Self.lock.unlock()
 
-    return ListenerSubscription(remove: Callback_void.native {
+    return ListenerSubscription(remove: {
       let observerToRemove: NSObjectProtocol?
-      lock.lock()
-      routeListeners.removeValue(forKey: id)
-      if routeListeners.isEmpty {
-        observerToRemove = routeObserver
-        routeObserver = nil
+      Self.lock.lock()
+      Self.routeListeners.removeValue(forKey: id)
+      if Self.routeListeners.isEmpty {
+        observerToRemove = Self.routeObserver
+        Self.routeObserver = nil
       } else {
         observerToRemove = nil
       }
-      lock.unlock()
+      Self.lock.unlock()
 
       if let obs = observerToRemove {
         NotificationCenter.default.removeObserver(obs)
@@ -281,11 +285,11 @@ final class HybridAudioSession: HybridAudioSessionSpec {
     })
   }
 
-  static func isNativeAudioProcessingSupported() throws -> Bool {
+  func isNativeAudioProcessingSupported() throws -> Bool {
     return WebRTCEngine.shared.supportsNativeAudioProcessing
   }
 
-  static func setNativeAudioBridge(handle: Int64) throws {
+  func setNativeAudioBridge(handle: Int64) throws {
     // Attaches/detaches stage "default" at .denoise (200), preserving any other plugin stages.
     try WebRTCEngine.shared.setNativeAudioBridge(token: handle)
   }
@@ -425,7 +429,7 @@ final class HybridAudioSession: HybridAudioSessionSpec {
     let listeners = Array(routeListeners.values)
     lock.unlock()
     for listener in listeners {
-      listener.callAndForget(routes)
+      listener(routes)
     }
   }
 

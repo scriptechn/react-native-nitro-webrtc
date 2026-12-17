@@ -135,20 +135,20 @@ class HybridRtpTransceiver(
     }
   }
 
-  companion object : HybridRtpTransceiverSpec.Companion {
-    override fun getSenderCapabilities(kind: MediaKind): Array<RtpCodecCapability> {
+  companion object {
+    fun getSenderCapabilities(kind: MediaKind): Array<RtpCodecCapability> {
       val mediaType = toNativeMediaType(kind)
       val caps = WebRTCEngine.factory.getRtpSenderCapabilities(mediaType).codecs
       return mapCapabilities(kind, caps)
     }
 
-    override fun getReceiverCapabilities(kind: MediaKind): Array<RtpCodecCapability> {
+    fun getReceiverCapabilities(kind: MediaKind): Array<RtpCodecCapability> {
       val mediaType = toNativeMediaType(kind)
       val caps = WebRTCEngine.factory.getRtpReceiverCapabilities(mediaType).codecs
       return mapCapabilities(kind, caps)
     }
 
-    override fun getCapabilities(kind: MediaKind): Array<RtpCodecCapability> {
+    fun getCapabilities(kind: MediaKind): Array<RtpCodecCapability> {
       return getSenderCapabilities(kind)
     }
 

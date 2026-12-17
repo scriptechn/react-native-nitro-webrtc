@@ -7,7 +7,9 @@ import android.media.AudioDeviceInfo
 import android.media.AudioManager
 import androidx.activity.result.ActivityResultLauncher
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.annotation.Keep
 import androidx.core.content.ContextCompat
+import com.facebook.proguard.annotations.DoNotStrip
 import com.margelo.nitro.core.Promise
 import org.webrtc.Camera1Enumerator
 import org.webrtc.Camera2Enumerator
@@ -18,12 +20,29 @@ import org.webrtc.SurfaceTextureHelper
 import org.webrtc.VideoFrame
 import java.util.UUID
 
+@Keep
+@DoNotStrip
 class HybridMediaDevices : HybridMediaDevicesSpec() {
-  companion object : HybridMediaDevicesSpec.Companion {
+  override fun enumerateDevices(): Promise<Array<MediaDeviceInfo>> =
+    Companion.enumerateDevices()
+
+  override fun checkPermissions(): Promise<MediaPermissions> =
+    Companion.checkPermissions()
+
+  override fun requestPermissions(camera: Boolean, microphone: Boolean): Promise<MediaPermissions> =
+    Companion.requestPermissions(camera, microphone)
+
+  override fun getUserMedia(constraints: UserMediaConstraints): Promise<UserMediaResult> =
+    Companion.getUserMedia(constraints)
+
+  override fun getVideoTrack(trackId: String): HybridVideoTrackSpec? =
+    Companion.getVideoTrack(trackId)
+
+  companion object {
     private const val PERMISSION_REQUEST_CODE = 0x5752
 
-    override fun enumerateDevices(): Promise<Array<MediaDeviceInfo>> {
-      return Promise.parallel(WebRTCEngine.captureExecutor) {
+    fun enumerateDevices(): Promise<Array<MediaDeviceInfo>> {
+      return WebRTCEngine.captureExecutor.submitPromise {
         val ctx = WebRTCEngine.requireContext()
         val results = ArrayList<MediaDeviceInfo>()
 
@@ -76,11 +95,11 @@ class HybridMediaDevices : HybridMediaDevicesSpec() {
       }
     }
 
-    override fun checkPermissions(): Promise<MediaPermissions> {
+    fun checkPermissions(): Promise<MediaPermissions> {
       return Promise.resolved(readCurrentPermissions())
     }
 
-    override fun requestPermissions(camera: Boolean, microphone: Boolean): Promise<MediaPermissions> {
+    fun requestPermissions(camera: Boolean, microphone: Boolean): Promise<MediaPermissions> {
       val activity = WebRTCInitializer.currentComponentActivity
         ?: return Promise.resolved(readCurrentPermissions())
 
@@ -128,7 +147,7 @@ class HybridMediaDevices : HybridMediaDevicesSpec() {
       return promise
     }
 
-    override fun getUserMedia(constraints: UserMediaConstraints): Promise<UserMediaResult> {
+    fun getUserMedia(constraints: UserMediaConstraints): Promise<UserMediaResult> {
       val wantVideo = constraints.enableVideo ?: (constraints.video != null)
       val wantAudio = constraints.enableAudio ?: (constraints.audio != null)
 
@@ -138,7 +157,7 @@ class HybridMediaDevices : HybridMediaDevicesSpec() {
         )
       }
 
-      return Promise.parallel(WebRTCEngine.captureExecutor) {
+      return WebRTCEngine.captureExecutor.submitPromise {
         val ctx = WebRTCEngine.requireContext()
         val factory = WebRTCEngine.factory
         var audioTrack: HybridAudioTrackSpec? = null
@@ -230,7 +249,7 @@ class HybridMediaDevices : HybridMediaDevicesSpec() {
       }
     }
 
-    override fun getVideoTrack(trackId: String): HybridVideoTrackSpec? {
+    fun getVideoTrack(trackId: String): HybridVideoTrackSpec? {
       val nativeTrack = WebRTCEngine.findVideoTrack(trackId) ?: return null
       return WebRTCConverters.getOrRegisterVideoTrack(nativeTrack) {
         val stopHandler = WebRTCEngine.findTrackStopHandler(trackId)

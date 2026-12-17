@@ -9,6 +9,7 @@ package com.margelo.nitro.webrtc
 
 import androidx.annotation.Keep
 import com.facebook.proguard.annotations.DoNotStrip
+import java.util.Objects
 
 
 /**
@@ -30,21 +31,24 @@ data class AudioConstraints(
   @Keep
   val highpassFilter: Boolean?
 ) {
+  /* primary constructor */
+
   override fun equals(other: Any?): Boolean {
     if (this === other) return true
     if (other !is AudioConstraints) return false
-    return (this.echoCancellation == null && other.echoCancellation == null || this.echoCancellation != null && other.echoCancellation != null && this.echoCancellation == other.echoCancellation)
-      && (this.noiseSuppression == null && other.noiseSuppression == null || this.noiseSuppression != null && other.noiseSuppression != null && this.noiseSuppression == other.noiseSuppression)
-      && (this.autoGainControl == null && other.autoGainControl == null || this.autoGainControl != null && other.autoGainControl != null && this.autoGainControl == other.autoGainControl)
-      && (this.highpassFilter == null && other.highpassFilter == null || this.highpassFilter != null && other.highpassFilter != null && this.highpassFilter == other.highpassFilter)
+    return Objects.deepEquals(this.echoCancellation, other.echoCancellation)
+      && Objects.deepEquals(this.noiseSuppression, other.noiseSuppression)
+      && Objects.deepEquals(this.autoGainControl, other.autoGainControl)
+      && Objects.deepEquals(this.highpassFilter, other.highpassFilter)
   }
 
   override fun hashCode(): Int {
-    var result = (if (this.echoCancellation != null) this.echoCancellation.hashCode() else 0)
-    result = 31 * result + (if (this.noiseSuppression != null) this.noiseSuppression.hashCode() else 0)
-    result = 31 * result + (if (this.autoGainControl != null) this.autoGainControl.hashCode() else 0)
-    result = 31 * result + (if (this.highpassFilter != null) this.highpassFilter.hashCode() else 0)
-    return result
+    return arrayOf<Any?>(
+      echoCancellation,
+      noiseSuppression,
+      autoGainControl,
+      highpassFilter
+    ).contentDeepHashCode()
   }
 
   companion object {

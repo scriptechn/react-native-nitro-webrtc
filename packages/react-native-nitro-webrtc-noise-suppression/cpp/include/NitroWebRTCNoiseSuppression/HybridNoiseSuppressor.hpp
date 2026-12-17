@@ -1,6 +1,7 @@
 #pragma once
 
-#include <NitroWebRTCNoiseSuppression/HybridNoiseSuppressorSpec.hpp>
+#include "HybridNoiseSuppressorSpec.hpp"
+#include "NoiseSuppressionConfig.hpp"
 #include <NitroWebRTCSPI/NitroWebRTCSPI.h>
 
 #include <cstddef>
@@ -27,7 +28,7 @@ public:
   void setPostFilterBeta(double postFilterBeta) override;
 
   int64_t getNativeAudioBridgeHandle() override;
-  ArrayBuffer processFrame(const ArrayBuffer& pcmFloat32) override;
+  std::shared_ptr<ArrayBuffer> processFrame(const std::shared_ptr<ArrayBuffer>& pcmFloat32) override;
   NoiseSuppressionStats getStats() override;
   void resetStats() override;
 

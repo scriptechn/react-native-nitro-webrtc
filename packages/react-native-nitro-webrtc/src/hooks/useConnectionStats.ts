@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
-import type { PeerConnection } from '../specs/PeerConnection.nitro'
-import type { RTCStatsReport } from '../specs/types/RtpTypes'
+import type { PeerConnection } from '../specs/PeerConnection.nitro.js'
+import type { RTCStatsReport } from '../specs/types/RtpTypes.js'
 
 export interface ConnectionQualitySummary {
   bytesSent: number

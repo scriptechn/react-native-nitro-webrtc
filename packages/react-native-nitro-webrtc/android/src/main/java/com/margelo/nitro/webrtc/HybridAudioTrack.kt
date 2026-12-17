@@ -1,8 +1,6 @@
 package com.margelo.nitro.webrtc
 
 import android.os.SystemClock
-import com.margelo.nitro.core.Callback
-import com.margelo.nitro.core.callAndForget
 import com.margelo.nitro.webrtc.spi.NitroMediaKind
 import com.margelo.nitro.webrtc.spi.NitroTrackInfo
 import com.margelo.nitro.webrtc.spi.NitroTrackState
@@ -46,8 +44,8 @@ class HybridAudioTrack(
   private var hasDecrementedCounter = false
   private var _volume = 1.0
   private var nextListenerId = 1L
-  private val endedListeners = LinkedHashMap<Long, Callback<() -> Unit>>()
-  private val muteListeners = LinkedHashMap<Long, Callback<(Boolean) -> Unit>>()
+  private val endedListeners = LinkedHashMap<Long, () -> Unit>()
+  private val muteListeners = LinkedHashMap<Long, (Boolean) -> Unit>()
   private val levelTasks = LinkedHashMap<Long, LevelTaskEntry>()
 
   private val pushedAudioLevelBits = AtomicLong(0L)
@@ -172,7 +170,7 @@ class HybridAudioTrack(
   }
 
   override fun stop() {
-    val listenersToNotify: List<Callback<() -> Unit>>
+    val listenersToNotify: List<() -> Unit>
     val tasksToCancel: List<LevelTaskEntry>
     val sourceToDispose: AudioSource?
     val shouldDecrement: Boolean
@@ -218,7 +216,7 @@ class HybridAudioTrack(
       }
     }
 
-    listenersToNotify.forEach { it.callAndForget() }
+    listenersToNotify.forEach { it() }
   }
 
   override fun dispose() {
@@ -247,7 +245,7 @@ class HybridAudioTrack(
     super.dispose()
   }
 
-  override fun addOnEndedListener(listener: Callback<() -> Unit>): ListenerSubscription {
+  override fun addOnEndedListener(listener: () -> Unit): ListenerSubscription {
     val alreadyStopped: Boolean
     var listenerId = 0L
     synchronized(lock) {
@@ -258,36 +256,36 @@ class HybridAudioTrack(
       }
     }
     if (alreadyStopped) {
-      listener.callAndForget()
-      return ListenerSubscription(Callback.native {})
+      listener()
+      return ListenerSubscription {}
     }
-    return ListenerSubscription(Callback.native {
+    return ListenerSubscription {
       synchronized(lock) {
         endedListeners.remove(listenerId)
       }
-    })
+    }
   }
 
-  override fun addOnMuteChangeListener(listener: Callback<(Boolean) -> Unit>): ListenerSubscription {
+  override fun addOnMuteChangeListener(listener: (muted: Boolean) -> Unit): ListenerSubscription {
     val listenerId = synchronized(lock) {
       val id = nextListenerId++
       muteListeners[id] = listener
       id
     }
-    return ListenerSubscription(Callback.native {
+    return ListenerSubscription {
       synchronized(lock) {
         muteListeners.remove(listenerId)
       }
-    })
+    }
   }
 
   override fun addOnAudioLevelListener(
     intervalMs: Double,
-    listener: Callback<(AudioLevelInfo) -> Unit>
+    listener: (info: AudioLevelInfo) -> Unit
   ): ListenerSubscription {
     val clampedMs = intervalMs.toLong().coerceIn(20L, 1000L)
     val listenerId = synchronized(lock) {
-      if (isStopped) return ListenerSubscription(Callback.native {})
+      if (isStopped) return ListenerSubscription {}
       nextListenerId++
     }
     val observerReleased = AtomicBoolean(false)
@@ -316,7 +314,7 @@ class HybridAudioTrack(
         return@scheduleAtFixedRate
       }
       val level = track.sampleAudioLevel()
-      listener.callAndForget(
+      listener(
         AudioLevelInfo(
           level = level,
           voiceDetected = level > 0.04,
@@ -337,24 +335,24 @@ class HybridAudioTrack(
     if (cancelImmediately) {
       future.cancel(false)
       releaseObserver()
-      return ListenerSubscription(Callback.native {})
+      return ListenerSubscription {}
     }
 
-    return ListenerSubscription(Callback.native {
+    return ListenerSubscription {
       val entry = synchronized(lock) { levelTasks.remove(listenerId) }
       if (entry != null) {
         entry.future.cancel(false)
         entry.releaseObserver()
       }
-    })
+    }
   }
 
   private fun emitMuteChange(isMuted: Boolean) {
     val listeners = synchronized(lock) { muteListeners.values.toList() }
-    listeners.forEach { it.callAndForget(isMuted) }
+    listeners.forEach { it(isMuted) }
   }
 
-  companion object : HybridAudioTrackSpec.Companion {
+  companion object {
     private const val REMOTE_AUDIO_STALE_MS = 300L
     private val levelScheduler = Executors.newSingleThreadScheduledExecutor { r ->
       Thread(r, "NitroWebRTC-AudioLevel").apply { isDaemon = true }

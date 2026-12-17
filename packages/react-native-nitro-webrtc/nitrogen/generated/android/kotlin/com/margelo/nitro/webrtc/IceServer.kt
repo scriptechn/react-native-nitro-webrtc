@@ -9,6 +9,7 @@ package com.margelo.nitro.webrtc
 
 import androidx.annotation.Keep
 import com.facebook.proguard.annotations.DoNotStrip
+import java.util.Objects
 
 
 /**
@@ -27,19 +28,22 @@ data class IceServer(
   @Keep
   val credential: String?
 ) {
+  /* primary constructor */
+
   override fun equals(other: Any?): Boolean {
     if (this === other) return true
     if (other !is IceServer) return false
-    return this.urls.contentDeepEquals(other.urls)
-      && (this.username == null && other.username == null || this.username != null && other.username != null && this.username == other.username)
-      && (this.credential == null && other.credential == null || this.credential != null && other.credential != null && this.credential == other.credential)
+    return Objects.deepEquals(this.urls, other.urls)
+      && Objects.deepEquals(this.username, other.username)
+      && Objects.deepEquals(this.credential, other.credential)
   }
 
   override fun hashCode(): Int {
-    var result = this.urls.contentDeepHashCode()
-    result = 31 * result + (if (this.username != null) this.username.hashCode() else 0)
-    result = 31 * result + (if (this.credential != null) this.credential.hashCode() else 0)
-    return result
+    return arrayOf<Any?>(
+      urls,
+      username,
+      credential
+    ).contentDeepHashCode()
   }
 
   companion object {

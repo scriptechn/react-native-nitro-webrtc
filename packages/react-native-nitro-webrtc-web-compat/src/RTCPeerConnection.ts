@@ -24,11 +24,11 @@ import {
   type CompatEvent,
   type CompatEventListener,
   type CompatEventListenerOptions,
-} from './EventTarget'
-import { MediaStream } from './MediaStream'
-import { MediaStreamTrack } from './MediaStreamTrack'
-import { EMIT_OPEN_IF_NEEDED, RTCDataChannel } from './RTCDataChannel'
-import { RTCIceCandidate } from './RTCIceCandidate'
+} from './EventTarget.js'
+import { MediaStream } from './MediaStream.js'
+import { MediaStreamTrack } from './MediaStreamTrack.js'
+import { EMIT_OPEN_IF_NEEDED, RTCDataChannel } from './RTCDataChannel.js'
+import { RTCIceCandidate } from './RTCIceCandidate.js'
 import {
   CompatRTCRtpReceiver,
   CompatRTCRtpSender,
@@ -36,8 +36,8 @@ import {
   flattenStatsReport,
   toNativeEncodingParameters,
   type W3CRtpEncodingParameters,
-} from './RTCRtpTransceiver'
-import { RTCSessionDescription } from './RTCSessionDescription'
+} from './RTCRtpTransceiver.js'
+import { RTCSessionDescription } from './RTCSessionDescription.js'
 
 export interface RTCPeerConnectionIceEvent extends CompatEvent {
   readonly candidate: RTCIceCandidate | null

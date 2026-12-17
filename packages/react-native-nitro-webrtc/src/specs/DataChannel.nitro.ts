@@ -1,16 +1,12 @@
-import { Android, iOS, type HybridObject } from 'react-native-nitro-modules'
+import type { HybridObject } from 'react-native-nitro-modules'
 import type { DataChannelState } from './types/DataChannelTypes'
 import type { ListenerSubscription } from './types/ListenerSubscription'
-
-export * from '#nitro/DataChannel'
 
 /**
  * SCTP WebRTC DataChannel with zero-copy binary `ArrayBuffer` transport (no Base64 encoding),
  * zero-allocation separate text/binary listeners, and automatic pre-listener message buffering.
  */
-@iOS({ language: 'swift', implementation: { className: 'HybridDataChannel' } })
-@Android({ language: 'kotlin', implementation: { className: 'HybridDataChannel' } })
-export declare class DataChannel extends HybridObject {
+export interface DataChannel extends HybridObject<{ ios: 'swift'; android: 'kotlin' }> {
   readonly id: number
   readonly label: string
   readonly subprotocol: string

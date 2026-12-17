@@ -9,6 +9,7 @@ package com.margelo.nitro.webrtcview
 
 import androidx.annotation.Keep
 import com.facebook.proguard.annotations.DoNotStrip
+import java.util.Objects
 
 
 /**
@@ -27,19 +28,22 @@ data class VideoDimensions(
   @Keep
   val rotation: Double
 ) {
+  /* primary constructor */
+
   override fun equals(other: Any?): Boolean {
     if (this === other) return true
     if (other !is VideoDimensions) return false
-    return this.width.toBits() == other.width.toBits()
-      && this.height.toBits() == other.height.toBits()
-      && this.rotation.toBits() == other.rotation.toBits()
+    return Objects.deepEquals(this.width, other.width)
+      && Objects.deepEquals(this.height, other.height)
+      && Objects.deepEquals(this.rotation, other.rotation)
   }
 
   override fun hashCode(): Int {
-    var result = this.width.hashCode()
-    result = 31 * result + this.height.hashCode()
-    result = 31 * result + this.rotation.hashCode()
-    return result
+    return arrayOf<Any?>(
+      width,
+      height,
+      rotation
+    ).contentDeepHashCode()
   }
 
   companion object {

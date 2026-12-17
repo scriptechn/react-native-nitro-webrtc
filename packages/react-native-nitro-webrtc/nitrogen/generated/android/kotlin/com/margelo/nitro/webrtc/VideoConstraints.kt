@@ -9,6 +9,7 @@ package com.margelo.nitro.webrtc
 
 import androidx.annotation.Keep
 import com.facebook.proguard.annotations.DoNotStrip
+import java.util.Objects
 
 
 /**
@@ -33,23 +34,26 @@ data class VideoConstraints(
   @Keep
   val fps: Double?
 ) {
+  /* primary constructor */
+
   override fun equals(other: Any?): Boolean {
     if (this === other) return true
     if (other !is VideoConstraints) return false
-    return (this.facing == null && other.facing == null || this.facing != null && other.facing != null && this.facing == other.facing)
-      && (this.deviceId == null && other.deviceId == null || this.deviceId != null && other.deviceId != null && this.deviceId == other.deviceId)
-      && (this.width == null && other.width == null || this.width != null && other.width != null && this.width.toBits() == other.width.toBits())
-      && (this.height == null && other.height == null || this.height != null && other.height != null && this.height.toBits() == other.height.toBits())
-      && (this.fps == null && other.fps == null || this.fps != null && other.fps != null && this.fps.toBits() == other.fps.toBits())
+    return Objects.deepEquals(this.facing, other.facing)
+      && Objects.deepEquals(this.deviceId, other.deviceId)
+      && Objects.deepEquals(this.width, other.width)
+      && Objects.deepEquals(this.height, other.height)
+      && Objects.deepEquals(this.fps, other.fps)
   }
 
   override fun hashCode(): Int {
-    var result = (if (this.facing != null) this.facing.hashCode() else 0)
-    result = 31 * result + (if (this.deviceId != null) this.deviceId.hashCode() else 0)
-    result = 31 * result + (if (this.width != null) this.width.hashCode() else 0)
-    result = 31 * result + (if (this.height != null) this.height.hashCode() else 0)
-    result = 31 * result + (if (this.fps != null) this.fps.hashCode() else 0)
-    return result
+    return arrayOf<Any?>(
+      facing,
+      deviceId,
+      width,
+      height,
+      fps
+    ).contentDeepHashCode()
   }
 
   companion object {

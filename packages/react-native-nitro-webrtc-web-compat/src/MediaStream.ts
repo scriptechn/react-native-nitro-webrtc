@@ -1,5 +1,5 @@
-import { CompatEventTarget, type CompatEvent } from './EventTarget'
-import type { MediaStreamTrack } from './MediaStreamTrack'
+import { CompatEventTarget, type CompatEvent } from './EventTarget.js'
+import type { MediaStreamTrack } from './MediaStreamTrack.js'
 
 let nextStreamId = 1
 

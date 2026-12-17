@@ -12,8 +12,6 @@ import com.facebook.jni.HybridData
 import com.facebook.proguard.annotations.DoNotStrip
 import dalvik.annotation.optimization.FastNative
 import com.margelo.nitro.core.Promise
-import com.margelo.nitro.core.Callback
-import com.margelo.nitro.webrtc.HybridAudioSession
 import com.margelo.nitro.core.HybridObject
 
 /**
@@ -29,10 +27,45 @@ import com.margelo.nitro.core.HybridObject
 )
 abstract class HybridAudioSessionSpec: HybridObject() {
   // Properties
-
+  
 
   // Methods
-
+  @DoNotStrip
+  @Keep
+  abstract fun configure(config: AudioSessionConfig): Promise<Unit>
+  
+  @DoNotStrip
+  @Keep
+  abstract fun setActive(active: Boolean): Promise<Unit>
+  
+  @DoNotStrip
+  @Keep
+  abstract fun getAvailableRoutes(): Array<AudioRoute>
+  
+  @DoNotStrip
+  @Keep
+  abstract fun selectRoute(kind: AudioRouteKind): Promise<Unit>
+  
+  @DoNotStrip
+  @Keep
+  abstract fun selectRouteById(routeId: String): Promise<Unit>
+  
+  abstract fun addOnRouteChangeListener(listener: (routes: Array<AudioRoute>) -> Unit): ListenerSubscription
+  
+  @DoNotStrip
+  @Keep
+  private fun addOnRouteChangeListener_cxx(listener: Func_void_std__vector_AudioRoute_): ListenerSubscription {
+    val __result = addOnRouteChangeListener(listener)
+    return __result
+  }
+  
+  @DoNotStrip
+  @Keep
+  abstract fun isNativeAudioProcessingSupported(): Boolean
+  
+  @DoNotStrip
+  @Keep
+  abstract fun setNativeAudioBridge(handle: Long): Unit
 
   // Default implementation of `HybridObject.toString()`
   override fun toString(): String {
@@ -46,101 +79,12 @@ abstract class HybridAudioSessionSpec: HybridObject() {
     // C++ JHybridAudioSessionSpec::CxxPart::initHybrid(...)
     @FastNative
     external override fun initHybrid(): HybridData
-
-    companion object {
-      @DoNotStrip
-      @Keep
-      @JvmField
-      val implementationClass_cxx: Class<out HybridAudioSessionSpec> = HybridAudioSession::class.java
-    }
   }
   override fun createCxxPart(): CxxPart {
     return CxxPart(this)
   }
 
-  interface Companion {
-    // Static Properties
-
-
-    // Static Methods
-    fun configure(config: AudioSessionConfig): Promise<Unit>
-
-    fun setActive(active: Boolean): Promise<Unit>
-
-    fun getAvailableRoutes(): Array<AudioRoute>
-
-    fun selectRoute(kind: AudioRouteKind): Promise<Unit>
-
-    fun selectRouteById(routeId: String): Promise<Unit>
-
-    fun addOnRouteChangeListener(listener: Callback<(routes: Array<AudioRoute>) -> Unit>): ListenerSubscription
-
-    fun isNativeAudioProcessingSupported(): Boolean
-
-    fun setNativeAudioBridge(handle: Long): Unit
-  }
-
-  protected companion object Bridge {
+  companion object {
     protected const val TAG = "HybridAudioSessionSpec"
-
-    private val implementationCompanion: Companion
-      get() = HybridAudioSession
-
-    // Static methods
-    @JvmStatic
-    @DoNotStrip
-    @Keep
-    private fun configure_cxx(config: AudioSessionConfig): Promise<Unit> {
-      return HybridAudioSession.configure(config)
-    }
-
-    @JvmStatic
-    @DoNotStrip
-    @Keep
-    private fun setActive_cxx(active: Boolean): Promise<Unit> {
-      return HybridAudioSession.setActive(active)
-    }
-
-    @JvmStatic
-    @DoNotStrip
-    @Keep
-    private fun getAvailableRoutes_cxx(): Array<AudioRoute> {
-      return HybridAudioSession.getAvailableRoutes()
-    }
-
-    @JvmStatic
-    @DoNotStrip
-    @Keep
-    private fun selectRoute_cxx(kind: AudioRouteKind): Promise<Unit> {
-      return HybridAudioSession.selectRoute(kind)
-    }
-
-    @JvmStatic
-    @DoNotStrip
-    @Keep
-    private fun selectRouteById_cxx(routeId: String): Promise<Unit> {
-      return HybridAudioSession.selectRouteById(routeId)
-    }
-
-    @JvmStatic
-    @DoNotStrip
-    @Keep
-    private fun addOnRouteChangeListener_cxx(listener: Callback<(routes: Array<AudioRoute>) -> Unit>): ListenerSubscription {
-      return HybridAudioSession.addOnRouteChangeListener(listener)
-    }
-
-    @JvmStatic
-    @DoNotStrip
-    @Keep
-    private fun isNativeAudioProcessingSupported_cxx(): Boolean {
-      return HybridAudioSession.isNativeAudioProcessingSupported()
-    }
-
-    @JvmStatic
-    @DoNotStrip
-    @Keep
-    private fun setNativeAudioBridge_cxx(handle: Long): Unit {
-      HybridAudioSession.setNativeAudioBridge(handle)
-    }
   }
 }

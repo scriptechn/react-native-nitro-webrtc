@@ -20,30 +20,5 @@ enum class IceGatheringState(@DoNotStrip @Keep val value: Int) {
   GATHERING(1),
   COMPLETE(2);
 
-  /**
-   * Get the String value this IceGatheringState represents.
-   */
-  val stringValue: String
-    get() =
-      when (this) {
-        NEW -> "new"
-        GATHERING -> "gathering"
-        COMPLETE -> "complete"
-      }
-
-  override fun toString(): String = stringValue
-
-  companion object {
-    /**
-     * Get a IceGatheringState for the given String value, or
-     * return `null` if the given value was invalid/unknown.
-     */
-    fun fromString(value: String): IceGatheringState? =
-      when (value) {
-        "new" -> NEW
-        "gathering" -> GATHERING
-        "complete" -> COMPLETE
-        else -> null
-      }
-  }
+  companion object
 }

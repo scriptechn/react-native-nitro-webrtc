@@ -9,6 +9,7 @@ package com.margelo.nitro.webrtc
 
 import androidx.annotation.Keep
 import com.facebook.proguard.annotations.DoNotStrip
+import java.util.Objects
 
 
 /**
@@ -48,33 +49,36 @@ data class VideoTrackSettings(
   @Keep
   val torchEnabled: Boolean
 ) {
+  /* primary constructor */
+
   override fun equals(other: Any?): Boolean {
     if (this === other) return true
     if (other !is VideoTrackSettings) return false
-    return this.width.toBits() == other.width.toBits()
-      && this.height.toBits() == other.height.toBits()
-      && this.fps.toBits() == other.fps.toBits()
-      && (this.facing == null && other.facing == null || this.facing != null && other.facing != null && this.facing == other.facing)
-      && (this.deviceId == null && other.deviceId == null || this.deviceId != null && other.deviceId != null && this.deviceId == other.deviceId)
-      && this.zoom.toBits() == other.zoom.toBits()
-      && this.minZoom.toBits() == other.minZoom.toBits()
-      && this.maxZoom.toBits() == other.maxZoom.toBits()
-      && this.hasTorch == other.hasTorch
-      && this.torchEnabled == other.torchEnabled
+    return Objects.deepEquals(this.width, other.width)
+      && Objects.deepEquals(this.height, other.height)
+      && Objects.deepEquals(this.fps, other.fps)
+      && Objects.deepEquals(this.facing, other.facing)
+      && Objects.deepEquals(this.deviceId, other.deviceId)
+      && Objects.deepEquals(this.zoom, other.zoom)
+      && Objects.deepEquals(this.minZoom, other.minZoom)
+      && Objects.deepEquals(this.maxZoom, other.maxZoom)
+      && Objects.deepEquals(this.hasTorch, other.hasTorch)
+      && Objects.deepEquals(this.torchEnabled, other.torchEnabled)
   }
 
   override fun hashCode(): Int {
-    var result = this.width.hashCode()
-    result = 31 * result + this.height.hashCode()
-    result = 31 * result + this.fps.hashCode()
-    result = 31 * result + (if (this.facing != null) this.facing.hashCode() else 0)
-    result = 31 * result + (if (this.deviceId != null) this.deviceId.hashCode() else 0)
-    result = 31 * result + this.zoom.hashCode()
-    result = 31 * result + this.minZoom.hashCode()
-    result = 31 * result + this.maxZoom.hashCode()
-    result = 31 * result + this.hasTorch.hashCode()
-    result = 31 * result + this.torchEnabled.hashCode()
-    return result
+    return arrayOf<Any?>(
+      width,
+      height,
+      fps,
+      facing,
+      deviceId,
+      zoom,
+      minZoom,
+      maxZoom,
+      hasTorch,
+      torchEnabled
+    ).contentDeepHashCode()
   }
 
   companion object {

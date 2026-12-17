@@ -1,8 +1,6 @@
 package com.margelo.nitro.webrtc
 
-import com.margelo.nitro.core.Callback
 import com.margelo.nitro.core.Promise
-import com.margelo.nitro.core.callAndForget
 import org.webrtc.AddIceObserver
 import org.webrtc.DataChannel as NativeDataChannel
 import org.webrtc.IceCandidate as NativeIceCandidate
@@ -17,7 +15,7 @@ import java.lang.ref.WeakReference
 import java.util.concurrent.atomic.AtomicBoolean
 import java.util.concurrent.atomic.AtomicLong
 
-class HybridPeerConnection private constructor(
+class HybridPeerConnection internal constructor(
   configuration: RTCConfiguration,
 ) : HybridPeerConnectionSpec() {
   internal val instanceId: Long = nextInstanceId.getAndIncrement()
@@ -58,14 +56,14 @@ class HybridPeerConnection private constructor(
   /// any still-open channels immediately without waiting for JS/JVM GC.
   private val trackedDataChannels = ArrayList<WeakReference<HybridDataChannel>>()
 
-  private val iceCandidateListeners = LinkedHashMap<Long, Callback<(IceCandidate?) -> Unit>>()
-  private val trackListeners = LinkedHashMap<Long, Callback<(TrackEvent) -> Unit>>()
-  private val dataChannelListeners = LinkedHashMap<Long, Callback<(HybridDataChannelSpec) -> Unit>>()
-  private val negotiationListeners = LinkedHashMap<Long, Callback<() -> Unit>>()
-  private val connectionStateListeners = LinkedHashMap<Long, Callback<(PeerConnectionState) -> Unit>>()
-  private val iceConnectionStateListeners = LinkedHashMap<Long, Callback<(IceConnectionState) -> Unit>>()
-  private val iceGatheringStateListeners = LinkedHashMap<Long, Callback<(IceGatheringState) -> Unit>>()
-  private val signalingStateListeners = LinkedHashMap<Long, Callback<(SignalingState) -> Unit>>()
+  private val iceCandidateListeners = LinkedHashMap<Long, (IceCandidate?) -> Unit>()
+  private val trackListeners = LinkedHashMap<Long, (TrackEvent) -> Unit>()
+  private val dataChannelListeners = LinkedHashMap<Long, (HybridDataChannelSpec) -> Unit>()
+  private val negotiationListeners = LinkedHashMap<Long, () -> Unit>()
+  private val connectionStateListeners = LinkedHashMap<Long, (PeerConnectionState) -> Unit>()
+  private val iceConnectionStateListeners = LinkedHashMap<Long, (IceConnectionState) -> Unit>()
+  private val iceGatheringStateListeners = LinkedHashMap<Long, (IceGatheringState) -> Unit>()
+  private val signalingStateListeners = LinkedHashMap<Long, (SignalingState) -> Unit>()
 
   init {
     val nativeConfig = WebRTCConverters.toNativeConfiguration(configuration)
@@ -485,12 +483,12 @@ class HybridPeerConnection private constructor(
     return wrapped
   }
 
-  override fun addOnIceCandidateListener(listener: Callback<(IceCandidate?) -> Unit>): ListenerSubscription {
+  override fun addOnIceCandidateListener(listener: (candidate: IceCandidate?) -> Unit): ListenerSubscription {
     val shouldDrain: Boolean
     val id: Long
     synchronized(lock) {
       if (isClosed) {
-        return ListenerSubscription(Callback.native {})
+        return ListenerSubscription {}
       }
       id = nextListenerId++
       iceCandidateListeners[id] = listener
@@ -505,17 +503,17 @@ class HybridPeerConnection private constructor(
     if (shouldDrain) {
       drainIceCandidates()
     }
-    return ListenerSubscription(Callback.native {
+    return ListenerSubscription {
       synchronized(lock) { iceCandidateListeners.remove(id) }
-    })
+    }
   }
 
-  override fun addOnTrackListener(listener: Callback<(TrackEvent) -> Unit>): ListenerSubscription {
+  override fun addOnTrackListener(listener: (event: TrackEvent) -> Unit): ListenerSubscription {
     val shouldDrain: Boolean
     val id: Long
     synchronized(lock) {
       if (isClosed) {
-        return ListenerSubscription(Callback.native {})
+        return ListenerSubscription {}
       }
       id = nextListenerId++
       trackListeners[id] = listener
@@ -530,17 +528,17 @@ class HybridPeerConnection private constructor(
     if (shouldDrain) {
       drainTrackEvents()
     }
-    return ListenerSubscription(Callback.native {
+    return ListenerSubscription {
       synchronized(lock) { trackListeners.remove(id) }
-    })
+    }
   }
 
-  override fun addOnDataChannelListener(listener: Callback<(HybridDataChannelSpec) -> Unit>): ListenerSubscription {
+  override fun addOnDataChannelListener(listener: (channel: HybridDataChannelSpec) -> Unit): ListenerSubscription {
     val shouldDrain: Boolean
     val id: Long
     synchronized(lock) {
       if (isClosed) {
-        return ListenerSubscription(Callback.native {})
+        return ListenerSubscription {}
       }
       id = nextListenerId++
       dataChannelListeners[id] = listener
@@ -555,64 +553,64 @@ class HybridPeerConnection private constructor(
     if (shouldDrain) {
       drainDataChannels()
     }
-    return ListenerSubscription(Callback.native {
+    return ListenerSubscription {
       synchronized(lock) { dataChannelListeners.remove(id) }
-    })
+    }
   }
 
-  override fun addOnNegotiationNeededListener(listener: Callback<() -> Unit>): ListenerSubscription {
+  override fun addOnNegotiationNeededListener(listener: () -> Unit): ListenerSubscription {
     val id = synchronized(lock) {
       val next = nextListenerId++
       negotiationListeners[next] = listener
       next
     }
-    return ListenerSubscription(Callback.native {
+    return ListenerSubscription {
       synchronized(lock) { negotiationListeners.remove(id) }
-    })
+    }
   }
 
-  override fun addOnConnectionStateChangeListener(listener: Callback<(PeerConnectionState) -> Unit>): ListenerSubscription {
+  override fun addOnConnectionStateChangeListener(listener: (state: PeerConnectionState) -> Unit): ListenerSubscription {
     val id = synchronized(lock) {
       val next = nextListenerId++
       connectionStateListeners[next] = listener
       next
     }
-    return ListenerSubscription(Callback.native {
+    return ListenerSubscription {
       synchronized(lock) { connectionStateListeners.remove(id) }
-    })
+    }
   }
 
-  override fun addOnIceConnectionStateChangeListener(listener: Callback<(IceConnectionState) -> Unit>): ListenerSubscription {
+  override fun addOnIceConnectionStateChangeListener(listener: (state: IceConnectionState) -> Unit): ListenerSubscription {
     val id = synchronized(lock) {
       val next = nextListenerId++
       iceConnectionStateListeners[next] = listener
       next
     }
-    return ListenerSubscription(Callback.native {
+    return ListenerSubscription {
       synchronized(lock) { iceConnectionStateListeners.remove(id) }
-    })
+    }
   }
 
-  override fun addOnIceGatheringStateChangeListener(listener: Callback<(IceGatheringState) -> Unit>): ListenerSubscription {
+  override fun addOnIceGatheringStateChangeListener(listener: (state: IceGatheringState) -> Unit): ListenerSubscription {
     val id = synchronized(lock) {
       val next = nextListenerId++
       iceGatheringStateListeners[next] = listener
       next
     }
-    return ListenerSubscription(Callback.native {
+    return ListenerSubscription {
       synchronized(lock) { iceGatheringStateListeners.remove(id) }
-    })
+    }
   }
 
-  override fun addOnSignalingStateChangeListener(listener: Callback<(SignalingState) -> Unit>): ListenerSubscription {
+  override fun addOnSignalingStateChangeListener(listener: (state: SignalingState) -> Unit): ListenerSubscription {
     val id = synchronized(lock) {
       val next = nextListenerId++
       signalingStateListeners[next] = listener
       next
     }
-    return ListenerSubscription(Callback.native {
+    return ListenerSubscription {
       synchronized(lock) { signalingStateListeners.remove(id) }
-    })
+    }
   }
 
   override fun close() {
@@ -750,7 +748,7 @@ class HybridPeerConnection private constructor(
       _signalingState = mapped
       signalingStateListeners.values.toList()
     }
-    listeners.forEach { it.callAndForget(mapped) }
+    listeners.forEach { it(mapped) }
   }
 
   internal fun handleIceConnectionChange(newState: NativePeerConnection.IceConnectionState) {
@@ -761,7 +759,7 @@ class HybridPeerConnection private constructor(
       _iceConnectionState = mapped
       iceConnectionStateListeners.values.toList()
     }
-    listeners.forEach { it.callAndForget(mapped) }
+    listeners.forEach { it(mapped) }
   }
 
   internal fun handleConnectionChange(newState: NativePeerConnection.PeerConnectionState) {
@@ -772,7 +770,7 @@ class HybridPeerConnection private constructor(
       _connectionState = mapped
       connectionStateListeners.values.toList()
     }
-    listeners.forEach { it.callAndForget(mapped) }
+    listeners.forEach { it(mapped) }
   }
 
   internal fun handleIceGatheringChange(newState: NativePeerConnection.IceGatheringState) {
@@ -783,7 +781,7 @@ class HybridPeerConnection private constructor(
       _iceGatheringState = mapped
       iceGatheringStateListeners.values.toList()
     }
-    listeners.forEach { it.callAndForget(mapped) }
+    listeners.forEach { it(mapped) }
     if (mapped == IceGatheringState.COMPLETE && !isClosedOrDisposed()) {
       emitIceCandidate(null)
     }
@@ -799,7 +797,7 @@ class HybridPeerConnection private constructor(
     try {
       while (true) {
         val nextChannel: HybridDataChannelSpec
-        val listeners: List<Callback<(HybridDataChannelSpec) -> Unit>>
+        val listeners: List<(HybridDataChannelSpec) -> Unit>
         synchronized(lock) {
           if (isClosed || pendingDataChannels.isEmpty()) {
             pendingDataChannels.clear()
@@ -820,7 +818,7 @@ class HybridPeerConnection private constructor(
           recomputePendingMemoryLocked()
         }
         listeners.forEach {
-          try { it.callAndForget(nextChannel) } catch (_: Throwable) {}
+          try { it(nextChannel) } catch (_: Throwable) {}
         }
       }
     } finally {
@@ -833,7 +831,7 @@ class HybridPeerConnection private constructor(
   internal fun handleDataChannel(dataChannel: NativeDataChannel) {
     if (isClosedOrDisposed()) return
     val wrapped = HybridDataChannel(dataChannel)
-    val directListeners: List<Callback<(HybridDataChannelSpec) -> Unit>>?
+    val directListeners: List<(HybridDataChannelSpec) -> Unit>?
     var shouldStartDrain = false
     var closedEarly = false
     synchronized(lock) {
@@ -878,7 +876,7 @@ class HybridPeerConnection private constructor(
     if (directListeners != null) {
       try {
         directListeners.forEach {
-          try { it.callAndForget(wrapped) } catch (_: Throwable) {}
+          try { it(wrapped) } catch (_: Throwable) {}
         }
       } finally {
         drainDataChannels()
@@ -892,7 +890,7 @@ class HybridPeerConnection private constructor(
       if (isClosedOrDisposed()) return
       negotiationListeners.values.toList()
     }
-    listeners.forEach { it.callAndForget() }
+    listeners.forEach { it() }
   }
 
   internal fun handleAddTrack(receiver: NativeRtpReceiver, mediaStreams: Array<NativeMediaStream>?) {
@@ -943,7 +941,7 @@ class HybridPeerConnection private constructor(
     try {
       while (true) {
         val nextEvent: TrackEvent
-        val listeners: List<Callback<(TrackEvent) -> Unit>>
+        val listeners: List<(TrackEvent) -> Unit>
         synchronized(lock) {
           if (isClosed || pendingTrackEvents.isEmpty()) {
             pendingTrackEvents.clear()
@@ -964,7 +962,7 @@ class HybridPeerConnection private constructor(
           recomputePendingMemoryLocked()
         }
         listeners.forEach {
-          try { it.callAndForget(nextEvent) } catch (_: Throwable) {}
+          try { it(nextEvent) } catch (_: Throwable) {}
         }
       }
     } finally {
@@ -1021,7 +1019,7 @@ class HybridPeerConnection private constructor(
           streamIds = streamIds
         )
       }
-      val directListeners: List<Callback<(TrackEvent) -> Unit>>?
+      val directListeners: List<(TrackEvent) -> Unit>?
       var shouldStartDrain = false
       synchronized(lock) {
         if (isClosedOrDisposed()) return@execute
@@ -1052,7 +1050,7 @@ class HybridPeerConnection private constructor(
       if (directListeners != null) {
         try {
           directListeners.forEach {
-            try { it.callAndForget(event) } catch (_: Throwable) {}
+            try { it(event) } catch (_: Throwable) {}
           }
         } finally {
           drainTrackEvents()
@@ -1066,7 +1064,7 @@ class HybridPeerConnection private constructor(
     try {
       while (true) {
         val nextCandidate: IceCandidate?
-        val listeners: List<Callback<(IceCandidate?) -> Unit>>
+        val listeners: List<(IceCandidate?) -> Unit>
         synchronized(lock) {
           if (isClosed || pendingIceCandidates.isEmpty()) {
             pendingIceCandidates.clear()
@@ -1087,7 +1085,7 @@ class HybridPeerConnection private constructor(
           recomputePendingMemoryLocked()
         }
         listeners.forEach {
-          try { it.callAndForget(nextCandidate) } catch (_: Throwable) {}
+          try { it(nextCandidate) } catch (_: Throwable) {}
         }
       }
     } finally {
@@ -1098,7 +1096,7 @@ class HybridPeerConnection private constructor(
   }
 
   private fun emitIceCandidate(candidate: IceCandidate?) {
-    val directListeners: List<Callback<(IceCandidate?) -> Unit>>?
+    val directListeners: List<(IceCandidate?) -> Unit>?
     var shouldStartDrain = false
     synchronized(lock) {
       if (isClosed) return
@@ -1129,7 +1127,7 @@ class HybridPeerConnection private constructor(
     if (directListeners != null) {
       try {
         directListeners.forEach {
-          try { it.callAndForget(candidate) } catch (_: Throwable) {}
+          try { it(candidate) } catch (_: Throwable) {}
         }
       } finally {
         drainIceCandidates()
@@ -1194,15 +1192,11 @@ class HybridPeerConnection private constructor(
     }
   }
 
-  companion object : HybridPeerConnectionSpec.Companion {
+  companion object {
     private const val BASE_MEMORY_BYTES = 512L * 1024L
     private const val MAX_PENDING_ICE_CANDIDATES = 128
     private const val MAX_PENDING_TRACK_EVENTS = 64
     private const val MAX_PENDING_DATA_CHANNELS = 64
     private val nextInstanceId = AtomicLong(1L)
-
-    override fun constructor(configuration: RTCConfiguration): HybridPeerConnection {
-      return HybridPeerConnection(configuration)
-    }
   }
 }

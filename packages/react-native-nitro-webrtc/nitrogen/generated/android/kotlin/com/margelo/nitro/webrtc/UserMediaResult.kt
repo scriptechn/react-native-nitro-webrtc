@@ -9,6 +9,7 @@ package com.margelo.nitro.webrtc
 
 import androidx.annotation.Keep
 import com.facebook.proguard.annotations.DoNotStrip
+import java.util.Objects
 
 
 /**
@@ -24,17 +25,20 @@ data class UserMediaResult(
   @Keep
   val videoTrack: HybridVideoTrackSpec?
 ) {
+  /* primary constructor */
+
   override fun equals(other: Any?): Boolean {
     if (this === other) return true
     if (other !is UserMediaResult) return false
-    return (this.audioTrack == null && other.audioTrack == null || this.audioTrack != null && other.audioTrack != null && this.audioTrack == other.audioTrack)
-      && (this.videoTrack == null && other.videoTrack == null || this.videoTrack != null && other.videoTrack != null && this.videoTrack == other.videoTrack)
+    return Objects.deepEquals(this.audioTrack, other.audioTrack)
+      && Objects.deepEquals(this.videoTrack, other.videoTrack)
   }
 
   override fun hashCode(): Int {
-    var result = (if (this.audioTrack != null) this.audioTrack.hashCode() else 0)
-    result = 31 * result + (if (this.videoTrack != null) this.videoTrack.hashCode() else 0)
-    return result
+    return arrayOf<Any?>(
+      audioTrack,
+      videoTrack
+    ).contentDeepHashCode()
   }
 
   companion object {

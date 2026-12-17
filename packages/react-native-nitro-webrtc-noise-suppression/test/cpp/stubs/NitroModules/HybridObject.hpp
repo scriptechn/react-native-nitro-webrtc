@@ -4,20 +4,18 @@
 
 namespace margelo::nitro {
 
-class HybridClass {};
-
 class HybridObject {
 public:
-  struct Class {};
+  explicit HybridObject(const char* name) : _name(name) {}
   virtual ~HybridObject() = default;
   virtual void dispose() {}
   virtual size_t getExternalMemorySize() noexcept { return 0; }
 
 protected:
-  virtual const std::shared_ptr<const HybridClass>& getHybridClass() {
-    static const std::shared_ptr<const HybridClass> cls = std::make_shared<const HybridClass>();
-    return cls;
-  }
+  virtual void loadHybridMethods() {}
+
+private:
+  [[maybe_unused]] const char* _name;
 };
 
 } // namespace margelo::nitro

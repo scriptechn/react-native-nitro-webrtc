@@ -20,30 +20,5 @@ enum class DegradationPreference(@DoNotStrip @Keep val value: Int) {
   MAINTAIN_FRAMERATE(1),
   MAINTAIN_RESOLUTION(2);
 
-  /**
-   * Get the String value this DegradationPreference represents.
-   */
-  val stringValue: String
-    get() =
-      when (this) {
-        BALANCED -> "balanced"
-        MAINTAIN_FRAMERATE -> "maintain-framerate"
-        MAINTAIN_RESOLUTION -> "maintain-resolution"
-      }
-
-  override fun toString(): String = stringValue
-
-  companion object {
-    /**
-     * Get a DegradationPreference for the given String value, or
-     * return `null` if the given value was invalid/unknown.
-     */
-    fun fromString(value: String): DegradationPreference? =
-      when (value) {
-        "balanced" -> BALANCED
-        "maintain-framerate" -> MAINTAIN_FRAMERATE
-        "maintain-resolution" -> MAINTAIN_RESOLUTION
-        else -> null
-      }
-  }
+  companion object
 }

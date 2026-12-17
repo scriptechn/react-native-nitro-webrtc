@@ -12,7 +12,7 @@ import {
   type RtpSender as NativeRtpSender,
   type TransceiverDirection,
 } from '@scriptechn/react-native-nitro-webrtc'
-import { MediaStreamTrack } from './MediaStreamTrack'
+import { MediaStreamTrack } from './MediaStreamTrack.js'
 
 export interface W3CRtpEncodingParameters {
   rid?: string

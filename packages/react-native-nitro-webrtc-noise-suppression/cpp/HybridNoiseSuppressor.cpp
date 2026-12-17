@@ -320,7 +320,8 @@ struct HybridNoiseSuppressor::SuppressorCore {
   }
 };
 
-HybridNoiseSuppressor::HybridNoiseSuppressor(const std::optional<NoiseSuppressionConfig>& config) {
+HybridNoiseSuppressor::HybridNoiseSuppressor(const std::optional<NoiseSuppressionConfig>& config)
+    : HybridObject(TAG) {
   const float attenDb = config.has_value() && config->attenuationLimitDb.has_value()
                             ? static_cast<float>(*config->attenuationLimitDb)
                             : 100.0f;
@@ -449,9 +450,10 @@ int64_t HybridNoiseSuppressor::getNativeAudioBridgeHandle() {
   return _core->bridgeToken.load(std::memory_order_acquire);
 }
 
-ArrayBuffer HybridNoiseSuppressor::processFrame(const ArrayBuffer& pcmFloat32) {
+std::shared_ptr<ArrayBuffer> HybridNoiseSuppressor::processFrame(
+    const std::shared_ptr<ArrayBuffer>& pcmFloat32) {
   constexpr size_t kExpectedBytes = DeepFilterNetEngine::kDefaultFrameLength * sizeof(float);
-  if (pcmFloat32.size() != kExpectedBytes) {
+  if (pcmFloat32 == nullptr || pcmFloat32->size() != kExpectedBytes) {
     throw std::invalid_argument(
         "processFrame() expects exactly 480 float32 samples (1920 bytes = 10ms at 48 kHz).");
   }
@@ -459,7 +461,7 @@ ArrayBuffer HybridNoiseSuppressor::processFrame(const ArrayBuffer& pcmFloat32) {
     throw std::runtime_error("NoiseSuppressor has been disposed.");
   }
 
-  auto out = ArrayBuffer::copy(pcmFloat32.data(), kExpectedBytes);
+  auto out = ArrayBuffer::copy(pcmFloat32->data(), kExpectedBytes);
 
   if (!_core->enabled.load(std::memory_order_acquire) || !_core->ready) {
     _core->bypassedFrames.fetch_add(1, std::memory_order_relaxed);
@@ -482,8 +484,8 @@ ArrayBuffer HybridNoiseSuppressor::processFrame(const ArrayBuffer& pcmFloat32) {
   const auto t0 = std::chrono::steady_clock::now();
   float localSnrDb = 0.0f;
   const bool ok = engine->processFrameNormalized(
-      reinterpret_cast<const float*>(pcmFloat32.data()),
-      reinterpret_cast<float*>(out.data()),
+      reinterpret_cast<const float*>(pcmFloat32->data()),
+      reinterpret_cast<float*>(out->data()),
       DeepFilterNetEngine::kDefaultFrameLength,
       &localSnrDb);
   const auto elapsedNs = std::chrono::duration_cast<std::chrono::nanoseconds>(
@@ -498,7 +500,7 @@ ArrayBuffer HybridNoiseSuppressor::processFrame(const ArrayBuffer& pcmFloat32) {
     }
     _core->lastLocalSnrDb.store(localSnrDb, std::memory_order_relaxed);
   } else {
-    std::memcpy(out.data(), pcmFloat32.data(), kExpectedBytes);
+    std::memcpy(out->data(), pcmFloat32->data(), kExpectedBytes);
     _core->errorFrames.fetch_add(1, std::memory_order_relaxed);
   }
   return out;

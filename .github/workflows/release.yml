@@ -1,0 +1,68 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: 'Dry run (pack and validate tarballs without publishing to npm)'
+        required: false
+        type: boolean
+        default: true
+
+permissions:
+  contents: read
+  id-token: write
+
+jobs:
+  publish:
+    name: Build, Verify & Publish npm Packages
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          registry-url: 'https://registry.npmjs.org'
+
+      - name: Setup Bun
+        uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: latest
+
+      - name: Install dependencies
+        run: bun install --frozen-lockfile
+
+      - name: Verify Nitrogen specs are up to date
+        run: |
+          bun run specs
+          git diff --exit-code
+
+      - name: Build all packages (dist/)
+        run: bun run build
+
+      - name: Typecheck packages and tests
+        run: bun run typecheck
+
+      - name: Run unit tests
+        run: bun run test
+
+      - name: Run host C/C++ native tests (-Werror + ASan/UBSan)
+        run: bun run test:native
+
+      - name: Publish packages in topological order
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+          NPM_TOKEN: ${{ secrets.NPM_TOKEN }}
+        run: |
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ] && [ "${{ inputs.dry_run }}" = "true" ]; then
+            node scripts/publish-npm.mjs --skip-build
+          else
+            node scripts/publish-npm.mjs --skip-build --publish
+          fi

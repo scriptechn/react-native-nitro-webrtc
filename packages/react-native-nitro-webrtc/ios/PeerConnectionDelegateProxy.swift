@@ -1,5 +1,5 @@
-internal import Foundation
-internal import WebRTC
+import Foundation
+import WebRTC
 
 final class PeerConnectionDelegateProxy: NSObject, RTCPeerConnectionDelegate {
   weak var owner: HybridPeerConnection?

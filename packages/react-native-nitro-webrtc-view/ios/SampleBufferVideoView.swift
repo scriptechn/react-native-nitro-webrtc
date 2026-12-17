@@ -1,15 +1,19 @@
-internal import Accelerate
-internal import AVFoundation
-internal import CoreFoundation
-internal import CoreImage
-internal import CoreMedia
-internal import CoreVideo
-internal import Foundation
-internal import ImageIO
-internal import Metal
-internal import NitroWebRTCSPI
-internal import QuartzCore
-internal import UIKit
+import Accelerate
+import AVFoundation
+import CoreFoundation
+import CoreImage
+import CoreMedia
+import CoreVideo
+import Foundation
+import ImageIO
+import Metal
+#if canImport(NitroWebRTCSPI)
+import NitroWebRTCSPI
+#else
+import NitroWebRTC
+#endif
+import QuartzCore
+import UIKit
 
 /// High-performance hardware compositor video view powered by `AVSampleBufferDisplayLayer`.
 /// - Zero-copy direct scanout for `CVPixelBuffer`-backed `NitroVideoFrame` frames using

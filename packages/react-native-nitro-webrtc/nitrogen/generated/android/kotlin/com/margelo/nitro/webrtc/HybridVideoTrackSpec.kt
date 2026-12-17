@@ -12,7 +12,6 @@ import com.facebook.jni.HybridData
 import com.facebook.proguard.annotations.DoNotStrip
 import dalvik.annotation.optimization.FastNative
 import com.margelo.nitro.core.Promise
-import com.margelo.nitro.webrtc.HybridVideoTrack
 import com.margelo.nitro.core.HybridObject
 
 /**
@@ -36,19 +35,19 @@ abstract class HybridVideoTrackSpec: HybridMediaStreamTrackSpec() {
   @DoNotStrip
   @Keep
   abstract fun getSettings(): VideoTrackSettings
-
+  
   @DoNotStrip
   @Keep
   abstract fun switchCamera(): Promise<Unit>
-
+  
   @DoNotStrip
   @Keep
   abstract fun setZoom(zoom: Double): Promise<Unit>
-
+  
   @DoNotStrip
   @Keep
   abstract fun setTorch(enabled: Boolean): Promise<Unit>
-
+  
   @DoNotStrip
   @Keep
   abstract fun applyConstraints(constraints: VideoConstraints): Promise<Unit>
@@ -65,30 +64,12 @@ abstract class HybridVideoTrackSpec: HybridMediaStreamTrackSpec() {
     // C++ JHybridVideoTrackSpec::CxxPart::initHybrid(...)
     @FastNative
     external override fun initHybrid(): HybridData
-
-    companion object {
-      @DoNotStrip
-      @Keep
-      @JvmField
-      val implementationClass_cxx: Class<out HybridVideoTrackSpec> = HybridVideoTrack::class.java
-    }
   }
   override fun createCxxPart(): CxxPart {
     return CxxPart(this)
   }
 
-  interface Companion {
-    // Static Properties
-
-
-    // Static Methods
-
-  }
-
-  protected companion object Bridge {
+  companion object {
     protected const val TAG = "HybridVideoTrackSpec"
-
-    private val implementationCompanion: Companion
-      get() = HybridVideoTrack
   }
 }

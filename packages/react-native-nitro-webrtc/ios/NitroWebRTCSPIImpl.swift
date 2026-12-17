@@ -1,10 +1,12 @@
-internal import AVFoundation
-internal import CoreGraphics
-internal import CoreVideo
-internal import Darwin
-internal import Foundation
-internal import NitroWebRTCSPI
-internal import WebRTC
+import AVFoundation
+import CoreGraphics
+import CoreVideo
+import Darwin
+import Foundation
+#if canImport(NitroWebRTCSPI)
+import NitroWebRTCSPI
+#endif
+import WebRTC
 
 /// One-shot Objective-C bootstrap hook invoked by `NitroWebRTCSPI.shared` when a companion
 /// plugin accesses the SPI before `WebRTCEngine.shared` has been touched directly.

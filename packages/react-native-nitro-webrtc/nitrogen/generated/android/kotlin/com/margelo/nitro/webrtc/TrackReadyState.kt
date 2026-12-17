@@ -19,28 +19,5 @@ enum class TrackReadyState(@DoNotStrip @Keep val value: Int) {
   LIVE(0),
   ENDED(1);
 
-  /**
-   * Get the String value this TrackReadyState represents.
-   */
-  val stringValue: String
-    get() =
-      when (this) {
-        LIVE -> "live"
-        ENDED -> "ended"
-      }
-
-  override fun toString(): String = stringValue
-
-  companion object {
-    /**
-     * Get a TrackReadyState for the given String value, or
-     * return `null` if the given value was invalid/unknown.
-     */
-    fun fromString(value: String): TrackReadyState? =
-      when (value) {
-        "live" -> LIVE
-        "ended" -> ENDED
-        else -> null
-      }
-  }
+  companion object
 }

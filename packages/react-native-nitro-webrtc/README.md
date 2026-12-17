@@ -1,6 +1,6 @@
 # @scriptechn/react-native-nitro-webrtc
 
-Chromium's WebRTC for React Native 0.88+ (New Architecture, [Nitro Modules](https://nitro.margelo.com) v1): peer connections, camera and microphone capture, DataChannels and audio routing as native modules, with the media kept off the UI thread.
+Chromium's WebRTC for React Native 0.85+ (New Architecture, stable [Nitro Modules](https://nitro.margelo.com) `0.37.2+`): peer connections, camera and microphone capture, DataChannels and audio routing as native modules, with the media kept off the UI thread.
 
 [![npm](https://img.shields.io/npm/v/@scriptechn/react-native-nitro-webrtc.svg)](https://www.npmjs.com/package/@scriptechn/react-native-nitro-webrtc)
 ![stability: beta](https://img.shields.io/badge/stability-beta-2563eb.svg)
@@ -23,14 +23,14 @@ This is the headless core. It has no UI and does not need React. Add [`@scriptec
 bun add react-native-nitro-modules @scriptechn/react-native-nitro-webrtc
 ```
 
-React Native's autolinking does the rest. iOS builds through this package's `Package.swift` (React Native's Swift Package Manager integration, no CocoaPods), and Android through Gradle with the engine initialized by `androidx.startup`. The engine binary is fetched and verified on the first native build.
+React Native's autolinking does the rest. iOS builds through `NitroWebRTC.podspec` (CocoaPods `pod install`), and Android through Gradle with the engine initialized by `androidx.startup`. The engine binary (`WebRTC.xcframework` / `libwebrtc.aar`) is fetched, SHA-256 verified, and cached on the first native build.
 
 | Requirement | Version |
 | --- | --- |
-| React Native | `0.88` or newer, New Architecture |
-| `react-native-nitro-modules` (peer dependency) | `1.0.0-alpha.nightly.138.g43e09c161101` or newer |
+| React Native | `0.85` or newer, New Architecture |
+| `react-native-nitro-modules` (peer dependency) | `>=0.37.2 <1.0.0` |
 | `react` (optional peer dependency) | `>=19.0.0`, only for `@scriptechn/react-native-nitro-webrtc/hooks` |
-| iOS | 16.0 or newer, built with a Swift 6.4 toolchain and SwiftPM |
+| iOS | 16.0 or newer, CocoaPods autolinking (`NitroWebRTC.podspec`) |
 | Android | `minSdk 24`, `compileSdk 36`, NDK `29.0.14206865` |
 
 ### Permissions
@@ -189,7 +189,7 @@ const pc = new PeerConnection({
 
 ## Extending it
 
-Native plugins attach to the core through `NitroWebRTCSPI`, a small C ABI with Swift and Kotlin facades: video sinks, pre-encode frame processors, external video sources, frame cryptors, encoded frame transformers and audio processing bridges. It also lets native code list and toggle live tracks, count open connections, and hand the system audio session to the engine, which is what a CallKit, Telecom or Picture-in-Picture plugin needs. See [Native plugins and CallKit](https://github.com/scriptechn/react-native-nitro-webrtc#native-plugins-and-callkit-nitrowebrtcspi) and [ARCHITECTURE.md](https://github.com/scriptechn/react-native-nitro-webrtc/blob/main/ARCHITECTURE.md). On iOS, plugins depend on the `NitroWebRTCSPI` SwiftPM product. On Android, they use the Kotlin facade and link the shared `libNitroWebRTCSPI.so` through Prefab.
+Native plugins attach to the core through `NitroWebRTCSPI`, a small C ABI with Swift and Kotlin facades: video sinks, pre-encode frame processors, external video sources, frame cryptors, encoded frame transformers and audio processing bridges. It also lets native code list and toggle live tracks, count open connections, and hand the system audio session to the engine, which is what a CallKit, Telecom or Picture-in-Picture plugin needs. See [Native plugins and CallKit](https://github.com/scriptechn/react-native-nitro-webrtc#native-plugins-and-callkit-nitrowebrtcspi) and [ARCHITECTURE.md](https://github.com/scriptechn/react-native-nitro-webrtc/blob/main/ARCHITECTURE.md). On iOS, plugins depend on the `NitroWebRTC` CocoaPod (`s.dependency "NitroWebRTC"`) and `import NitroWebRTC`. On Android, they use the Kotlin facade and link the shared `libNitroWebRTCSPI.so` through Prefab.
 
 ## Related packages
 

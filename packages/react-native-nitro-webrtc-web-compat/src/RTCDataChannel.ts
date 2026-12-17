@@ -9,7 +9,7 @@ import {
   type CompatEvent,
   type CompatEventListener,
   type CompatEventListenerOptions,
-} from './EventTarget'
+} from './EventTarget.js'
 
 export interface RTCMessageEvent extends CompatEvent {
   readonly data: string | ArrayBuffer

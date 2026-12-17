@@ -5,47 +5,26 @@
 /// Copyright © Marc Rousavy @ Margelo
 ///
 
-#include <NitroWebRTC/private/JStatsValue.hpp>
-#include <NitroModules/JNIConverter+Primitives.hpp>
-#include <NitroModules/JSIConverter+JNIPrimitives.hpp>
-#include <NitroModules/JNIConverter+String.hpp>
-#include <NitroModules/JSIConverter+JString.hpp>
+#include "JStatsValue.hpp"
 
 namespace margelo::nitro::webrtc {
-
-  size_t JStatsValue::getIndex() const {
-    static const auto field = javaClassStatic()->getField<jint>("index");
-    return static_cast<size_t>(getFieldValue(field));
+  /**
+   * Converts JStatsValue to std::variant<bool, std::string, double>
+   */
+  std::variant<bool, std::string, double> JStatsValue::toCpp() const {
+    if (isInstanceOf(JStatsValue_impl::First::javaClassStatic())) {
+      // It's a `bool`
+      auto jniValue = static_cast<const JStatsValue_impl::First*>(this)->getValue();
+      return static_cast<bool>(jniValue);
+    } else if (isInstanceOf(JStatsValue_impl::Second::javaClassStatic())) {
+      // It's a `std::string`
+      auto jniValue = static_cast<const JStatsValue_impl::Second*>(this)->getValue();
+      return jniValue->toStdString();
+    } else if (isInstanceOf(JStatsValue_impl::Third::javaClassStatic())) {
+      // It's a `double`
+      auto jniValue = static_cast<const JStatsValue_impl::Third*>(this)->getValue();
+      return jniValue;
+    }
+    throw std::invalid_argument("Variant is unknown Kotlin instance!");
   }
-
-  jni::local_ref<JStatsValue> JStatsValue_impl::First::create(jboolean value) {
-    static const auto method = JStatsValue::javaClassStatic()->getStaticMethod<jni::local_ref<JStatsValue>(jboolean)>("createFirst");
-    return method(JStatsValue::javaClassStatic(), value);
-  }
-
-  JStatsValue_impl::First::Value JStatsValue_impl::First::getValue() const {
-    static const auto field = javaClassStatic()->getField<jboolean>("value");
-    return getFieldValue(field);
-  }
-
-  jni::local_ref<JStatsValue> JStatsValue_impl::Second::create(jni::alias_ref<jni::JString> value) {
-    static const auto method = JStatsValue::javaClassStatic()->getStaticMethod<jni::local_ref<JStatsValue>(jni::alias_ref<jni::JString>)>("createSecond");
-    return method(JStatsValue::javaClassStatic(), value);
-  }
-
-  JStatsValue_impl::Second::Value JStatsValue_impl::Second::getValue() const {
-    static const auto field = javaClassStatic()->getField<jni::JString>("value");
-    return getFieldValue(field);
-  }
-
-  jni::local_ref<JStatsValue> JStatsValue_impl::Third::create(jdouble value) {
-    static const auto method = JStatsValue::javaClassStatic()->getStaticMethod<jni::local_ref<JStatsValue>(jdouble)>("createThird");
-    return method(JStatsValue::javaClassStatic(), value);
-  }
-
-  JStatsValue_impl::Third::Value JStatsValue_impl::Third::getValue() const {
-    static const auto field = javaClassStatic()->getField<jdouble>("value");
-    return getFieldValue(field);
-  }
-
 } // namespace margelo::nitro::webrtc

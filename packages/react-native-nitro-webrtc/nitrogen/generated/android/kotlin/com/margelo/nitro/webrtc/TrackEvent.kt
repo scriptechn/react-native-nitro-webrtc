@@ -9,6 +9,7 @@ package com.margelo.nitro.webrtc
 
 import androidx.annotation.Keep
 import com.facebook.proguard.annotations.DoNotStrip
+import java.util.Objects
 
 
 /**
@@ -30,21 +31,24 @@ data class TrackEvent(
   @Keep
   val streamIds: Array<String>
 ) {
+  /* primary constructor */
+
   override fun equals(other: Any?): Boolean {
     if (this === other) return true
     if (other !is TrackEvent) return false
-    return this.track == other.track
-      && this.receiver == other.receiver
-      && (this.transceiver == null && other.transceiver == null || this.transceiver != null && other.transceiver != null && this.transceiver == other.transceiver)
-      && this.streamIds.contentDeepEquals(other.streamIds)
+    return Objects.deepEquals(this.track, other.track)
+      && Objects.deepEquals(this.receiver, other.receiver)
+      && Objects.deepEquals(this.transceiver, other.transceiver)
+      && Objects.deepEquals(this.streamIds, other.streamIds)
   }
 
   override fun hashCode(): Int {
-    var result = this.track.hashCode()
-    result = 31 * result + this.receiver.hashCode()
-    result = 31 * result + (if (this.transceiver != null) this.transceiver.hashCode() else 0)
-    result = 31 * result + this.streamIds.contentDeepHashCode()
-    return result
+    return arrayOf<Any?>(
+      track,
+      receiver,
+      transceiver,
+      streamIds
+    ).contentDeepHashCode()
   }
 
   companion object {

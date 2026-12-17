@@ -23,36 +23,5 @@ enum class SignalingState(@DoNotStrip @Keep val value: Int) {
   HAVE_LOCAL_PRANSWER(4),
   HAVE_REMOTE_PRANSWER(5);
 
-  /**
-   * Get the String value this SignalingState represents.
-   */
-  val stringValue: String
-    get() =
-      when (this) {
-        CLOSED -> "closed"
-        STABLE -> "stable"
-        HAVE_LOCAL_OFFER -> "have-local-offer"
-        HAVE_REMOTE_OFFER -> "have-remote-offer"
-        HAVE_LOCAL_PRANSWER -> "have-local-pranswer"
-        HAVE_REMOTE_PRANSWER -> "have-remote-pranswer"
-      }
-
-  override fun toString(): String = stringValue
-
-  companion object {
-    /**
-     * Get a SignalingState for the given String value, or
-     * return `null` if the given value was invalid/unknown.
-     */
-    fun fromString(value: String): SignalingState? =
-      when (value) {
-        "closed" -> CLOSED
-        "stable" -> STABLE
-        "have-local-offer" -> HAVE_LOCAL_OFFER
-        "have-remote-offer" -> HAVE_REMOTE_OFFER
-        "have-local-pranswer" -> HAVE_LOCAL_PRANSWER
-        "have-remote-pranswer" -> HAVE_REMOTE_PRANSWER
-        else -> null
-      }
-  }
+  companion object
 }

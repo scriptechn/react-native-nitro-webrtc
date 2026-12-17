@@ -7,16 +7,29 @@
 
 package com.margelo.nitro.webrtcview
 
+import android.util.Log
+
 internal class NitroWebRTCViewOnLoad {
   companion object {
+    private const val TAG = "NitroWebRTCViewOnLoad"
     private var didLoad = false
-
+    /**
+     * Initializes the native part of "NitroWebRTCView".
+     * This method is idempotent and can be called more than once.
+     */
     @JvmStatic
-    @Synchronized
     fun initializeNative() {
       if (didLoad) return
-      System.loadLibrary("NitroWebRTCView")
-      didLoad = true
+      try {
+        Log.i(TAG, "Loading NitroWebRTCView C++ library...")
+        System.loadLibrary("NitroWebRTCView")
+        Log.i(TAG, "Successfully loaded NitroWebRTCView C++ library!")
+        didLoad = true
+      } catch (e: Error) {
+        Log.e(TAG, "Failed to load NitroWebRTCView C++ library! Is it properly installed and linked? " +
+                    "Is the name correct? (see `CMakeLists.txt`, at `add_library(...)`)", e)
+        throw e
+      }
     }
   }
 }

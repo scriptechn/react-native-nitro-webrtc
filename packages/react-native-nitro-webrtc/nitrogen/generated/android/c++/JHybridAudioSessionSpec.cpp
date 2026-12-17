@@ -5,88 +5,43 @@
 /// Copyright © Marc Rousavy @ Margelo
 ///
 
-#include <NitroWebRTC/private/JHybridAudioSessionSpec.hpp>
-#include <NitroModules/JNIConverter+Promise.hpp>
-#include <NitroModules/JSIConverter+JTypedPromise.hpp>
-#include <NitroWebRTC/private/JAudioRoute.hpp>
-#include <NitroModules/JNIConverter+Array.hpp>
-#include <NitroModules/JSIConverter+JArrayClass.hpp>
-#include <NitroWebRTC/private/JListenerSubscription.hpp>
-#include <NitroModules/JNIConverter+Primitives.hpp>
-#include <NitroModules/JSIConverter+JNIPrimitives.hpp>
-#include <NitroWebRTC/private/JAudioSessionConfig.hpp>
-#include <NitroWebRTC/private/JAudioRouteKind.hpp>
-#include <NitroModules/JNIConverter+String.hpp>
-#include <NitroModules/JSIConverter+JString.hpp>
-#include <NitroWebRTC/private/JCallback_void_std__vector_AudioRoute_.hpp>
-#include <NitroModules/JNIConverter+Callback.hpp>
+#include "JHybridAudioSessionSpec.hpp"
+
+// Forward declaration of `AudioRoute` to properly resolve imports.
+namespace margelo::nitro::webrtc { struct AudioRoute; }
+// Forward declaration of `AudioRouteKind` to properly resolve imports.
+namespace margelo::nitro::webrtc { enum class AudioRouteKind; }
+// Forward declaration of `ListenerSubscription` to properly resolve imports.
+namespace margelo::nitro::webrtc { struct ListenerSubscription; }
+// Forward declaration of `AudioSessionConfig` to properly resolve imports.
+namespace margelo::nitro::webrtc { struct AudioSessionConfig; }
+// Forward declaration of `AudioSessionMode` to properly resolve imports.
+namespace margelo::nitro::webrtc { enum class AudioSessionMode; }
+
+#include <NitroModules/Promise.hpp>
+#include <NitroModules/JPromise.hpp>
+#include <NitroModules/JUnit.hpp>
+#include "AudioRoute.hpp"
+#include <vector>
+#include "JAudioRoute.hpp"
+#include <string>
+#include "AudioRouteKind.hpp"
+#include "JAudioRouteKind.hpp"
+#include "ListenerSubscription.hpp"
+#include "JListenerSubscription.hpp"
+#include <functional>
+#include "JFunc_void.hpp"
+#include <NitroModules/JNICallable.hpp>
+#include "AudioSessionConfig.hpp"
+#include "JAudioSessionConfig.hpp"
+#include "AudioSessionMode.hpp"
+#include <optional>
+#include "JAudioSessionMode.hpp"
+#include "JFunc_void_std__vector_AudioRoute_.hpp"
 
 namespace margelo::nitro::webrtc {
 
-  JHybridAudioSessionSpec::~JHybridAudioSessionSpec() = default;
-
-  jni::local_ref<JTypedPromise<void>> JHybridAudioSessionSpec::configure(const jni::local_ref<JAudioSessionConfig>& config) {
-    static const auto __method = JHybridAudioSessionSpec::JavaPart::javaClassStatic()->getStaticMethod<jni::local_ref<JTypedPromise<void>>(jni::alias_ref<JAudioSessionConfig> /* config */)>("configure_cxx");
-    auto __result = __method(JHybridAudioSessionSpec::JavaPart::javaClassStatic(), config);
-    return __result;
-  }
-
-  jni::local_ref<JTypedPromise<void>> JHybridAudioSessionSpec::setActive(jboolean active) {
-    static const auto __method = JHybridAudioSessionSpec::JavaPart::javaClassStatic()->getStaticMethod<jni::local_ref<JTypedPromise<void>>(jboolean /* active */)>("setActive_cxx");
-    auto __result = __method(JHybridAudioSessionSpec::JavaPart::javaClassStatic(), active);
-    return __result;
-  }
-
-  jni::local_ref<jni::JArrayClass<JAudioRoute>> JHybridAudioSessionSpec::getAvailableRoutes() {
-    static const auto __method = JHybridAudioSessionSpec::JavaPart::javaClassStatic()->getStaticMethod<jni::local_ref<jni::JArrayClass<JAudioRoute>>()>("getAvailableRoutes_cxx");
-    auto __result = __method(JHybridAudioSessionSpec::JavaPart::javaClassStatic());
-    return __result;
-  }
-
-  jni::local_ref<JTypedPromise<void>> JHybridAudioSessionSpec::selectRoute(const jni::local_ref<JAudioRouteKind>& kind) {
-    static const auto __method = JHybridAudioSessionSpec::JavaPart::javaClassStatic()->getStaticMethod<jni::local_ref<JTypedPromise<void>>(jni::alias_ref<JAudioRouteKind> /* kind */)>("selectRoute_cxx");
-    auto __result = __method(JHybridAudioSessionSpec::JavaPart::javaClassStatic(), kind);
-    return __result;
-  }
-
-  jni::local_ref<JTypedPromise<void>> JHybridAudioSessionSpec::selectRouteById(const jni::local_ref<jni::JString>& routeId) {
-    static const auto __method = JHybridAudioSessionSpec::JavaPart::javaClassStatic()->getStaticMethod<jni::local_ref<JTypedPromise<void>>(jni::alias_ref<jni::JString> /* routeId */)>("selectRouteById_cxx");
-    auto __result = __method(JHybridAudioSessionSpec::JavaPart::javaClassStatic(), routeId);
-    return __result;
-  }
-
-  jni::local_ref<JListenerSubscription> JHybridAudioSessionSpec::addOnRouteChangeListener(const jni::local_ref<JCallback<margelo::nitro::webrtc::JCallback_void_std__vector_AudioRoute_::JavaPart>>& listener) {
-    static const auto __method = JHybridAudioSessionSpec::JavaPart::javaClassStatic()->getStaticMethod<jni::local_ref<JListenerSubscription>(jni::alias_ref<JCallback<margelo::nitro::webrtc::JCallback_void_std__vector_AudioRoute_::JavaPart>> /* listener */)>("addOnRouteChangeListener_cxx");
-    auto __result = __method(JHybridAudioSessionSpec::JavaPart::javaClassStatic(), listener);
-    return __result;
-  }
-
-  jboolean JHybridAudioSessionSpec::isNativeAudioProcessingSupported() {
-    static const auto __method = JHybridAudioSessionSpec::JavaPart::javaClassStatic()->getStaticMethod<jboolean()>("isNativeAudioProcessingSupported_cxx");
-    auto __result = __method(JHybridAudioSessionSpec::JavaPart::javaClassStatic());
-    return __result;
-  }
-
-  void JHybridAudioSessionSpec::setNativeAudioBridge(jlong handle) {
-    static const auto __method = JHybridAudioSessionSpec::JavaPart::javaClassStatic()->getStaticMethod<void(jlong /* handle */)>("setNativeAudioBridge_cxx");
-    __method(JHybridAudioSessionSpec::JavaPart::javaClassStatic(), handle);
-  }
-
-  const std::shared_ptr<const HybridClass>& JHybridAudioSessionSpec::Class::get() {
-    static const auto hybridClass = HybridClass::create<Class>([](HybridClass& clazz) {
-      clazz.registerStaticHybridMethod("configure", &JHybridAudioSessionSpec::configure);
-      clazz.registerStaticHybridMethod("setActive", &JHybridAudioSessionSpec::setActive);
-      clazz.registerStaticHybridMethod("getAvailableRoutes", &JHybridAudioSessionSpec::getAvailableRoutes);
-      clazz.registerStaticHybridMethod("selectRoute", &JHybridAudioSessionSpec::selectRoute);
-      clazz.registerStaticHybridMethod("selectRouteById", &JHybridAudioSessionSpec::selectRouteById);
-      clazz.registerStaticHybridMethod("addOnRouteChangeListener", &JHybridAudioSessionSpec::addOnRouteChangeListener);
-      clazz.registerStaticHybridMethod("isNativeAudioProcessingSupported", &JHybridAudioSessionSpec::isNativeAudioProcessingSupported);
-      clazz.registerStaticHybridMethod("setNativeAudioBridge", &JHybridAudioSessionSpec::setNativeAudioBridge);
-    });
-    return hybridClass;
-  }
-
-  std::shared_ptr<JHybridAudioSessionSpec> JHybridAudioSessionSpecJavaPart::getJHybridAudioSessionSpec() {
+  std::shared_ptr<JHybridAudioSessionSpec> JHybridAudioSessionSpec::JavaPart::getJHybridAudioSessionSpec() {
     auto hybridObject = JHybridObject::JavaPart::getJHybridObject();
     auto castHybridObject = std::dynamic_pointer_cast<JHybridAudioSessionSpec>(hybridObject);
     if (castHybridObject == nullptr) [[unlikely]] {
@@ -99,13 +54,7 @@ namespace margelo::nitro::webrtc {
     return makeCxxInstance(jThis);
   }
 
-  jni::alias_ref<jni::JClass> JHybridAudioSessionSpec::CxxPart::getClass() {
-    static const auto __field = CxxPart::javaClassStatic()->getStaticField<jni::JClass>("implementationClass_cxx");
-    static const auto __class = jni::make_global(CxxPart::javaClassStatic()->getStaticFieldValue(__field));
-    return __class;
-  }
-
-  std::shared_ptr<JHybridObject> JHybridAudioSessionSpec::CxxPart::createHybridObject(jni::alias_ref<JHybridObject::JavaPart> javaPart) {
+  std::shared_ptr<JHybridObject> JHybridAudioSessionSpec::CxxPart::createHybridObject(const jni::local_ref<JHybridObject::JavaPart>& javaPart) {
     auto castJavaPart = jni::dynamic_ref_cast<JHybridAudioSessionSpec::JavaPart>(javaPart);
     if (castJavaPart == nullptr) [[unlikely]] {
       throw std::runtime_error("Failed to cast JHybridObject::JavaPart to JHybridAudioSessionSpec::JavaPart!");
@@ -120,9 +69,96 @@ namespace margelo::nitro::webrtc {
   }
 
   // Properties
-
+  
 
   // Methods
-
+  std::shared_ptr<Promise<void>> JHybridAudioSessionSpec::configure(const AudioSessionConfig& config) {
+    static const auto method = _javaPart->javaClassStatic()->getMethod<jni::local_ref<JPromise::javaobject>(jni::alias_ref<JAudioSessionConfig> /* config */)>("configure");
+    auto __result = method(_javaPart, JAudioSessionConfig::fromCpp(config));
+    return [&]() {
+      auto __promise = Promise<void>::create();
+      __result->cthis()->addOnResolvedListener([=](const jni::alias_ref<jni::JObject>& /* unit */) {
+        __promise->resolve();
+      });
+      __result->cthis()->addOnRejectedListener([=](const jni::alias_ref<jni::JThrowable>& __throwable) {
+        jni::JniException __jniError(__throwable);
+        __promise->reject(std::make_exception_ptr(__jniError));
+      });
+      return __promise;
+    }();
+  }
+  std::shared_ptr<Promise<void>> JHybridAudioSessionSpec::setActive(bool active) {
+    static const auto method = _javaPart->javaClassStatic()->getMethod<jni::local_ref<JPromise::javaobject>(jboolean /* active */)>("setActive");
+    auto __result = method(_javaPart, active);
+    return [&]() {
+      auto __promise = Promise<void>::create();
+      __result->cthis()->addOnResolvedListener([=](const jni::alias_ref<jni::JObject>& /* unit */) {
+        __promise->resolve();
+      });
+      __result->cthis()->addOnRejectedListener([=](const jni::alias_ref<jni::JThrowable>& __throwable) {
+        jni::JniException __jniError(__throwable);
+        __promise->reject(std::make_exception_ptr(__jniError));
+      });
+      return __promise;
+    }();
+  }
+  std::vector<AudioRoute> JHybridAudioSessionSpec::getAvailableRoutes() {
+    static const auto method = _javaPart->javaClassStatic()->getMethod<jni::local_ref<jni::JArrayClass<JAudioRoute>>()>("getAvailableRoutes");
+    auto __result = method(_javaPart);
+    return [&](auto&& __input) {
+      size_t __size = __input->size();
+      std::vector<AudioRoute> __vector;
+      __vector.reserve(__size);
+      for (size_t __i = 0; __i < __size; __i++) {
+        auto __element = __input->getElement(__i);
+        __vector.push_back(__element->toCpp());
+      }
+      return __vector;
+    }(__result);
+  }
+  std::shared_ptr<Promise<void>> JHybridAudioSessionSpec::selectRoute(AudioRouteKind kind) {
+    static const auto method = _javaPart->javaClassStatic()->getMethod<jni::local_ref<JPromise::javaobject>(jni::alias_ref<JAudioRouteKind> /* kind */)>("selectRoute");
+    auto __result = method(_javaPart, JAudioRouteKind::fromCpp(kind));
+    return [&]() {
+      auto __promise = Promise<void>::create();
+      __result->cthis()->addOnResolvedListener([=](const jni::alias_ref<jni::JObject>& /* unit */) {
+        __promise->resolve();
+      });
+      __result->cthis()->addOnRejectedListener([=](const jni::alias_ref<jni::JThrowable>& __throwable) {
+        jni::JniException __jniError(__throwable);
+        __promise->reject(std::make_exception_ptr(__jniError));
+      });
+      return __promise;
+    }();
+  }
+  std::shared_ptr<Promise<void>> JHybridAudioSessionSpec::selectRouteById(const std::string& routeId) {
+    static const auto method = _javaPart->javaClassStatic()->getMethod<jni::local_ref<JPromise::javaobject>(jni::alias_ref<jni::JString> /* routeId */)>("selectRouteById");
+    auto __result = method(_javaPart, jni::make_jstring(routeId));
+    return [&]() {
+      auto __promise = Promise<void>::create();
+      __result->cthis()->addOnResolvedListener([=](const jni::alias_ref<jni::JObject>& /* unit */) {
+        __promise->resolve();
+      });
+      __result->cthis()->addOnRejectedListener([=](const jni::alias_ref<jni::JThrowable>& __throwable) {
+        jni::JniException __jniError(__throwable);
+        __promise->reject(std::make_exception_ptr(__jniError));
+      });
+      return __promise;
+    }();
+  }
+  ListenerSubscription JHybridAudioSessionSpec::addOnRouteChangeListener(const std::function<void(const std::vector<AudioRoute>& /* routes */)>& listener) {
+    static const auto method = _javaPart->javaClassStatic()->getMethod<jni::local_ref<JListenerSubscription>(jni::alias_ref<JFunc_void_std__vector_AudioRoute_::javaobject> /* listener */)>("addOnRouteChangeListener_cxx");
+    auto __result = method(_javaPart, JFunc_void_std__vector_AudioRoute__cxx::fromCpp(listener));
+    return __result->toCpp();
+  }
+  bool JHybridAudioSessionSpec::isNativeAudioProcessingSupported() {
+    static const auto method = _javaPart->javaClassStatic()->getMethod<jboolean()>("isNativeAudioProcessingSupported");
+    auto __result = method(_javaPart);
+    return static_cast<bool>(__result);
+  }
+  void JHybridAudioSessionSpec::setNativeAudioBridge(int64_t handle) {
+    static const auto method = _javaPart->javaClassStatic()->getMethod<void(int64_t /* handle */)>("setNativeAudioBridge");
+    method(_javaPart, handle);
+  }
 
 } // namespace margelo::nitro::webrtc

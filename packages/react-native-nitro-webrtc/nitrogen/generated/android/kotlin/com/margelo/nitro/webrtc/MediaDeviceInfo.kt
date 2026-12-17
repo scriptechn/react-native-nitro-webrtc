@@ -9,6 +9,7 @@ package com.margelo.nitro.webrtc
 
 import androidx.annotation.Keep
 import com.facebook.proguard.annotations.DoNotStrip
+import java.util.Objects
 
 
 /**
@@ -30,21 +31,24 @@ data class MediaDeviceInfo(
   @Keep
   val facing: CameraFacing?
 ) {
+  /* primary constructor */
+
   override fun equals(other: Any?): Boolean {
     if (this === other) return true
     if (other !is MediaDeviceInfo) return false
-    return this.deviceId == other.deviceId
-      && this.kind == other.kind
-      && this.label == other.label
-      && (this.facing == null && other.facing == null || this.facing != null && other.facing != null && this.facing == other.facing)
+    return Objects.deepEquals(this.deviceId, other.deviceId)
+      && Objects.deepEquals(this.kind, other.kind)
+      && Objects.deepEquals(this.label, other.label)
+      && Objects.deepEquals(this.facing, other.facing)
   }
 
   override fun hashCode(): Int {
-    var result = this.deviceId.hashCode()
-    result = 31 * result + this.kind.hashCode()
-    result = 31 * result + this.label.hashCode()
-    result = 31 * result + (if (this.facing != null) this.facing.hashCode() else 0)
-    return result
+    return arrayOf<Any?>(
+      deviceId,
+      kind,
+      label,
+      facing
+    ).contentDeepHashCode()
   }
 
   companion object {

@@ -11,7 +11,6 @@ import androidx.annotation.Keep
 import com.facebook.jni.HybridData
 import com.facebook.proguard.annotations.DoNotStrip
 import dalvik.annotation.optimization.FastNative
-import com.margelo.nitro.core.Callback
 import com.margelo.nitro.core.HybridObject
 
 /**
@@ -30,23 +29,23 @@ abstract class HybridMediaStreamTrackSpec: HybridObject() {
   @get:DoNotStrip
   @get:Keep
   abstract val id: String
-
+  
   @get:DoNotStrip
   @get:Keep
   abstract val kind: MediaKind
-
+  
   @get:DoNotStrip
   @get:Keep
   abstract val label: String
-
+  
   @get:DoNotStrip
   @get:Keep
   abstract val muted: Boolean
-
+  
   @get:DoNotStrip
   @get:Keep
   abstract val readyState: TrackReadyState
-
+  
   @get:DoNotStrip
   @get:Keep
   @set:DoNotStrip
@@ -57,14 +56,24 @@ abstract class HybridMediaStreamTrackSpec: HybridObject() {
   @DoNotStrip
   @Keep
   abstract fun stop(): Unit
-
+  
+  abstract fun addOnEndedListener(listener: () -> Unit): ListenerSubscription
+  
   @DoNotStrip
   @Keep
-  abstract fun addOnEndedListener(listener: Callback<() -> Unit>): ListenerSubscription
-
+  private fun addOnEndedListener_cxx(listener: Func_void): ListenerSubscription {
+    val __result = addOnEndedListener(listener)
+    return __result
+  }
+  
+  abstract fun addOnMuteChangeListener(listener: (muted: Boolean) -> Unit): ListenerSubscription
+  
   @DoNotStrip
   @Keep
-  abstract fun addOnMuteChangeListener(listener: Callback<(muted: Boolean) -> Unit>): ListenerSubscription
+  private fun addOnMuteChangeListener_cxx(listener: Func_void_bool): ListenerSubscription {
+    val __result = addOnMuteChangeListener(listener)
+    return __result
+  }
 
   // Default implementation of `HybridObject.toString()`
   override fun toString(): String {
@@ -83,15 +92,7 @@ abstract class HybridMediaStreamTrackSpec: HybridObject() {
     return CxxPart(this)
   }
 
-  interface Companion {
-    // Static Properties
-
-
-    // Static Methods
-
-  }
-
-  protected companion object Bridge {
+  companion object {
     protected const val TAG = "HybridMediaStreamTrackSpec"
   }
 }

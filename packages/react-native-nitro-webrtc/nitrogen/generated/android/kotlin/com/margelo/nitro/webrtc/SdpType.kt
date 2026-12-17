@@ -21,32 +21,5 @@ enum class SdpType(@DoNotStrip @Keep val value: Int) {
   ANSWER(2),
   ROLLBACK(3);
 
-  /**
-   * Get the String value this SdpType represents.
-   */
-  val stringValue: String
-    get() =
-      when (this) {
-        OFFER -> "offer"
-        PRANSWER -> "pranswer"
-        ANSWER -> "answer"
-        ROLLBACK -> "rollback"
-      }
-
-  override fun toString(): String = stringValue
-
-  companion object {
-    /**
-     * Get a SdpType for the given String value, or
-     * return `null` if the given value was invalid/unknown.
-     */
-    fun fromString(value: String): SdpType? =
-      when (value) {
-        "offer" -> OFFER
-        "pranswer" -> PRANSWER
-        "answer" -> ANSWER
-        "rollback" -> ROLLBACK
-        else -> null
-      }
-  }
+  companion object
 }

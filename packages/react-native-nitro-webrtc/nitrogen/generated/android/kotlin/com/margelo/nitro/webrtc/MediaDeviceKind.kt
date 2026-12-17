@@ -20,30 +20,5 @@ enum class MediaDeviceKind(@DoNotStrip @Keep val value: Int) {
   AUDIOOUTPUT(1),
   VIDEOINPUT(2);
 
-  /**
-   * Get the String value this MediaDeviceKind represents.
-   */
-  val stringValue: String
-    get() =
-      when (this) {
-        AUDIOINPUT -> "audioinput"
-        AUDIOOUTPUT -> "audiooutput"
-        VIDEOINPUT -> "videoinput"
-      }
-
-  override fun toString(): String = stringValue
-
-  companion object {
-    /**
-     * Get a MediaDeviceKind for the given String value, or
-     * return `null` if the given value was invalid/unknown.
-     */
-    fun fromString(value: String): MediaDeviceKind? =
-      when (value) {
-        "audioinput" -> AUDIOINPUT
-        "audiooutput" -> AUDIOOUTPUT
-        "videoinput" -> VIDEOINPUT
-        else -> null
-      }
-  }
+  companion object
 }

@@ -11,7 +11,6 @@ import androidx.annotation.Keep
 import com.facebook.jni.HybridData
 import com.facebook.proguard.annotations.DoNotStrip
 import dalvik.annotation.optimization.FastNative
-import com.margelo.nitro.webrtc.HybridRtpTransceiver
 import com.margelo.nitro.core.HybridObject
 
 /**
@@ -30,25 +29,25 @@ abstract class HybridRtpTransceiverSpec: HybridObject() {
   @get:DoNotStrip
   @get:Keep
   abstract val mid: String?
-
+  
   @get:DoNotStrip
   @get:Keep
   abstract val mediaType: MediaKind
-
+  
   @get:DoNotStrip
   @get:Keep
   @set:DoNotStrip
   @set:Keep
   abstract var direction: TransceiverDirection
-
+  
   @get:DoNotStrip
   @get:Keep
   abstract val currentDirection: TransceiverDirection?
-
+  
   @get:DoNotStrip
   @get:Keep
   abstract val sender: HybridRtpSenderSpec
-
+  
   @get:DoNotStrip
   @get:Keep
   abstract val receiver: HybridRtpReceiverSpec
@@ -57,7 +56,7 @@ abstract class HybridRtpTransceiverSpec: HybridObject() {
   @DoNotStrip
   @Keep
   abstract fun setCodecPreferences(codecs: Array<RtpCodecCapability>): Unit
-
+  
   @DoNotStrip
   @Keep
   abstract fun stop(): Unit
@@ -74,56 +73,12 @@ abstract class HybridRtpTransceiverSpec: HybridObject() {
     // C++ JHybridRtpTransceiverSpec::CxxPart::initHybrid(...)
     @FastNative
     external override fun initHybrid(): HybridData
-
-    companion object {
-      @DoNotStrip
-      @Keep
-      @JvmField
-      val implementationClass_cxx: Class<out HybridRtpTransceiverSpec> = HybridRtpTransceiver::class.java
-    }
   }
   override fun createCxxPart(): CxxPart {
     return CxxPart(this)
   }
 
-  interface Companion {
-    // Static Properties
-
-
-    // Static Methods
-    fun getSenderCapabilities(kind: MediaKind): Array<RtpCodecCapability>
-
-    fun getReceiverCapabilities(kind: MediaKind): Array<RtpCodecCapability>
-
-    fun getCapabilities(kind: MediaKind): Array<RtpCodecCapability>
-  }
-
-  protected companion object Bridge {
+  companion object {
     protected const val TAG = "HybridRtpTransceiverSpec"
-
-    private val implementationCompanion: Companion
-      get() = HybridRtpTransceiver
-
-    // Static methods
-    @JvmStatic
-    @DoNotStrip
-    @Keep
-    private fun getSenderCapabilities_cxx(kind: MediaKind): Array<RtpCodecCapability> {
-      return HybridRtpTransceiver.getSenderCapabilities(kind)
-    }
-
-    @JvmStatic
-    @DoNotStrip
-    @Keep
-    private fun getReceiverCapabilities_cxx(kind: MediaKind): Array<RtpCodecCapability> {
-      return HybridRtpTransceiver.getReceiverCapabilities(kind)
-    }
-
-    @JvmStatic
-    @DoNotStrip
-    @Keep
-    private fun getCapabilities_cxx(kind: MediaKind): Array<RtpCodecCapability> {
-      return HybridRtpTransceiver.getCapabilities(kind)
-    }
   }
 }

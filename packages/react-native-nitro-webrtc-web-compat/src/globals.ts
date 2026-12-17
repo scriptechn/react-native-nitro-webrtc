@@ -1,11 +1,11 @@
-import { MediaStream } from './MediaStream'
-import { MediaStreamTrack } from './MediaStreamTrack'
-import { RTCDataChannel } from './RTCDataChannel'
-import { RTCIceCandidate } from './RTCIceCandidate'
-import { RTCPeerConnection, RTCSctpTransport } from './RTCPeerConnection'
-import { RTCRtpReceiver, RTCRtpSender, RTCRtpTransceiver } from './RTCRtpTransceiver'
-import { RTCSessionDescription } from './RTCSessionDescription'
-import { mediaDevices } from './mediaDevices'
+import { MediaStream } from './MediaStream.js'
+import { MediaStreamTrack } from './MediaStreamTrack.js'
+import { RTCDataChannel } from './RTCDataChannel.js'
+import { RTCIceCandidate } from './RTCIceCandidate.js'
+import { RTCPeerConnection, RTCSctpTransport } from './RTCPeerConnection.js'
+import { RTCRtpReceiver, RTCRtpSender, RTCRtpTransceiver } from './RTCRtpTransceiver.js'
+import { RTCSessionDescription } from './RTCSessionDescription.js'
+import { mediaDevices } from './mediaDevices.js'
 
 /** Options for {@link registerWebRTCGlobals}. */
 export interface RegisterWebRTCGlobalsOptions {

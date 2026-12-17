@@ -5,71 +5,63 @@
 /// Copyright © Marc Rousavy @ Margelo
 ///
 
-#include <NitroWebRTC/private/JHybridMediaDevicesSpec.hpp>
-#include <NitroWebRTC/private/JMediaDeviceInfo.hpp>
-#include <NitroModules/JNIConverter+Array.hpp>
-#include <NitroModules/JSIConverter+JArrayClass.hpp>
-#include <NitroModules/JNIConverter+Promise.hpp>
-#include <NitroModules/JSIConverter+JTypedPromise.hpp>
-#include <NitroWebRTC/private/JMediaPermissions.hpp>
-#include <NitroWebRTC/private/JUserMediaResult.hpp>
-#include <NitroWebRTC/private/JHybridVideoTrackSpec.hpp>
-#include <NitroModules/JNIConverter+HybridObject.hpp>
-#include <NitroModules/JSIConverter+JHybridObject.hpp>
-#include <NitroModules/JNIConverter+Optional.hpp>
-#include <NitroModules/JSIConverter+JOptional.hpp>
-#include <NitroModules/JNIConverter+Primitives.hpp>
-#include <NitroModules/JSIConverter+JNIPrimitives.hpp>
-#include <NitroWebRTC/private/JUserMediaConstraints.hpp>
-#include <NitroModules/JNIConverter+String.hpp>
-#include <NitroModules/JSIConverter+JString.hpp>
+#include "JHybridMediaDevicesSpec.hpp"
+
+// Forward declaration of `MediaDeviceInfo` to properly resolve imports.
+namespace margelo::nitro::webrtc { struct MediaDeviceInfo; }
+// Forward declaration of `MediaDeviceKind` to properly resolve imports.
+namespace margelo::nitro::webrtc { enum class MediaDeviceKind; }
+// Forward declaration of `CameraFacing` to properly resolve imports.
+namespace margelo::nitro::webrtc { enum class CameraFacing; }
+// Forward declaration of `MediaPermissions` to properly resolve imports.
+namespace margelo::nitro::webrtc { struct MediaPermissions; }
+// Forward declaration of `PermissionState` to properly resolve imports.
+namespace margelo::nitro::webrtc { enum class PermissionState; }
+// Forward declaration of `UserMediaResult` to properly resolve imports.
+namespace margelo::nitro::webrtc { struct UserMediaResult; }
+// Forward declaration of `HybridAudioTrackSpec` to properly resolve imports.
+namespace margelo::nitro::webrtc { class HybridAudioTrackSpec; }
+// Forward declaration of `HybridVideoTrackSpec` to properly resolve imports.
+namespace margelo::nitro::webrtc { class HybridVideoTrackSpec; }
+// Forward declaration of `UserMediaConstraints` to properly resolve imports.
+namespace margelo::nitro::webrtc { struct UserMediaConstraints; }
+// Forward declaration of `VideoConstraints` to properly resolve imports.
+namespace margelo::nitro::webrtc { struct VideoConstraints; }
+// Forward declaration of `AudioConstraints` to properly resolve imports.
+namespace margelo::nitro::webrtc { struct AudioConstraints; }
+
+#include "MediaDeviceInfo.hpp"
+#include <vector>
+#include <NitroModules/Promise.hpp>
+#include <NitroModules/JPromise.hpp>
+#include "JMediaDeviceInfo.hpp"
+#include <string>
+#include "MediaDeviceKind.hpp"
+#include "JMediaDeviceKind.hpp"
+#include "CameraFacing.hpp"
+#include <optional>
+#include "JCameraFacing.hpp"
+#include "MediaPermissions.hpp"
+#include "JMediaPermissions.hpp"
+#include "PermissionState.hpp"
+#include "JPermissionState.hpp"
+#include "UserMediaResult.hpp"
+#include "JUserMediaResult.hpp"
+#include <memory>
+#include "HybridAudioTrackSpec.hpp"
+#include "JHybridAudioTrackSpec.hpp"
+#include "HybridVideoTrackSpec.hpp"
+#include "JHybridVideoTrackSpec.hpp"
+#include "UserMediaConstraints.hpp"
+#include "JUserMediaConstraints.hpp"
+#include "VideoConstraints.hpp"
+#include "JVideoConstraints.hpp"
+#include "AudioConstraints.hpp"
+#include "JAudioConstraints.hpp"
 
 namespace margelo::nitro::webrtc {
 
-  JHybridMediaDevicesSpec::~JHybridMediaDevicesSpec() = default;
-
-  jni::local_ref<JTypedPromise<jni::local_ref<jni::JArrayClass<JMediaDeviceInfo>>>> JHybridMediaDevicesSpec::enumerateDevices() {
-    static const auto __method = JHybridMediaDevicesSpec::JavaPart::javaClassStatic()->getStaticMethod<jni::local_ref<JTypedPromise<jni::local_ref<jni::JArrayClass<JMediaDeviceInfo>>>>()>("enumerateDevices_cxx");
-    auto __result = __method(JHybridMediaDevicesSpec::JavaPart::javaClassStatic());
-    return __result;
-  }
-
-  jni::local_ref<JTypedPromise<jni::local_ref<JMediaPermissions>>> JHybridMediaDevicesSpec::checkPermissions() {
-    static const auto __method = JHybridMediaDevicesSpec::JavaPart::javaClassStatic()->getStaticMethod<jni::local_ref<JTypedPromise<jni::local_ref<JMediaPermissions>>>()>("checkPermissions_cxx");
-    auto __result = __method(JHybridMediaDevicesSpec::JavaPart::javaClassStatic());
-    return __result;
-  }
-
-  jni::local_ref<JTypedPromise<jni::local_ref<JMediaPermissions>>> JHybridMediaDevicesSpec::requestPermissions(jboolean camera, jboolean microphone) {
-    static const auto __method = JHybridMediaDevicesSpec::JavaPart::javaClassStatic()->getStaticMethod<jni::local_ref<JTypedPromise<jni::local_ref<JMediaPermissions>>>(jboolean /* camera */, jboolean /* microphone */)>("requestPermissions_cxx");
-    auto __result = __method(JHybridMediaDevicesSpec::JavaPart::javaClassStatic(), camera, microphone);
-    return __result;
-  }
-
-  jni::local_ref<JTypedPromise<jni::local_ref<JUserMediaResult>>> JHybridMediaDevicesSpec::getUserMedia(const jni::local_ref<JUserMediaConstraints>& constraints) {
-    static const auto __method = JHybridMediaDevicesSpec::JavaPart::javaClassStatic()->getStaticMethod<jni::local_ref<JTypedPromise<jni::local_ref<JUserMediaResult>>>(jni::alias_ref<JUserMediaConstraints> /* constraints */)>("getUserMedia_cxx");
-    auto __result = __method(JHybridMediaDevicesSpec::JavaPart::javaClassStatic(), constraints);
-    return __result;
-  }
-
-  jni::local_ref<JOptional<JHybridVideoTrackSpecJavaPart>> JHybridMediaDevicesSpec::getVideoTrack(const jni::local_ref<jni::JString>& trackId) {
-    static const auto __method = JHybridMediaDevicesSpec::JavaPart::javaClassStatic()->getStaticMethod<jni::local_ref<JOptional<JHybridVideoTrackSpecJavaPart>>(jni::alias_ref<jni::JString> /* trackId */)>("getVideoTrack_cxx");
-    auto __result = __method(JHybridMediaDevicesSpec::JavaPart::javaClassStatic(), trackId);
-    return __result;
-  }
-
-  const std::shared_ptr<const HybridClass>& JHybridMediaDevicesSpec::Class::get() {
-    static const auto hybridClass = HybridClass::create<Class>([](HybridClass& clazz) {
-      clazz.registerStaticHybridMethod("enumerateDevices", &JHybridMediaDevicesSpec::enumerateDevices);
-      clazz.registerStaticHybridMethod("checkPermissions", &JHybridMediaDevicesSpec::checkPermissions);
-      clazz.registerStaticHybridMethod("requestPermissions", &JHybridMediaDevicesSpec::requestPermissions);
-      clazz.registerStaticHybridMethod("getUserMedia", &JHybridMediaDevicesSpec::getUserMedia);
-      clazz.registerStaticHybridMethod("getVideoTrack", &JHybridMediaDevicesSpec::getVideoTrack);
-    });
-    return hybridClass;
-  }
-
-  std::shared_ptr<JHybridMediaDevicesSpec> JHybridMediaDevicesSpecJavaPart::getJHybridMediaDevicesSpec() {
+  std::shared_ptr<JHybridMediaDevicesSpec> JHybridMediaDevicesSpec::JavaPart::getJHybridMediaDevicesSpec() {
     auto hybridObject = JHybridObject::JavaPart::getJHybridObject();
     auto castHybridObject = std::dynamic_pointer_cast<JHybridMediaDevicesSpec>(hybridObject);
     if (castHybridObject == nullptr) [[unlikely]] {
@@ -82,13 +74,7 @@ namespace margelo::nitro::webrtc {
     return makeCxxInstance(jThis);
   }
 
-  jni::alias_ref<jni::JClass> JHybridMediaDevicesSpec::CxxPart::getClass() {
-    static const auto __field = CxxPart::javaClassStatic()->getStaticField<jni::JClass>("implementationClass_cxx");
-    static const auto __class = jni::make_global(CxxPart::javaClassStatic()->getStaticFieldValue(__field));
-    return __class;
-  }
-
-  std::shared_ptr<JHybridObject> JHybridMediaDevicesSpec::CxxPart::createHybridObject(jni::alias_ref<JHybridObject::JavaPart> javaPart) {
+  std::shared_ptr<JHybridObject> JHybridMediaDevicesSpec::CxxPart::createHybridObject(const jni::local_ref<JHybridObject::JavaPart>& javaPart) {
     auto castJavaPart = jni::dynamic_ref_cast<JHybridMediaDevicesSpec::JavaPart>(javaPart);
     if (castJavaPart == nullptr) [[unlikely]] {
       throw std::runtime_error("Failed to cast JHybridObject::JavaPart to JHybridMediaDevicesSpec::JavaPart!");
@@ -103,9 +89,86 @@ namespace margelo::nitro::webrtc {
   }
 
   // Properties
-
+  
 
   // Methods
-
+  std::shared_ptr<Promise<std::vector<MediaDeviceInfo>>> JHybridMediaDevicesSpec::enumerateDevices() {
+    static const auto method = _javaPart->javaClassStatic()->getMethod<jni::local_ref<JPromise::javaobject>()>("enumerateDevices");
+    auto __result = method(_javaPart);
+    return [&]() {
+      auto __promise = Promise<std::vector<MediaDeviceInfo>>::create();
+      __result->cthis()->addOnResolvedListener([=](const jni::alias_ref<jni::JObject>& __boxedResult) {
+        auto __result = jni::static_ref_cast<jni::JArrayClass<JMediaDeviceInfo>>(__boxedResult);
+        __promise->resolve([&](auto&& __input) {
+          size_t __size = __input->size();
+          std::vector<MediaDeviceInfo> __vector;
+          __vector.reserve(__size);
+          for (size_t __i = 0; __i < __size; __i++) {
+            auto __element = __input->getElement(__i);
+            __vector.push_back(__element->toCpp());
+          }
+          return __vector;
+        }(__result));
+      });
+      __result->cthis()->addOnRejectedListener([=](const jni::alias_ref<jni::JThrowable>& __throwable) {
+        jni::JniException __jniError(__throwable);
+        __promise->reject(std::make_exception_ptr(__jniError));
+      });
+      return __promise;
+    }();
+  }
+  std::shared_ptr<Promise<MediaPermissions>> JHybridMediaDevicesSpec::checkPermissions() {
+    static const auto method = _javaPart->javaClassStatic()->getMethod<jni::local_ref<JPromise::javaobject>()>("checkPermissions");
+    auto __result = method(_javaPart);
+    return [&]() {
+      auto __promise = Promise<MediaPermissions>::create();
+      __result->cthis()->addOnResolvedListener([=](const jni::alias_ref<jni::JObject>& __boxedResult) {
+        auto __result = jni::static_ref_cast<JMediaPermissions>(__boxedResult);
+        __promise->resolve(__result->toCpp());
+      });
+      __result->cthis()->addOnRejectedListener([=](const jni::alias_ref<jni::JThrowable>& __throwable) {
+        jni::JniException __jniError(__throwable);
+        __promise->reject(std::make_exception_ptr(__jniError));
+      });
+      return __promise;
+    }();
+  }
+  std::shared_ptr<Promise<MediaPermissions>> JHybridMediaDevicesSpec::requestPermissions(bool camera, bool microphone) {
+    static const auto method = _javaPart->javaClassStatic()->getMethod<jni::local_ref<JPromise::javaobject>(jboolean /* camera */, jboolean /* microphone */)>("requestPermissions");
+    auto __result = method(_javaPart, camera, microphone);
+    return [&]() {
+      auto __promise = Promise<MediaPermissions>::create();
+      __result->cthis()->addOnResolvedListener([=](const jni::alias_ref<jni::JObject>& __boxedResult) {
+        auto __result = jni::static_ref_cast<JMediaPermissions>(__boxedResult);
+        __promise->resolve(__result->toCpp());
+      });
+      __result->cthis()->addOnRejectedListener([=](const jni::alias_ref<jni::JThrowable>& __throwable) {
+        jni::JniException __jniError(__throwable);
+        __promise->reject(std::make_exception_ptr(__jniError));
+      });
+      return __promise;
+    }();
+  }
+  std::shared_ptr<Promise<UserMediaResult>> JHybridMediaDevicesSpec::getUserMedia(const UserMediaConstraints& constraints) {
+    static const auto method = _javaPart->javaClassStatic()->getMethod<jni::local_ref<JPromise::javaobject>(jni::alias_ref<JUserMediaConstraints> /* constraints */)>("getUserMedia");
+    auto __result = method(_javaPart, JUserMediaConstraints::fromCpp(constraints));
+    return [&]() {
+      auto __promise = Promise<UserMediaResult>::create();
+      __result->cthis()->addOnResolvedListener([=](const jni::alias_ref<jni::JObject>& __boxedResult) {
+        auto __result = jni::static_ref_cast<JUserMediaResult>(__boxedResult);
+        __promise->resolve(__result->toCpp());
+      });
+      __result->cthis()->addOnRejectedListener([=](const jni::alias_ref<jni::JThrowable>& __throwable) {
+        jni::JniException __jniError(__throwable);
+        __promise->reject(std::make_exception_ptr(__jniError));
+      });
+      return __promise;
+    }();
+  }
+  std::optional<std::shared_ptr<HybridVideoTrackSpec>> JHybridMediaDevicesSpec::getVideoTrack(const std::string& trackId) {
+    static const auto method = _javaPart->javaClassStatic()->getMethod<jni::local_ref<JHybridVideoTrackSpec::JavaPart>(jni::alias_ref<jni::JString> /* trackId */)>("getVideoTrack");
+    auto __result = method(_javaPart, jni::make_jstring(trackId));
+    return __result != nullptr ? std::make_optional(__result->getJHybridVideoTrackSpec()) : std::nullopt;
+  }
 
 } // namespace margelo::nitro::webrtc

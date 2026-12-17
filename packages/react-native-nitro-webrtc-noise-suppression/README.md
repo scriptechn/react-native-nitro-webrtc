@@ -16,7 +16,7 @@ Everything works out of the box on iOS and Android:
 | Component | How your build gets it | Runtime check |
 | --- | --- | --- |
 | Chromium audio bridge hooks (`NWA1`) | Included in `@scriptechn/react-native-nitro-webrtc` engine release `159.8154.2` | `AudioSession.isNativeAudioProcessingSupported()` is `true` |
-| DeepFilterNet3 static library (`libdf.a`) | Downloaded and SHA-256 verified automatically on first build from release `deepfilternet-0.5.7-dfn3.1` (SwiftPM on iOS, Gradle on Android), with the default ~8 MB `DeepFilterNet3_onnx` model embedded | `suppressor.isReady` is `true` and `suppressor.backend` is `NoiseSuppressionBackend.DEEP_FILTER_NET_3` |
+| DeepFilterNet3 static library (`libdf.a`) | Downloaded and SHA-256 verified automatically on first build from release `deepfilternet-0.5.7-dfn3.1` (CocoaPods on iOS, Gradle on Android), with the default ~8 MB `DeepFilterNet3_onnx` model embedded | `suppressor.isReady` is `true` and `suppressor.backend` is `NoiseSuppressionBackend.DEEP_FILTER_NET_3` |
 
 If you disable the neural backend at build time or build against a custom engine without `NWA1` hooks, the package still compiles cleanly, `backend` is `NoiseSuppressionBackend.UNAVAILABLE`, `isReady` is `false`, and `attachNoiseSuppressor()` throws. Nothing pretends to suppress noise.
 
@@ -29,16 +29,16 @@ bun add react-native-nitro-modules @scriptechn/react-native-nitro-webrtc @script
 | Peer dependency | Version |
 | --- | --- |
 | `@scriptechn/react-native-nitro-webrtc` | `>=0.1.0 <1.0.0` |
-| `react-native-nitro-modules` | `1.0.0-alpha.nightly.138.g43e09c161101` or newer |
-| `react-native` | `>=0.88.0`, New Architecture |
+| `react-native-nitro-modules` | `>=0.37.2 <1.0.0` |
+| `react-native` | `>=0.85.0`, New Architecture |
 
-iOS 16.0 or newer, through React Native's Swift Package Manager integration.
+iOS 16.0 or newer, through CocoaPods (`NitroWebRTCNoiseSuppression.podspec`).
 
 ### How it links to the core
 
 The processor registers itself in the core's SPI registry, so it must share the core's single copy:
 
-- **iOS (SwiftPM):** `Package.swift` depends on `.package(name: "NitroWebRTC", path: "../NitroWebRTC")`, which is where React Native's autolinking places the core. It links the `NitroWebRTCSPI` product. `package.json` lists the core in `swiftpmConfig.dependencies`.
+- **iOS (CocoaPods):** `NitroWebRTCNoiseSuppression.podspec` declares `s.dependency "NitroWebRTC"` and resolves `<NitroWebRTCSPI/NitroWebRTCSPI.h>` from the core package's `spi/c/include` headers while linking against the single SPI registry inside `NitroWebRTC`.
 - **Android (Gradle and CMake):** with `buildFeatures { prefab true }`, CMake runs `find_package(scriptechn_react-native-nitro-webrtc REQUIRED CONFIG)` and links `scriptechn_react-native-nitro-webrtc::NitroWebRTCSPI`, the core's `libNitroWebRTCSPI.so`. The `.so` is excluded from this AAR, and the CMake build fails if `NitroWebRTCSPIC.c` is ever compiled in.
 
 ## Example
@@ -101,7 +101,7 @@ You do not need to install Rust or compile anything for the default setup. If yo
 
 | Platform | Local binary override | Opt out (stub build) |
 | --- | --- | --- |
-| iOS (SwiftPM) | Place at `apple/DeepFilterNet.xcframework` or set `NITRO_DEEPFILTERNET_XCFRAMEWORK_PATH=/path/to/DeepFilterNet.xcframework` | `NITRO_DEEPFILTERNET_DISABLE=1` |
+| iOS (CocoaPods) | Set `NITRO_DEEPFILTERNET_XCFRAMEWORK_PATH=/path/to/DeepFilterNet.xcframework` | `NITRO_DEEPFILTERNET_DISABLE=1` |
 | Android (Gradle) | Pass `-PnitroDeepFilterNetLibDir=/path/to/android-libs` (or unpack into `android/libs/<abi>/libdf.a`) | `-PnitroDeepFilterNetDisabled=true` |
 
 On Android, Gradle caches the downloaded archive under `<gradle user home>/caches/scriptechn-react-native-nitro-webrtc-noise-suppression/` and reuses it in `--offline` mode after one online build.
@@ -120,7 +120,7 @@ Run the script that ships in this package:
 | `DeepFilterNet.xcframework.zip` | A static library for iOS devices (arm64) and the simulator (arm64, x86_64) |
 | `deepfilternet-android-libs.tar.gz` | `libdf.a` for `arm64-v8a`, `armeabi-v7a` and `x86_64` |
 
-Each archive comes with a `.sha256` file, and `BUILD_INFO.txt` names the upstream commit it was built from. The prebuilt archives that the build downloads were produced by this script and published as the GitHub release `deepfilternet-0.5.7-dfn3.1`. Upload new archives to a release of your own, then update the URL and checksum in `Package.swift` and `android/build.gradle`.
+Each archive comes with a `.sha256` file, and `BUILD_INFO.txt` names the upstream commit it was built from. The prebuilt archives that the build downloads were produced by this script and published as the GitHub release `deepfilternet-0.5.7-dfn3.1`. Upload new archives to a release of your own, then update the URL and checksum in `NitroWebRTCNoiseSuppression.podspec` and `android/build.gradle`.
 
 | `--model` | Embeds | Size | Choose it when |
 | --- | --- | --- | --- |

@@ -24,38 +24,5 @@ enum class IceConnectionState(@DoNotStrip @Keep val value: Int) {
   CHECKING(5),
   COMPLETED(6);
 
-  /**
-   * Get the String value this IceConnectionState represents.
-   */
-  val stringValue: String
-    get() =
-      when (this) {
-        CLOSED -> "closed"
-        NEW -> "new"
-        CONNECTED -> "connected"
-        DISCONNECTED -> "disconnected"
-        FAILED -> "failed"
-        CHECKING -> "checking"
-        COMPLETED -> "completed"
-      }
-
-  override fun toString(): String = stringValue
-
-  companion object {
-    /**
-     * Get a IceConnectionState for the given String value, or
-     * return `null` if the given value was invalid/unknown.
-     */
-    fun fromString(value: String): IceConnectionState? =
-      when (value) {
-        "closed" -> CLOSED
-        "new" -> NEW
-        "connected" -> CONNECTED
-        "disconnected" -> DISCONNECTED
-        "failed" -> FAILED
-        "checking" -> CHECKING
-        "completed" -> COMPLETED
-        else -> null
-      }
-  }
+  companion object
 }

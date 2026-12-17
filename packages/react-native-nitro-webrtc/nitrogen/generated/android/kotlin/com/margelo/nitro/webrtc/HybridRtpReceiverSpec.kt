@@ -12,7 +12,6 @@ import com.facebook.jni.HybridData
 import com.facebook.proguard.annotations.DoNotStrip
 import dalvik.annotation.optimization.FastNative
 import com.margelo.nitro.core.Promise
-import com.margelo.nitro.webrtc.HybridRtpReceiver
 import com.margelo.nitro.core.HybridObject
 
 /**
@@ -31,19 +30,19 @@ abstract class HybridRtpReceiverSpec: HybridObject() {
   @get:DoNotStrip
   @get:Keep
   abstract val id: String
-
+  
   @get:DoNotStrip
   @get:Keep
   abstract val track: HybridMediaStreamTrackSpec?
-
+  
   @get:DoNotStrip
   @get:Keep
   abstract val supportsNativeFrameDecryption: Boolean
-
+  
   @get:DoNotStrip
   @get:Keep
   abstract val supportsNativeFrameTransform: Boolean
-
+  
   @get:DoNotStrip
   @get:Keep
   abstract val requiresFrameEncryption: Boolean
@@ -52,11 +51,11 @@ abstract class HybridRtpReceiverSpec: HybridObject() {
   @DoNotStrip
   @Keep
   abstract fun getStats(): Promise<RTCStatsReport>
-
+  
   @DoNotStrip
   @Keep
   abstract fun setNativeFrameDecryptor(nativePointer: Long): Unit
-
+  
   @DoNotStrip
   @Keep
   abstract fun setNativeFrameTransformer(handle: Long): Unit
@@ -73,30 +72,12 @@ abstract class HybridRtpReceiverSpec: HybridObject() {
     // C++ JHybridRtpReceiverSpec::CxxPart::initHybrid(...)
     @FastNative
     external override fun initHybrid(): HybridData
-
-    companion object {
-      @DoNotStrip
-      @Keep
-      @JvmField
-      val implementationClass_cxx: Class<out HybridRtpReceiverSpec> = HybridRtpReceiver::class.java
-    }
   }
   override fun createCxxPart(): CxxPart {
     return CxxPart(this)
   }
 
-  interface Companion {
-    // Static Properties
-
-
-    // Static Methods
-
-  }
-
-  protected companion object Bridge {
+  companion object {
     protected const val TAG = "HybridRtpReceiverSpec"
-
-    private val implementationCompanion: Companion
-      get() = HybridRtpReceiver
   }
 }

@@ -5,16 +5,14 @@
 /// Copyright © Marc Rousavy @ Margelo
 ///
 
-#include <NitroWebRTCView/private/views/JHybridNativeRTCVideoViewStateUpdater.hpp>
-#include <NitroWebRTCView/private/views/HybridNativeRTCVideoViewComponent.hpp>
+#include "JHybridNativeRTCVideoViewStateUpdater.hpp"
+#include "views/HybridNativeRTCVideoViewComponent.hpp"
 #include <NitroModules/NitroDefines.hpp>
 #include <react/fabric/StateWrapperImpl.h>
-#include <stdexcept>
 
 namespace margelo::nitro::webrtcview::views {
 
-namespace jni = facebook::jni;
-namespace react = facebook::react;
+using namespace facebook;
 using ConcreteStateData = react::ConcreteState<HybridNativeRTCVideoViewState>;
 
 std::shared_ptr<const HybridNativeRTCVideoViewProps> JHybridNativeRTCVideoViewStateUpdater::getPropsFromStateWrapper(
@@ -47,69 +45,54 @@ void JHybridNativeRTCVideoViewStateUpdater::updateViewProps(jni::alias_ref<jni::
                                            jni::alias_ref<JHybridNativeRTCVideoViewSpec::JavaPart> javaView,
                                            jni::alias_ref<JStateWrapper::javaobject> newState,
                                            jni::alias_ref<JStateWrapper::javaobject> oldState) {
+  std::shared_ptr<JHybridNativeRTCVideoViewSpec> hybridView = javaView->getJHybridNativeRTCVideoViewSpec();
   std::shared_ptr<const HybridNativeRTCVideoViewProps> newProps = getPropsFromStateWrapper(newState);
   std::shared_ptr<const HybridNativeRTCVideoViewProps> oldProps = getPropsFromStateWrapper(oldState);
   if (newProps == nullptr) [[unlikely]] {
     throw std::runtime_error("Current StateWrapper doesn't contain any props!");
   }
 
-  const bool hasTransactionPropChanges = oldProps == nullptr
-      ? newProps->hasAnyProvidedProps()
-      : !newProps->hasSameProps(*oldProps);
-  if (hasTransactionPropChanges) {
-    static const auto beforeUpdate = JHybridNativeRTCVideoViewSpec::JavaPart::javaClassStatic()->getMethod<void()>("beforeUpdate");
-    static const auto afterUpdate = JHybridNativeRTCVideoViewSpec::JavaPart::javaClassStatic()->getMethod<void()>("afterUpdate");
-    beforeUpdate(javaView);
+  // Update only props that differ from the previous State snapshot.
+  if (oldProps == nullptr
+        ? newProps->trackId.isProvided()
+        : !newProps->trackId.hasSameValue(oldProps->trackId)) {
+    hybridView->setTrackId(newProps->trackId.get());
+  }
+  if (oldProps == nullptr
+        ? newProps->mirror.isProvided()
+        : !newProps->mirror.hasSameValue(oldProps->mirror)) {
+    hybridView->setMirror(newProps->mirror.get());
+  }
+  if (oldProps == nullptr
+        ? newProps->objectFit.isProvided()
+        : !newProps->objectFit.hasSameValue(oldProps->objectFit)) {
+    hybridView->setObjectFit(newProps->objectFit.get());
+  }
+  if (oldProps == nullptr
+        ? newProps->androidRenderMode.isProvided()
+        : !newProps->androidRenderMode.hasSameValue(oldProps->androidRenderMode)) {
+    hybridView->setAndroidRenderMode(newProps->androidRenderMode.get());
+  }
+  if (oldProps == nullptr
+        ? newProps->onFirstFrameRendered.isProvided()
+        : !newProps->onFirstFrameRendered.hasSameValue(oldProps->onFirstFrameRendered)) {
+    hybridView->setOnFirstFrameRendered(newProps->onFirstFrameRendered.get());
+  }
+  if (oldProps == nullptr
+        ? newProps->onVideoSizeChanged.isProvided()
+        : !newProps->onVideoSizeChanged.hasSameValue(oldProps->onVideoSizeChanged)) {
+    hybridView->setOnVideoSizeChanged(newProps->onVideoSizeChanged.get());
+  }
 
-    // Update only props that differ from the previous State snapshot.
-    if (oldProps == nullptr
-          ? newProps->trackId.isProvided()
-          : !newProps->trackId.hasSameValue(oldProps->trackId)) {
-      static const auto __setter = JHybridNativeRTCVideoViewSpec::CxxPart::getClass()->getNonvirtualMethod<void(jni::alias_ref<JOptional<jni::JString>>)>("setTrackId");
-      __setter(javaView, JHybridNativeRTCVideoViewSpec::CxxPart::getClass(), newProps->trackId.get().get());
+  // Update hybridRef if it changed
+  if (oldProps == nullptr
+        ? newProps->hybridRef.isProvided()
+        : !newProps->hybridRef.hasSameValue(oldProps->hybridRef)) {
+    // hybridRef changed - call it with new this
+    const auto& maybeFunc = newProps->hybridRef.get();
+    if (maybeFunc.has_value()) {
+      maybeFunc.value()(hybridView);
     }
-    if (oldProps == nullptr
-          ? newProps->mirror.isProvided()
-          : !newProps->mirror.hasSameValue(oldProps->mirror)) {
-      static const auto __setter = JHybridNativeRTCVideoViewSpec::CxxPart::getClass()->getNonvirtualMethod<void(jboolean)>("setMirror");
-      __setter(javaView, JHybridNativeRTCVideoViewSpec::CxxPart::getClass(), newProps->mirror.get());
-    }
-    if (oldProps == nullptr
-          ? newProps->objectFit.isProvided()
-          : !newProps->objectFit.hasSameValue(oldProps->objectFit)) {
-      static const auto __setter = JHybridNativeRTCVideoViewSpec::CxxPart::getClass()->getNonvirtualMethod<void(jni::alias_ref<margelo::nitro::webrtcview::JVideoFit>)>("setObjectFit");
-      __setter(javaView, JHybridNativeRTCVideoViewSpec::CxxPart::getClass(), newProps->objectFit.get().get());
-    }
-    if (oldProps == nullptr
-          ? newProps->androidRenderMode.isProvided()
-          : !newProps->androidRenderMode.hasSameValue(oldProps->androidRenderMode)) {
-      static const auto __setter = JHybridNativeRTCVideoViewSpec::CxxPart::getClass()->getNonvirtualMethod<void(jni::alias_ref<margelo::nitro::webrtcview::JAndroidRenderMode>)>("setAndroidRenderMode");
-      __setter(javaView, JHybridNativeRTCVideoViewSpec::CxxPart::getClass(), newProps->androidRenderMode.get().get());
-    }
-    if (oldProps == nullptr
-          ? newProps->onFirstFrameRendered.isProvided()
-          : !newProps->onFirstFrameRendered.hasSameValue(oldProps->onFirstFrameRendered)) {
-      static const auto __setter = JHybridNativeRTCVideoViewSpec::CxxPart::getClass()->getNonvirtualMethod<void(jni::alias_ref<JOptional<JCallback<margelo::nitro::webrtcview::JCallback_void::JavaPart>>>)>("setOnFirstFrameRendered");
-      __setter(javaView, JHybridNativeRTCVideoViewSpec::CxxPart::getClass(), newProps->onFirstFrameRendered.get().get());
-    }
-    if (oldProps == nullptr
-          ? newProps->onVideoSizeChanged.isProvided()
-          : !newProps->onVideoSizeChanged.hasSameValue(oldProps->onVideoSizeChanged)) {
-      static const auto __setter = JHybridNativeRTCVideoViewSpec::CxxPart::getClass()->getNonvirtualMethod<void(jni::alias_ref<JOptional<JCallback<margelo::nitro::webrtcview::JCallback_void_VideoDimensions::JavaPart>>>)>("setOnVideoSizeChanged");
-      __setter(javaView, JHybridNativeRTCVideoViewSpec::CxxPart::getClass(), newProps->onVideoSizeChanged.get().get());
-    }
-
-    if (oldProps == nullptr
-          ? newProps->hybridRef.isProvided()
-          : !newProps->hybridRef.hasSameValue(oldProps->hybridRef)) {
-      const auto& maybeFunc = newProps->hybridRef.get();
-      if (maybeFunc.has_value()) {
-        auto hybridView = javaView->getJHybridNativeRTCVideoViewSpec();
-        maybeFunc.value().callAndForget(hybridView);
-      }
-    }
-
-    afterUpdate(javaView);
   }
 }
 

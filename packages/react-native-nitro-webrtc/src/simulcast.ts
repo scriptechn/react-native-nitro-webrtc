@@ -1,4 +1,4 @@
-import type { RtpCodecCapability, RtpEncodingParameters } from './specs/types/RtpTypes'
+import type { RtpCodecCapability, RtpEncodingParameters } from './specs/types/RtpTypes.js'
 
 export type SimulcastPreset = 'low-bandwidth' | 'hd' | 'fhd' | 'svc-l3t3'
 

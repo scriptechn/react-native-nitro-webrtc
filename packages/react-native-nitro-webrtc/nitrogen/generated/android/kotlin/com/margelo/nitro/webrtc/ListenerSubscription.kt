@@ -9,7 +9,8 @@ package com.margelo.nitro.webrtc
 
 import androidx.annotation.Keep
 import com.facebook.proguard.annotations.DoNotStrip
-import com.margelo.nitro.core.Callback
+import java.util.Objects
+
 
 /**
  * Represents the JavaScript object/struct "ListenerSubscription".
@@ -19,16 +20,24 @@ import com.margelo.nitro.core.Callback
 data class ListenerSubscription(
   @DoNotStrip
   @Keep
-  val remove: Callback<() -> Unit>
+  val remove: Func_void
 ) {
+  /**
+   * Create a new instance of ListenerSubscription from Kotlin
+   */
+  constructor(remove: () -> Unit):
+         this(Func_void_java(remove))
+
   override fun equals(other: Any?): Boolean {
     if (this === other) return true
     if (other !is ListenerSubscription) return false
-    return this.remove == other.remove
+    return Objects.deepEquals(this.remove, other.remove)
   }
 
   override fun hashCode(): Int {
-    return this.remove.hashCode()
+    return arrayOf<Any?>(
+      remove
+    ).contentDeepHashCode()
   }
 
   companion object {
@@ -39,7 +48,7 @@ data class ListenerSubscription(
     @Keep
     @Suppress("unused")
     @JvmStatic
-    private fun fromCpp(remove: Callback<() -> Unit>): ListenerSubscription {
+    private fun fromCpp(remove: Func_void): ListenerSubscription {
       return ListenerSubscription(remove)
     }
   }

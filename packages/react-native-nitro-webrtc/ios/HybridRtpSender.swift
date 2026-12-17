@@ -1,6 +1,6 @@
-internal import Foundation
-internal import NitroModules
-internal import WebRTC
+import Foundation
+import NitroModules
+import WebRTC
 
 final class HybridRtpSender: HybridRtpSenderSpec {
   let nativeSender: RTCRtpSender
@@ -17,13 +17,13 @@ final class HybridRtpSender: HybridRtpSenderSpec {
     peerConnection: RTCPeerConnection?,
     ownerPeerConnection: HybridPeerConnection? = nil,
     initialTrack: (any HybridMediaStreamTrackSpec)? = nil
-  ) throws {
+  ) {
     self.nativeSender = nativeSender
     self.peerConnection = peerConnection
     self.ownerPeerConnection = ownerPeerConnection
     self._requiresFrameEncryption = ownerPeerConnection?.requiresFrameEncryption ?? false
     self.retainedTrack = initialTrack
-    try super.init()
+    super.init()
   }
 
   func attachOwnerPeerConnection(_ owner: HybridPeerConnection) {
@@ -66,8 +66,8 @@ final class HybridRtpSender: HybridRtpSenderSpec {
     return ownerPeerConnection?.requiresFrameEncryption ?? _requiresFrameEncryption
   }
 
-  func replaceTrack(track: (any HybridMediaStreamTrackSpec)?) throws -> any Promise<Void> {
-    return Promise_void.parallel(WebRTCEngine.shared.signalingQueue) { [weak self] in
+  func replaceTrack(track: (any HybridMediaStreamTrackSpec)?) throws -> Promise<Void> {
+    return Promise.parallel(WebRTCEngine.shared.signalingQueue) { [weak self] in
       guard let self else { throw RuntimeError("RtpSender was deallocated.") }
       if let videoTrack = track as? HybridVideoTrack {
         self.nativeSender.track = videoTrack.nativeVideoTrack
@@ -94,8 +94,8 @@ final class HybridRtpSender: HybridRtpSenderSpec {
     return WebRTCConverters.toSendParameters(nativeSender.parameters)
   }
 
-  func setParameters(parameters: RtpSendParameters) throws -> any Promise<Void> {
-    return Promise_void.parallel(WebRTCEngine.shared.signalingQueue) { [weak self] in
+  func setParameters(parameters: RtpSendParameters) throws -> Promise<Void> {
+    return Promise.parallel(WebRTCEngine.shared.signalingQueue) { [weak self] in
       guard let self else { throw RuntimeError("RtpSender was deallocated.") }
       let native = self.nativeSender.parameters
       WebRTCConverters.applySendParameters(parameters, to: native)
@@ -103,14 +103,14 @@ final class HybridRtpSender: HybridRtpSenderSpec {
     }
   }
 
-  func getStats() throws -> any Promise<RTCStatsReport> {
-    let promise = Promise___NitroWebRTC__RTCStatsReport.pending()
+  func getStats() throws -> Promise<RTCStatsReport> {
+    let promise = Promise<RTCStatsReport>()
     guard let pc = peerConnection else {
-      promise.reject(error: RuntimeError("PeerConnection is no longer active."))
+      promise.reject(withError: RuntimeError("PeerConnection is no longer active."))
       return promise
     }
     pc.statistics(for: nativeSender) { report in
-      promise.resolve(result: WebRTCConverters.toStatsReport(report))
+      promise.resolve(withResult: WebRTCConverters.toStatsReport(report))
     }
     return promise
   }

@@ -1,13 +1,9 @@
-import { Android, iOS, type HybridObject, type Int64 } from 'react-native-nitro-modules'
+import type { HybridObject, Int64 } from 'react-native-nitro-modules'
 import type { MediaStreamTrack } from './MediaStreamTrack.nitro'
 import type { RTCStatsReport } from './types/RtpTypes'
 
-export * from '#nitro/RtpReceiver'
-
 /** Controls reception and decoding of a single inbound media track. */
-@iOS({ language: 'swift', implementation: { className: 'HybridRtpReceiver' } })
-@Android({ language: 'kotlin', implementation: { className: 'HybridRtpReceiver' } })
-export declare class RtpReceiver extends HybridObject {
+export interface RtpReceiver extends HybridObject<{ ios: 'swift'; android: 'kotlin' }> {
   readonly id: string
   readonly track?: MediaStreamTrack
 

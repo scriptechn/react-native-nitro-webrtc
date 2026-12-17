@@ -20,30 +20,5 @@ enum class BundlePolicy(@DoNotStrip @Keep val value: Int) {
   MAX_COMPAT(1),
   MAX_BUNDLE(2);
 
-  /**
-   * Get the String value this BundlePolicy represents.
-   */
-  val stringValue: String
-    get() =
-      when (this) {
-        BALANCED -> "balanced"
-        MAX_COMPAT -> "max-compat"
-        MAX_BUNDLE -> "max-bundle"
-      }
-
-  override fun toString(): String = stringValue
-
-  companion object {
-    /**
-     * Get a BundlePolicy for the given String value, or
-     * return `null` if the given value was invalid/unknown.
-     */
-    fun fromString(value: String): BundlePolicy? =
-      when (value) {
-        "balanced" -> BALANCED
-        "max-compat" -> MAX_COMPAT
-        "max-bundle" -> MAX_BUNDLE
-        else -> null
-      }
-  }
+  companion object
 }

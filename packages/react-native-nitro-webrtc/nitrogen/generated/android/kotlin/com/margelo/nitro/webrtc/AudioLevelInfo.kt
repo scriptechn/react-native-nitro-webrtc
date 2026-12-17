@@ -9,6 +9,7 @@ package com.margelo.nitro.webrtc
 
 import androidx.annotation.Keep
 import com.facebook.proguard.annotations.DoNotStrip
+import java.util.Objects
 
 
 /**
@@ -27,19 +28,22 @@ data class AudioLevelInfo(
   @Keep
   val timestampMs: Double
 ) {
+  /* primary constructor */
+
   override fun equals(other: Any?): Boolean {
     if (this === other) return true
     if (other !is AudioLevelInfo) return false
-    return this.level.toBits() == other.level.toBits()
-      && this.voiceDetected == other.voiceDetected
-      && this.timestampMs.toBits() == other.timestampMs.toBits()
+    return Objects.deepEquals(this.level, other.level)
+      && Objects.deepEquals(this.voiceDetected, other.voiceDetected)
+      && Objects.deepEquals(this.timestampMs, other.timestampMs)
   }
 
   override fun hashCode(): Int {
-    var result = this.level.hashCode()
-    result = 31 * result + this.voiceDetected.hashCode()
-    result = 31 * result + this.timestampMs.hashCode()
-    return result
+    return arrayOf<Any?>(
+      level,
+      voiceDetected,
+      timestampMs
+    ).contentDeepHashCode()
   }
 
   companion object {

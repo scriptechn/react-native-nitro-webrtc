@@ -6,9 +6,9 @@ import {
   type UserMediaConstraints,
   type VideoConstraints,
 } from '@scriptechn/react-native-nitro-webrtc'
-import { CompatEventTarget, type CompatEvent } from './EventTarget'
-import { MediaStream } from './MediaStream'
-import { MediaStreamTrack, type CompatMediaTrackConstraints } from './MediaStreamTrack'
+import { CompatEventTarget, type CompatEvent } from './EventTarget.js'
+import { MediaStream } from './MediaStream.js'
+import { MediaStreamTrack, type CompatMediaTrackConstraints } from './MediaStreamTrack.js'
 
 export type ConstrainULong =
   | number

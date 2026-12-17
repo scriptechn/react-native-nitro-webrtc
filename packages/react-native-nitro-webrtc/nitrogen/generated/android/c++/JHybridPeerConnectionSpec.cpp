@@ -5,97 +5,150 @@
 /// Copyright © Marc Rousavy @ Margelo
 ///
 
-#include <NitroWebRTC/private/JHybridPeerConnectionSpec.hpp>
-#include <NitroWebRTC/private/JPeerConnectionState.hpp>
-#include <NitroWebRTC/private/JIceConnectionState.hpp>
-#include <NitroWebRTC/private/JIceGatheringState.hpp>
-#include <NitroWebRTC/private/JSignalingState.hpp>
-#include <NitroWebRTC/private/JSessionDescription.hpp>
-#include <NitroModules/JNIConverter+Optional.hpp>
-#include <NitroModules/JSIConverter+JOptional.hpp>
-#include <NitroModules/JNIConverter+Promise.hpp>
-#include <NitroModules/JSIConverter+JTypedPromise.hpp>
-#include <NitroWebRTC/private/JRTCStatsReport.hpp>
-#include <NitroWebRTC/private/JHybridRtpSenderSpec.hpp>
-#include <NitroModules/JNIConverter+HybridObject.hpp>
-#include <NitroModules/JSIConverter+JHybridObject.hpp>
-#include <NitroWebRTC/private/JHybridRtpTransceiverSpec.hpp>
-#include <NitroModules/JNIConverter+Array.hpp>
-#include <NitroModules/JSIConverter+JArrayClass.hpp>
-#include <NitroWebRTC/private/JHybridRtpReceiverSpec.hpp>
-#include <NitroWebRTC/private/JHybridDataChannelSpec.hpp>
-#include <NitroWebRTC/private/JListenerSubscription.hpp>
-#include <NitroWebRTC/private/JOfferOptions.hpp>
-#include <NitroWebRTC/private/JAnswerOptions.hpp>
-#include <NitroWebRTC/private/JIceCandidate.hpp>
-#include <NitroWebRTC/private/JRTCConfiguration.hpp>
-#include <NitroWebRTC/private/JHybridMediaStreamTrackSpec.hpp>
-#include <NitroModules/JNIConverter+String.hpp>
-#include <NitroModules/JSIConverter+JString.hpp>
-#include <NitroWebRTC/private/JVariant_HybridMediaStreamTrackSpec_MediaKind.hpp>
-#include <NitroWebRTC/private/JMediaKind.hpp>
-#include <NitroWebRTC/private/JRtpTransceiverInit.hpp>
-#include <NitroWebRTC/private/JDataChannelInit.hpp>
-#include <NitroWebRTC/private/JCallback_void_std__optional_IceCandidate_.hpp>
-#include <NitroModules/JNIConverter+Callback.hpp>
-#include <NitroWebRTC/private/JCallback_void_TrackEvent.hpp>
-#include <NitroWebRTC/private/JTrackEvent.hpp>
-#include <NitroWebRTC/private/JCallback_void_std__shared_ptr_HybridDataChannelSpec_.hpp>
-#include <NitroWebRTC/private/JCallback_void.hpp>
-#include <NitroWebRTC/private/JCallback_void_PeerConnectionState.hpp>
-#include <NitroWebRTC/private/JCallback_void_IceConnectionState.hpp>
-#include <NitroWebRTC/private/JCallback_void_IceGatheringState.hpp>
-#include <NitroWebRTC/private/JCallback_void_SignalingState.hpp>
+#include "JHybridPeerConnectionSpec.hpp"
+
+// Forward declaration of `PeerConnectionState` to properly resolve imports.
+namespace margelo::nitro::webrtc { enum class PeerConnectionState; }
+// Forward declaration of `IceConnectionState` to properly resolve imports.
+namespace margelo::nitro::webrtc { enum class IceConnectionState; }
+// Forward declaration of `IceGatheringState` to properly resolve imports.
+namespace margelo::nitro::webrtc { enum class IceGatheringState; }
+// Forward declaration of `SignalingState` to properly resolve imports.
+namespace margelo::nitro::webrtc { enum class SignalingState; }
+// Forward declaration of `SessionDescription` to properly resolve imports.
+namespace margelo::nitro::webrtc { struct SessionDescription; }
+// Forward declaration of `SdpType` to properly resolve imports.
+namespace margelo::nitro::webrtc { enum class SdpType; }
+// Forward declaration of `RTCStatsReport` to properly resolve imports.
+namespace margelo::nitro::webrtc { struct RTCStatsReport; }
+// Forward declaration of `RTCStatsEntry` to properly resolve imports.
+namespace margelo::nitro::webrtc { struct RTCStatsEntry; }
+// Forward declaration of `HybridRtpSenderSpec` to properly resolve imports.
+namespace margelo::nitro::webrtc { class HybridRtpSenderSpec; }
+// Forward declaration of `HybridRtpTransceiverSpec` to properly resolve imports.
+namespace margelo::nitro::webrtc { class HybridRtpTransceiverSpec; }
+// Forward declaration of `HybridRtpReceiverSpec` to properly resolve imports.
+namespace margelo::nitro::webrtc { class HybridRtpReceiverSpec; }
+// Forward declaration of `HybridDataChannelSpec` to properly resolve imports.
+namespace margelo::nitro::webrtc { class HybridDataChannelSpec; }
+// Forward declaration of `ListenerSubscription` to properly resolve imports.
+namespace margelo::nitro::webrtc { struct ListenerSubscription; }
+// Forward declaration of `OfferOptions` to properly resolve imports.
+namespace margelo::nitro::webrtc { struct OfferOptions; }
+// Forward declaration of `AnswerOptions` to properly resolve imports.
+namespace margelo::nitro::webrtc { struct AnswerOptions; }
+// Forward declaration of `IceCandidate` to properly resolve imports.
+namespace margelo::nitro::webrtc { struct IceCandidate; }
+// Forward declaration of `RTCConfiguration` to properly resolve imports.
+namespace margelo::nitro::webrtc { struct RTCConfiguration; }
+// Forward declaration of `IceServer` to properly resolve imports.
+namespace margelo::nitro::webrtc { struct IceServer; }
+// Forward declaration of `IceTransportPolicy` to properly resolve imports.
+namespace margelo::nitro::webrtc { enum class IceTransportPolicy; }
+// Forward declaration of `BundlePolicy` to properly resolve imports.
+namespace margelo::nitro::webrtc { enum class BundlePolicy; }
+// Forward declaration of `RtcpMuxPolicy` to properly resolve imports.
+namespace margelo::nitro::webrtc { enum class RtcpMuxPolicy; }
+// Forward declaration of `ContinualGatheringPolicy` to properly resolve imports.
+namespace margelo::nitro::webrtc { enum class ContinualGatheringPolicy; }
+// Forward declaration of `HybridMediaStreamTrackSpec` to properly resolve imports.
+namespace margelo::nitro::webrtc { class HybridMediaStreamTrackSpec; }
+// Forward declaration of `MediaKind` to properly resolve imports.
+namespace margelo::nitro::webrtc { enum class MediaKind; }
+// Forward declaration of `RtpTransceiverInit` to properly resolve imports.
+namespace margelo::nitro::webrtc { struct RtpTransceiverInit; }
+// Forward declaration of `TransceiverDirection` to properly resolve imports.
+namespace margelo::nitro::webrtc { enum class TransceiverDirection; }
+// Forward declaration of `RtpEncodingParameters` to properly resolve imports.
+namespace margelo::nitro::webrtc { struct RtpEncodingParameters; }
+// Forward declaration of `DataChannelInit` to properly resolve imports.
+namespace margelo::nitro::webrtc { struct DataChannelInit; }
+// Forward declaration of `TrackEvent` to properly resolve imports.
+namespace margelo::nitro::webrtc { struct TrackEvent; }
+
+#include "PeerConnectionState.hpp"
+#include "JPeerConnectionState.hpp"
+#include "IceConnectionState.hpp"
+#include "JIceConnectionState.hpp"
+#include "IceGatheringState.hpp"
+#include "JIceGatheringState.hpp"
+#include "SignalingState.hpp"
+#include "JSignalingState.hpp"
+#include "SessionDescription.hpp"
+#include <optional>
+#include "JSessionDescription.hpp"
+#include "SdpType.hpp"
+#include "JSdpType.hpp"
+#include <string>
+#include <NitroModules/Promise.hpp>
+#include <NitroModules/JPromise.hpp>
+#include <NitroModules/JUnit.hpp>
+#include "RTCStatsReport.hpp"
+#include "JRTCStatsReport.hpp"
+#include "RTCStatsEntry.hpp"
+#include <vector>
+#include "JRTCStatsEntry.hpp"
+#include <variant>
+#include <unordered_map>
+#include "JStatsValue.hpp"
 #include <memory>
+#include "HybridRtpSenderSpec.hpp"
+#include "JHybridRtpSenderSpec.hpp"
+#include "HybridRtpTransceiverSpec.hpp"
+#include "JHybridRtpTransceiverSpec.hpp"
+#include "HybridRtpReceiverSpec.hpp"
+#include "JHybridRtpReceiverSpec.hpp"
+#include "HybridDataChannelSpec.hpp"
+#include "JHybridDataChannelSpec.hpp"
+#include "ListenerSubscription.hpp"
+#include "JListenerSubscription.hpp"
+#include <functional>
+#include "JFunc_void.hpp"
+#include <NitroModules/JNICallable.hpp>
+#include "OfferOptions.hpp"
+#include "JOfferOptions.hpp"
+#include "AnswerOptions.hpp"
+#include "JAnswerOptions.hpp"
+#include "IceCandidate.hpp"
+#include "JIceCandidate.hpp"
+#include "RTCConfiguration.hpp"
+#include "JRTCConfiguration.hpp"
+#include "IceServer.hpp"
+#include "JIceServer.hpp"
+#include "IceTransportPolicy.hpp"
+#include "JIceTransportPolicy.hpp"
+#include "BundlePolicy.hpp"
+#include "JBundlePolicy.hpp"
+#include "RtcpMuxPolicy.hpp"
+#include "JRtcpMuxPolicy.hpp"
+#include "ContinualGatheringPolicy.hpp"
+#include "JContinualGatheringPolicy.hpp"
+#include "HybridMediaStreamTrackSpec.hpp"
+#include "JHybridMediaStreamTrackSpec.hpp"
+#include "MediaKind.hpp"
+#include "JVariant_HybridMediaStreamTrackSpec_MediaKind.hpp"
+#include "JMediaKind.hpp"
+#include "RtpTransceiverInit.hpp"
+#include "JRtpTransceiverInit.hpp"
+#include "TransceiverDirection.hpp"
+#include "JTransceiverDirection.hpp"
+#include "RtpEncodingParameters.hpp"
+#include "JRtpEncodingParameters.hpp"
+#include "DataChannelInit.hpp"
+#include "JDataChannelInit.hpp"
+#include "JFunc_void_std__optional_IceCandidate_.hpp"
+#include "TrackEvent.hpp"
+#include "JFunc_void_TrackEvent.hpp"
+#include "JTrackEvent.hpp"
+#include "JFunc_void_std__shared_ptr_HybridDataChannelSpec_.hpp"
+#include "JFunc_void_PeerConnectionState.hpp"
+#include "JFunc_void_IceConnectionState.hpp"
+#include "JFunc_void_IceGatheringState.hpp"
+#include "JFunc_void_SignalingState.hpp"
 
 namespace margelo::nitro::webrtc {
 
-  JHybridPeerConnectionSpec::~JHybridPeerConnectionSpec() = default;
-
-  std::shared_ptr<JHybridPeerConnectionSpec> JHybridPeerConnectionSpec::constructor(const jni::local_ref<JRTCConfiguration>& configuration) {
-    static const auto __method = JHybridPeerConnectionSpec::JavaPart::javaClassStatic()->getStaticMethod<jni::local_ref<JHybridPeerConnectionSpecJavaPart>(jni::alias_ref<JRTCConfiguration> /* configuration */)>("constructor_cxx");
-    auto __result = __method(JHybridPeerConnectionSpec::JavaPart::javaClassStatic(), configuration);
-    return JNIConverter<std::shared_ptr<JHybridPeerConnectionSpec>, jni::local_ref<JHybridPeerConnectionSpecJavaPart>>::fromJNI(__result);
-  }
-
-  const std::shared_ptr<const HybridClass>& JHybridPeerConnectionSpec::Class::get() {
-    static const auto hybridClass = HybridClass::create<Class>([](HybridClass& clazz) {
-      clazz.registerHybridProperty("connectionState", &JHybridPeerConnectionSpec::getConnectionState);
-      clazz.registerHybridProperty("iceConnectionState", &JHybridPeerConnectionSpec::getIceConnectionState);
-      clazz.registerHybridProperty("iceGatheringState", &JHybridPeerConnectionSpec::getIceGatheringState);
-      clazz.registerHybridProperty("signalingState", &JHybridPeerConnectionSpec::getSignalingState);
-      clazz.registerHybridProperty("localDescription", &JHybridPeerConnectionSpec::getLocalDescription);
-      clazz.registerHybridProperty("remoteDescription", &JHybridPeerConnectionSpec::getRemoteDescription);
-      clazz.registerHybridMethod("createOffer", &JHybridPeerConnectionSpec::createOffer);
-      clazz.registerHybridMethod("createAnswer", &JHybridPeerConnectionSpec::createAnswer);
-      clazz.registerHybridMethod("setLocalDescription", &JHybridPeerConnectionSpec::setLocalDescription);
-      clazz.registerHybridMethod("setRemoteDescription", &JHybridPeerConnectionSpec::setRemoteDescription);
-      clazz.registerHybridMethod("addIceCandidate", &JHybridPeerConnectionSpec::addIceCandidate);
-      clazz.registerHybridMethod("setConfiguration", &JHybridPeerConnectionSpec::setConfiguration);
-      clazz.registerHybridMethod("restartIce", &JHybridPeerConnectionSpec::restartIce);
-      clazz.registerHybridMethod("getStats", &JHybridPeerConnectionSpec::getStats);
-      clazz.registerHybridMethod("addTrack", &JHybridPeerConnectionSpec::addTrack);
-      clazz.registerHybridMethod("removeTrack", &JHybridPeerConnectionSpec::removeTrack);
-      clazz.registerHybridMethod("addTransceiver", &JHybridPeerConnectionSpec::addTransceiver);
-      clazz.registerHybridMethod("getSenders", &JHybridPeerConnectionSpec::getSenders);
-      clazz.registerHybridMethod("getReceivers", &JHybridPeerConnectionSpec::getReceivers);
-      clazz.registerHybridMethod("getTransceivers", &JHybridPeerConnectionSpec::getTransceivers);
-      clazz.registerHybridMethod("createDataChannel", &JHybridPeerConnectionSpec::createDataChannel);
-      clazz.registerHybridMethod("addOnIceCandidateListener", &JHybridPeerConnectionSpec::addOnIceCandidateListener);
-      clazz.registerHybridMethod("addOnTrackListener", &JHybridPeerConnectionSpec::addOnTrackListener);
-      clazz.registerHybridMethod("addOnDataChannelListener", &JHybridPeerConnectionSpec::addOnDataChannelListener);
-      clazz.registerHybridMethod("addOnNegotiationNeededListener", &JHybridPeerConnectionSpec::addOnNegotiationNeededListener);
-      clazz.registerHybridMethod("addOnConnectionStateChangeListener", &JHybridPeerConnectionSpec::addOnConnectionStateChangeListener);
-      clazz.registerHybridMethod("addOnIceConnectionStateChangeListener", &JHybridPeerConnectionSpec::addOnIceConnectionStateChangeListener);
-      clazz.registerHybridMethod("addOnIceGatheringStateChangeListener", &JHybridPeerConnectionSpec::addOnIceGatheringStateChangeListener);
-      clazz.registerHybridMethod("addOnSignalingStateChangeListener", &JHybridPeerConnectionSpec::addOnSignalingStateChangeListener);
-      clazz.registerHybridMethod("close", &JHybridPeerConnectionSpec::close);
-      clazz.registerHybridConstructor(&JHybridPeerConnectionSpec::constructor);
-    });
-    return hybridClass;
-  }
-
-  std::shared_ptr<JHybridPeerConnectionSpec> JHybridPeerConnectionSpecJavaPart::getJHybridPeerConnectionSpec() {
+  std::shared_ptr<JHybridPeerConnectionSpec> JHybridPeerConnectionSpec::JavaPart::getJHybridPeerConnectionSpec() {
     auto hybridObject = JHybridObject::JavaPart::getJHybridObject();
     auto castHybridObject = std::dynamic_pointer_cast<JHybridPeerConnectionSpec>(hybridObject);
     if (castHybridObject == nullptr) [[unlikely]] {
@@ -108,13 +161,7 @@ namespace margelo::nitro::webrtc {
     return makeCxxInstance(jThis);
   }
 
-  jni::alias_ref<jni::JClass> JHybridPeerConnectionSpec::CxxPart::getClass() {
-    static const auto __field = CxxPart::javaClassStatic()->getStaticField<jni::JClass>("implementationClass_cxx");
-    static const auto __class = jni::make_global(CxxPart::javaClassStatic()->getStaticFieldValue(__field));
-    return __class;
-  }
-
-  std::shared_ptr<JHybridObject> JHybridPeerConnectionSpec::CxxPart::createHybridObject(jni::alias_ref<JHybridObject::JavaPart> javaPart) {
+  std::shared_ptr<JHybridObject> JHybridPeerConnectionSpec::CxxPart::createHybridObject(const jni::local_ref<JHybridObject::JavaPart>& javaPart) {
     auto castJavaPart = jni::dynamic_ref_cast<JHybridPeerConnectionSpec::JavaPart>(javaPart);
     if (castJavaPart == nullptr) [[unlikely]] {
       throw std::runtime_error("Failed to cast JHybridObject::JavaPart to JHybridPeerConnectionSpec::JavaPart!");
@@ -129,153 +176,252 @@ namespace margelo::nitro::webrtc {
   }
 
   // Properties
-  jni::local_ref<JPeerConnectionState> JHybridPeerConnectionSpec::getConnectionState() {
-    static const auto __method = CxxPart::getClass()->getNonvirtualMethod<jni::local_ref<JPeerConnectionState>()>("getConnectionState");
-    auto __result = __method(_javaPart, CxxPart::getClass());
-    return __result;
+  PeerConnectionState JHybridPeerConnectionSpec::getConnectionState() {
+    static const auto method = _javaPart->javaClassStatic()->getMethod<jni::local_ref<JPeerConnectionState>()>("getConnectionState");
+    auto __result = method(_javaPart);
+    return __result->toCpp();
   }
-  jni::local_ref<JIceConnectionState> JHybridPeerConnectionSpec::getIceConnectionState() {
-    static const auto __method = CxxPart::getClass()->getNonvirtualMethod<jni::local_ref<JIceConnectionState>()>("getIceConnectionState");
-    auto __result = __method(_javaPart, CxxPart::getClass());
-    return __result;
+  IceConnectionState JHybridPeerConnectionSpec::getIceConnectionState() {
+    static const auto method = _javaPart->javaClassStatic()->getMethod<jni::local_ref<JIceConnectionState>()>("getIceConnectionState");
+    auto __result = method(_javaPart);
+    return __result->toCpp();
   }
-  jni::local_ref<JIceGatheringState> JHybridPeerConnectionSpec::getIceGatheringState() {
-    static const auto __method = CxxPart::getClass()->getNonvirtualMethod<jni::local_ref<JIceGatheringState>()>("getIceGatheringState");
-    auto __result = __method(_javaPart, CxxPart::getClass());
-    return __result;
+  IceGatheringState JHybridPeerConnectionSpec::getIceGatheringState() {
+    static const auto method = _javaPart->javaClassStatic()->getMethod<jni::local_ref<JIceGatheringState>()>("getIceGatheringState");
+    auto __result = method(_javaPart);
+    return __result->toCpp();
   }
-  jni::local_ref<JSignalingState> JHybridPeerConnectionSpec::getSignalingState() {
-    static const auto __method = CxxPart::getClass()->getNonvirtualMethod<jni::local_ref<JSignalingState>()>("getSignalingState");
-    auto __result = __method(_javaPart, CxxPart::getClass());
-    return __result;
+  SignalingState JHybridPeerConnectionSpec::getSignalingState() {
+    static const auto method = _javaPart->javaClassStatic()->getMethod<jni::local_ref<JSignalingState>()>("getSignalingState");
+    auto __result = method(_javaPart);
+    return __result->toCpp();
   }
-  jni::local_ref<JOptional<JSessionDescription>> JHybridPeerConnectionSpec::getLocalDescription() {
-    static const auto __method = CxxPart::getClass()->getNonvirtualMethod<jni::local_ref<JOptional<JSessionDescription>>()>("getLocalDescription");
-    auto __result = __method(_javaPart, CxxPart::getClass());
-    return __result;
+  std::optional<SessionDescription> JHybridPeerConnectionSpec::getLocalDescription() {
+    static const auto method = _javaPart->javaClassStatic()->getMethod<jni::local_ref<JSessionDescription>()>("getLocalDescription");
+    auto __result = method(_javaPart);
+    return __result != nullptr ? std::make_optional(__result->toCpp()) : std::nullopt;
   }
-  jni::local_ref<JOptional<JSessionDescription>> JHybridPeerConnectionSpec::getRemoteDescription() {
-    static const auto __method = CxxPart::getClass()->getNonvirtualMethod<jni::local_ref<JOptional<JSessionDescription>>()>("getRemoteDescription");
-    auto __result = __method(_javaPart, CxxPart::getClass());
-    return __result;
+  std::optional<SessionDescription> JHybridPeerConnectionSpec::getRemoteDescription() {
+    static const auto method = _javaPart->javaClassStatic()->getMethod<jni::local_ref<JSessionDescription>()>("getRemoteDescription");
+    auto __result = method(_javaPart);
+    return __result != nullptr ? std::make_optional(__result->toCpp()) : std::nullopt;
   }
 
   // Methods
-  jni::local_ref<JTypedPromise<jni::local_ref<JSessionDescription>>> JHybridPeerConnectionSpec::createOffer(const jni::local_ref<JOptional<JOfferOptions>>& options) {
-    static const auto __method = CxxPart::getClass()->getNonvirtualMethod<jni::local_ref<JTypedPromise<jni::local_ref<JSessionDescription>>>(jni::alias_ref<JOptional<JOfferOptions>> /* options */)>("createOffer");
-    auto __result = __method(_javaPart, CxxPart::getClass(), options);
-    return __result;
+  std::shared_ptr<Promise<SessionDescription>> JHybridPeerConnectionSpec::createOffer(const std::optional<OfferOptions>& options) {
+    static const auto method = _javaPart->javaClassStatic()->getMethod<jni::local_ref<JPromise::javaobject>(jni::alias_ref<JOfferOptions> /* options */)>("createOffer");
+    auto __result = method(_javaPart, options.has_value() ? JOfferOptions::fromCpp(options.value()) : nullptr);
+    return [&]() {
+      auto __promise = Promise<SessionDescription>::create();
+      __result->cthis()->addOnResolvedListener([=](const jni::alias_ref<jni::JObject>& __boxedResult) {
+        auto __result = jni::static_ref_cast<JSessionDescription>(__boxedResult);
+        __promise->resolve(__result->toCpp());
+      });
+      __result->cthis()->addOnRejectedListener([=](const jni::alias_ref<jni::JThrowable>& __throwable) {
+        jni::JniException __jniError(__throwable);
+        __promise->reject(std::make_exception_ptr(__jniError));
+      });
+      return __promise;
+    }();
   }
-  jni::local_ref<JTypedPromise<jni::local_ref<JSessionDescription>>> JHybridPeerConnectionSpec::createAnswer(const jni::local_ref<JOptional<JAnswerOptions>>& options) {
-    static const auto __method = CxxPart::getClass()->getNonvirtualMethod<jni::local_ref<JTypedPromise<jni::local_ref<JSessionDescription>>>(jni::alias_ref<JOptional<JAnswerOptions>> /* options */)>("createAnswer");
-    auto __result = __method(_javaPart, CxxPart::getClass(), options);
-    return __result;
+  std::shared_ptr<Promise<SessionDescription>> JHybridPeerConnectionSpec::createAnswer(const std::optional<AnswerOptions>& options) {
+    static const auto method = _javaPart->javaClassStatic()->getMethod<jni::local_ref<JPromise::javaobject>(jni::alias_ref<JAnswerOptions> /* options */)>("createAnswer");
+    auto __result = method(_javaPart, options.has_value() ? JAnswerOptions::fromCpp(options.value()) : nullptr);
+    return [&]() {
+      auto __promise = Promise<SessionDescription>::create();
+      __result->cthis()->addOnResolvedListener([=](const jni::alias_ref<jni::JObject>& __boxedResult) {
+        auto __result = jni::static_ref_cast<JSessionDescription>(__boxedResult);
+        __promise->resolve(__result->toCpp());
+      });
+      __result->cthis()->addOnRejectedListener([=](const jni::alias_ref<jni::JThrowable>& __throwable) {
+        jni::JniException __jniError(__throwable);
+        __promise->reject(std::make_exception_ptr(__jniError));
+      });
+      return __promise;
+    }();
   }
-  jni::local_ref<JTypedPromise<void>> JHybridPeerConnectionSpec::setLocalDescription(const jni::local_ref<JOptional<JSessionDescription>>& description) {
-    static const auto __method = CxxPart::getClass()->getNonvirtualMethod<jni::local_ref<JTypedPromise<void>>(jni::alias_ref<JOptional<JSessionDescription>> /* description */)>("setLocalDescription");
-    auto __result = __method(_javaPart, CxxPart::getClass(), description);
-    return __result;
+  std::shared_ptr<Promise<void>> JHybridPeerConnectionSpec::setLocalDescription(const std::optional<SessionDescription>& description) {
+    static const auto method = _javaPart->javaClassStatic()->getMethod<jni::local_ref<JPromise::javaobject>(jni::alias_ref<JSessionDescription> /* description */)>("setLocalDescription");
+    auto __result = method(_javaPart, description.has_value() ? JSessionDescription::fromCpp(description.value()) : nullptr);
+    return [&]() {
+      auto __promise = Promise<void>::create();
+      __result->cthis()->addOnResolvedListener([=](const jni::alias_ref<jni::JObject>& /* unit */) {
+        __promise->resolve();
+      });
+      __result->cthis()->addOnRejectedListener([=](const jni::alias_ref<jni::JThrowable>& __throwable) {
+        jni::JniException __jniError(__throwable);
+        __promise->reject(std::make_exception_ptr(__jniError));
+      });
+      return __promise;
+    }();
   }
-  jni::local_ref<JTypedPromise<void>> JHybridPeerConnectionSpec::setRemoteDescription(const jni::local_ref<JSessionDescription>& description) {
-    static const auto __method = CxxPart::getClass()->getNonvirtualMethod<jni::local_ref<JTypedPromise<void>>(jni::alias_ref<JSessionDescription> /* description */)>("setRemoteDescription");
-    auto __result = __method(_javaPart, CxxPart::getClass(), description);
-    return __result;
+  std::shared_ptr<Promise<void>> JHybridPeerConnectionSpec::setRemoteDescription(const SessionDescription& description) {
+    static const auto method = _javaPart->javaClassStatic()->getMethod<jni::local_ref<JPromise::javaobject>(jni::alias_ref<JSessionDescription> /* description */)>("setRemoteDescription");
+    auto __result = method(_javaPart, JSessionDescription::fromCpp(description));
+    return [&]() {
+      auto __promise = Promise<void>::create();
+      __result->cthis()->addOnResolvedListener([=](const jni::alias_ref<jni::JObject>& /* unit */) {
+        __promise->resolve();
+      });
+      __result->cthis()->addOnRejectedListener([=](const jni::alias_ref<jni::JThrowable>& __throwable) {
+        jni::JniException __jniError(__throwable);
+        __promise->reject(std::make_exception_ptr(__jniError));
+      });
+      return __promise;
+    }();
   }
-  jni::local_ref<JTypedPromise<void>> JHybridPeerConnectionSpec::addIceCandidate(const jni::local_ref<JIceCandidate>& candidate) {
-    static const auto __method = CxxPart::getClass()->getNonvirtualMethod<jni::local_ref<JTypedPromise<void>>(jni::alias_ref<JIceCandidate> /* candidate */)>("addIceCandidate");
-    auto __result = __method(_javaPart, CxxPart::getClass(), candidate);
-    return __result;
+  std::shared_ptr<Promise<void>> JHybridPeerConnectionSpec::addIceCandidate(const IceCandidate& candidate) {
+    static const auto method = _javaPart->javaClassStatic()->getMethod<jni::local_ref<JPromise::javaobject>(jni::alias_ref<JIceCandidate> /* candidate */)>("addIceCandidate");
+    auto __result = method(_javaPart, JIceCandidate::fromCpp(candidate));
+    return [&]() {
+      auto __promise = Promise<void>::create();
+      __result->cthis()->addOnResolvedListener([=](const jni::alias_ref<jni::JObject>& /* unit */) {
+        __promise->resolve();
+      });
+      __result->cthis()->addOnRejectedListener([=](const jni::alias_ref<jni::JThrowable>& __throwable) {
+        jni::JniException __jniError(__throwable);
+        __promise->reject(std::make_exception_ptr(__jniError));
+      });
+      return __promise;
+    }();
   }
-  void JHybridPeerConnectionSpec::setConfiguration(const jni::local_ref<JRTCConfiguration>& configuration) {
-    static const auto __method = CxxPart::getClass()->getNonvirtualMethod<void(jni::alias_ref<JRTCConfiguration> /* configuration */)>("setConfiguration");
-    __method(_javaPart, CxxPart::getClass(), configuration);
+  void JHybridPeerConnectionSpec::setConfiguration(const RTCConfiguration& configuration) {
+    static const auto method = _javaPart->javaClassStatic()->getMethod<void(jni::alias_ref<JRTCConfiguration> /* configuration */)>("setConfiguration");
+    method(_javaPart, JRTCConfiguration::fromCpp(configuration));
   }
   void JHybridPeerConnectionSpec::restartIce() {
-    static const auto __method = CxxPart::getClass()->getNonvirtualMethod<void()>("restartIce");
-    __method(_javaPart, CxxPart::getClass());
+    static const auto method = _javaPart->javaClassStatic()->getMethod<void()>("restartIce");
+    method(_javaPart);
   }
-  jni::local_ref<JTypedPromise<jni::local_ref<JRTCStatsReport>>> JHybridPeerConnectionSpec::getStats(const jni::local_ref<JOptional<JHybridMediaStreamTrackSpecJavaPart>>& track) {
-    static const auto __method = CxxPart::getClass()->getNonvirtualMethod<jni::local_ref<JTypedPromise<jni::local_ref<JRTCStatsReport>>>(jni::alias_ref<JOptional<JHybridMediaStreamTrackSpecJavaPart>> /* track */)>("getStats");
-    auto __result = __method(_javaPart, CxxPart::getClass(), track);
-    return __result;
+  std::shared_ptr<Promise<RTCStatsReport>> JHybridPeerConnectionSpec::getStats(const std::optional<std::shared_ptr<HybridMediaStreamTrackSpec>>& track) {
+    static const auto method = _javaPart->javaClassStatic()->getMethod<jni::local_ref<JPromise::javaobject>(jni::alias_ref<JHybridMediaStreamTrackSpec::JavaPart> /* track */)>("getStats");
+    auto __result = method(_javaPart, track.has_value() ? std::dynamic_pointer_cast<JHybridMediaStreamTrackSpec>(track.value())->getJavaPart() : nullptr);
+    return [&]() {
+      auto __promise = Promise<RTCStatsReport>::create();
+      __result->cthis()->addOnResolvedListener([=](const jni::alias_ref<jni::JObject>& __boxedResult) {
+        auto __result = jni::static_ref_cast<JRTCStatsReport>(__boxedResult);
+        __promise->resolve(__result->toCpp());
+      });
+      __result->cthis()->addOnRejectedListener([=](const jni::alias_ref<jni::JThrowable>& __throwable) {
+        jni::JniException __jniError(__throwable);
+        __promise->reject(std::make_exception_ptr(__jniError));
+      });
+      return __promise;
+    }();
   }
-  jni::local_ref<JHybridRtpSenderSpecJavaPart> JHybridPeerConnectionSpec::addTrack(const jni::local_ref<JHybridMediaStreamTrackSpecJavaPart>& track, const jni::local_ref<JOptional<jni::JArrayClass<jni::JString>>>& streamIds) {
-    static const auto __method = CxxPart::getClass()->getNonvirtualMethod<jni::local_ref<JHybridRtpSenderSpecJavaPart>(jni::alias_ref<JHybridMediaStreamTrackSpecJavaPart> /* track */, jni::alias_ref<JOptional<jni::JArrayClass<jni::JString>>> /* streamIds */)>("addTrack");
-    auto __result = __method(_javaPart, CxxPart::getClass(), track, streamIds);
-    return __result;
+  std::shared_ptr<HybridRtpSenderSpec> JHybridPeerConnectionSpec::addTrack(const std::shared_ptr<HybridMediaStreamTrackSpec>& track, const std::optional<std::vector<std::string>>& streamIds) {
+    static const auto method = _javaPart->javaClassStatic()->getMethod<jni::local_ref<JHybridRtpSenderSpec::JavaPart>(jni::alias_ref<JHybridMediaStreamTrackSpec::JavaPart> /* track */, jni::alias_ref<jni::JArrayClass<jni::JString>> /* streamIds */)>("addTrack");
+    auto __result = method(_javaPart, std::dynamic_pointer_cast<JHybridMediaStreamTrackSpec>(track)->getJavaPart(), streamIds.has_value() ? [&](auto&& __input) {
+      size_t __size = __input.size();
+      jni::local_ref<jni::JArrayClass<jni::JString>> __array = jni::JArrayClass<jni::JString>::newArray(__size);
+      for (size_t __i = 0; __i < __size; __i++) {
+        const auto& __element = __input[__i];
+        auto __elementJni = jni::make_jstring(__element);
+        __array->setElement(__i, *__elementJni);
+      }
+      return __array;
+    }(streamIds.value()) : nullptr);
+    return __result->getJHybridRtpSenderSpec();
   }
-  void JHybridPeerConnectionSpec::removeTrack(const jni::local_ref<JHybridRtpSenderSpecJavaPart>& sender) {
-    static const auto __method = CxxPart::getClass()->getNonvirtualMethod<void(jni::alias_ref<JHybridRtpSenderSpecJavaPart> /* sender */)>("removeTrack");
-    __method(_javaPart, CxxPart::getClass(), sender);
+  void JHybridPeerConnectionSpec::removeTrack(const std::shared_ptr<HybridRtpSenderSpec>& sender) {
+    static const auto method = _javaPart->javaClassStatic()->getMethod<void(jni::alias_ref<JHybridRtpSenderSpec::JavaPart> /* sender */)>("removeTrack");
+    method(_javaPart, std::dynamic_pointer_cast<JHybridRtpSenderSpec>(sender)->getJavaPart());
   }
-  jni::local_ref<JHybridRtpTransceiverSpecJavaPart> JHybridPeerConnectionSpec::addTransceiver(const jni::local_ref<JVariant_HybridMediaStreamTrackSpec_MediaKind>& trackOrKind, const jni::local_ref<JOptional<JRtpTransceiverInit>>& options) {
-    static const auto __method = CxxPart::getClass()->getNonvirtualMethod<jni::local_ref<JHybridRtpTransceiverSpecJavaPart>(jni::alias_ref<JVariant_HybridMediaStreamTrackSpec_MediaKind> /* trackOrKind */, jni::alias_ref<JOptional<JRtpTransceiverInit>> /* options */)>("addTransceiver");
-    auto __result = __method(_javaPart, CxxPart::getClass(), trackOrKind, options);
-    return __result;
+  std::shared_ptr<HybridRtpTransceiverSpec> JHybridPeerConnectionSpec::addTransceiver(const std::variant<std::shared_ptr<HybridMediaStreamTrackSpec>, MediaKind>& trackOrKind, const std::optional<RtpTransceiverInit>& options) {
+    static const auto method = _javaPart->javaClassStatic()->getMethod<jni::local_ref<JHybridRtpTransceiverSpec::JavaPart>(jni::alias_ref<JVariant_HybridMediaStreamTrackSpec_MediaKind> /* trackOrKind */, jni::alias_ref<JRtpTransceiverInit> /* options */)>("addTransceiver");
+    auto __result = method(_javaPart, JVariant_HybridMediaStreamTrackSpec_MediaKind::fromCpp(trackOrKind), options.has_value() ? JRtpTransceiverInit::fromCpp(options.value()) : nullptr);
+    return __result->getJHybridRtpTransceiverSpec();
   }
-  jni::local_ref<jni::JArrayClass<JHybridRtpSenderSpecJavaPart>> JHybridPeerConnectionSpec::getSenders() {
-    static const auto __method = CxxPart::getClass()->getNonvirtualMethod<jni::local_ref<jni::JArrayClass<JHybridRtpSenderSpecJavaPart>>()>("getSenders");
-    auto __result = __method(_javaPart, CxxPart::getClass());
-    return __result;
+  std::vector<std::shared_ptr<HybridRtpSenderSpec>> JHybridPeerConnectionSpec::getSenders() {
+    static const auto method = _javaPart->javaClassStatic()->getMethod<jni::local_ref<jni::JArrayClass<JHybridRtpSenderSpec::JavaPart>>()>("getSenders");
+    auto __result = method(_javaPart);
+    return [&](auto&& __input) {
+      size_t __size = __input->size();
+      std::vector<std::shared_ptr<HybridRtpSenderSpec>> __vector;
+      __vector.reserve(__size);
+      for (size_t __i = 0; __i < __size; __i++) {
+        auto __element = __input->getElement(__i);
+        __vector.push_back(__element->getJHybridRtpSenderSpec());
+      }
+      return __vector;
+    }(__result);
   }
-  jni::local_ref<jni::JArrayClass<JHybridRtpReceiverSpecJavaPart>> JHybridPeerConnectionSpec::getReceivers() {
-    static const auto __method = CxxPart::getClass()->getNonvirtualMethod<jni::local_ref<jni::JArrayClass<JHybridRtpReceiverSpecJavaPart>>()>("getReceivers");
-    auto __result = __method(_javaPart, CxxPart::getClass());
-    return __result;
+  std::vector<std::shared_ptr<HybridRtpReceiverSpec>> JHybridPeerConnectionSpec::getReceivers() {
+    static const auto method = _javaPart->javaClassStatic()->getMethod<jni::local_ref<jni::JArrayClass<JHybridRtpReceiverSpec::JavaPart>>()>("getReceivers");
+    auto __result = method(_javaPart);
+    return [&](auto&& __input) {
+      size_t __size = __input->size();
+      std::vector<std::shared_ptr<HybridRtpReceiverSpec>> __vector;
+      __vector.reserve(__size);
+      for (size_t __i = 0; __i < __size; __i++) {
+        auto __element = __input->getElement(__i);
+        __vector.push_back(__element->getJHybridRtpReceiverSpec());
+      }
+      return __vector;
+    }(__result);
   }
-  jni::local_ref<jni::JArrayClass<JHybridRtpTransceiverSpecJavaPart>> JHybridPeerConnectionSpec::getTransceivers() {
-    static const auto __method = CxxPart::getClass()->getNonvirtualMethod<jni::local_ref<jni::JArrayClass<JHybridRtpTransceiverSpecJavaPart>>()>("getTransceivers");
-    auto __result = __method(_javaPart, CxxPart::getClass());
-    return __result;
+  std::vector<std::shared_ptr<HybridRtpTransceiverSpec>> JHybridPeerConnectionSpec::getTransceivers() {
+    static const auto method = _javaPart->javaClassStatic()->getMethod<jni::local_ref<jni::JArrayClass<JHybridRtpTransceiverSpec::JavaPart>>()>("getTransceivers");
+    auto __result = method(_javaPart);
+    return [&](auto&& __input) {
+      size_t __size = __input->size();
+      std::vector<std::shared_ptr<HybridRtpTransceiverSpec>> __vector;
+      __vector.reserve(__size);
+      for (size_t __i = 0; __i < __size; __i++) {
+        auto __element = __input->getElement(__i);
+        __vector.push_back(__element->getJHybridRtpTransceiverSpec());
+      }
+      return __vector;
+    }(__result);
   }
-  jni::local_ref<JHybridDataChannelSpecJavaPart> JHybridPeerConnectionSpec::createDataChannel(const jni::local_ref<jni::JString>& label, const jni::local_ref<JOptional<JDataChannelInit>>& options) {
-    static const auto __method = CxxPart::getClass()->getNonvirtualMethod<jni::local_ref<JHybridDataChannelSpecJavaPart>(jni::alias_ref<jni::JString> /* label */, jni::alias_ref<JOptional<JDataChannelInit>> /* options */)>("createDataChannel");
-    auto __result = __method(_javaPart, CxxPart::getClass(), label, options);
-    return __result;
+  std::shared_ptr<HybridDataChannelSpec> JHybridPeerConnectionSpec::createDataChannel(const std::string& label, const std::optional<DataChannelInit>& options) {
+    static const auto method = _javaPart->javaClassStatic()->getMethod<jni::local_ref<JHybridDataChannelSpec::JavaPart>(jni::alias_ref<jni::JString> /* label */, jni::alias_ref<JDataChannelInit> /* options */)>("createDataChannel");
+    auto __result = method(_javaPart, jni::make_jstring(label), options.has_value() ? JDataChannelInit::fromCpp(options.value()) : nullptr);
+    return __result->getJHybridDataChannelSpec();
   }
-  jni::local_ref<JListenerSubscription> JHybridPeerConnectionSpec::addOnIceCandidateListener(const jni::local_ref<JCallback<margelo::nitro::webrtc::JCallback_void_std__optional_IceCandidate_::JavaPart>>& listener) {
-    static const auto __method = CxxPart::getClass()->getNonvirtualMethod<jni::local_ref<JListenerSubscription>(jni::alias_ref<JCallback<margelo::nitro::webrtc::JCallback_void_std__optional_IceCandidate_::JavaPart>> /* listener */)>("addOnIceCandidateListener");
-    auto __result = __method(_javaPart, CxxPart::getClass(), listener);
-    return __result;
+  ListenerSubscription JHybridPeerConnectionSpec::addOnIceCandidateListener(const std::function<void(const std::optional<IceCandidate>& /* candidate */)>& listener) {
+    static const auto method = _javaPart->javaClassStatic()->getMethod<jni::local_ref<JListenerSubscription>(jni::alias_ref<JFunc_void_std__optional_IceCandidate_::javaobject> /* listener */)>("addOnIceCandidateListener_cxx");
+    auto __result = method(_javaPart, JFunc_void_std__optional_IceCandidate__cxx::fromCpp(listener));
+    return __result->toCpp();
   }
-  jni::local_ref<JListenerSubscription> JHybridPeerConnectionSpec::addOnTrackListener(const jni::local_ref<JCallback<margelo::nitro::webrtc::JCallback_void_TrackEvent::JavaPart>>& listener) {
-    static const auto __method = CxxPart::getClass()->getNonvirtualMethod<jni::local_ref<JListenerSubscription>(jni::alias_ref<JCallback<margelo::nitro::webrtc::JCallback_void_TrackEvent::JavaPart>> /* listener */)>("addOnTrackListener");
-    auto __result = __method(_javaPart, CxxPart::getClass(), listener);
-    return __result;
+  ListenerSubscription JHybridPeerConnectionSpec::addOnTrackListener(const std::function<void(const TrackEvent& /* event */)>& listener) {
+    static const auto method = _javaPart->javaClassStatic()->getMethod<jni::local_ref<JListenerSubscription>(jni::alias_ref<JFunc_void_TrackEvent::javaobject> /* listener */)>("addOnTrackListener_cxx");
+    auto __result = method(_javaPart, JFunc_void_TrackEvent_cxx::fromCpp(listener));
+    return __result->toCpp();
   }
-  jni::local_ref<JListenerSubscription> JHybridPeerConnectionSpec::addOnDataChannelListener(const jni::local_ref<JCallback<margelo::nitro::webrtc::JCallback_void_std__shared_ptr_HybridDataChannelSpec_::JavaPart>>& listener) {
-    static const auto __method = CxxPart::getClass()->getNonvirtualMethod<jni::local_ref<JListenerSubscription>(jni::alias_ref<JCallback<margelo::nitro::webrtc::JCallback_void_std__shared_ptr_HybridDataChannelSpec_::JavaPart>> /* listener */)>("addOnDataChannelListener");
-    auto __result = __method(_javaPart, CxxPart::getClass(), listener);
-    return __result;
+  ListenerSubscription JHybridPeerConnectionSpec::addOnDataChannelListener(const std::function<void(const std::shared_ptr<HybridDataChannelSpec>& /* channel */)>& listener) {
+    static const auto method = _javaPart->javaClassStatic()->getMethod<jni::local_ref<JListenerSubscription>(jni::alias_ref<JFunc_void_std__shared_ptr_HybridDataChannelSpec_::javaobject> /* listener */)>("addOnDataChannelListener_cxx");
+    auto __result = method(_javaPart, JFunc_void_std__shared_ptr_HybridDataChannelSpec__cxx::fromCpp(listener));
+    return __result->toCpp();
   }
-  jni::local_ref<JListenerSubscription> JHybridPeerConnectionSpec::addOnNegotiationNeededListener(const jni::local_ref<JCallback<margelo::nitro::webrtc::JCallback_void::JavaPart>>& listener) {
-    static const auto __method = CxxPart::getClass()->getNonvirtualMethod<jni::local_ref<JListenerSubscription>(jni::alias_ref<JCallback<margelo::nitro::webrtc::JCallback_void::JavaPart>> /* listener */)>("addOnNegotiationNeededListener");
-    auto __result = __method(_javaPart, CxxPart::getClass(), listener);
-    return __result;
+  ListenerSubscription JHybridPeerConnectionSpec::addOnNegotiationNeededListener(const std::function<void()>& listener) {
+    static const auto method = _javaPart->javaClassStatic()->getMethod<jni::local_ref<JListenerSubscription>(jni::alias_ref<JFunc_void::javaobject> /* listener */)>("addOnNegotiationNeededListener_cxx");
+    auto __result = method(_javaPart, JFunc_void_cxx::fromCpp(listener));
+    return __result->toCpp();
   }
-  jni::local_ref<JListenerSubscription> JHybridPeerConnectionSpec::addOnConnectionStateChangeListener(const jni::local_ref<JCallback<margelo::nitro::webrtc::JCallback_void_PeerConnectionState::JavaPart>>& listener) {
-    static const auto __method = CxxPart::getClass()->getNonvirtualMethod<jni::local_ref<JListenerSubscription>(jni::alias_ref<JCallback<margelo::nitro::webrtc::JCallback_void_PeerConnectionState::JavaPart>> /* listener */)>("addOnConnectionStateChangeListener");
-    auto __result = __method(_javaPart, CxxPart::getClass(), listener);
-    return __result;
+  ListenerSubscription JHybridPeerConnectionSpec::addOnConnectionStateChangeListener(const std::function<void(PeerConnectionState /* state */)>& listener) {
+    static const auto method = _javaPart->javaClassStatic()->getMethod<jni::local_ref<JListenerSubscription>(jni::alias_ref<JFunc_void_PeerConnectionState::javaobject> /* listener */)>("addOnConnectionStateChangeListener_cxx");
+    auto __result = method(_javaPart, JFunc_void_PeerConnectionState_cxx::fromCpp(listener));
+    return __result->toCpp();
   }
-  jni::local_ref<JListenerSubscription> JHybridPeerConnectionSpec::addOnIceConnectionStateChangeListener(const jni::local_ref<JCallback<margelo::nitro::webrtc::JCallback_void_IceConnectionState::JavaPart>>& listener) {
-    static const auto __method = CxxPart::getClass()->getNonvirtualMethod<jni::local_ref<JListenerSubscription>(jni::alias_ref<JCallback<margelo::nitro::webrtc::JCallback_void_IceConnectionState::JavaPart>> /* listener */)>("addOnIceConnectionStateChangeListener");
-    auto __result = __method(_javaPart, CxxPart::getClass(), listener);
-    return __result;
+  ListenerSubscription JHybridPeerConnectionSpec::addOnIceConnectionStateChangeListener(const std::function<void(IceConnectionState /* state */)>& listener) {
+    static const auto method = _javaPart->javaClassStatic()->getMethod<jni::local_ref<JListenerSubscription>(jni::alias_ref<JFunc_void_IceConnectionState::javaobject> /* listener */)>("addOnIceConnectionStateChangeListener_cxx");
+    auto __result = method(_javaPart, JFunc_void_IceConnectionState_cxx::fromCpp(listener));
+    return __result->toCpp();
   }
-  jni::local_ref<JListenerSubscription> JHybridPeerConnectionSpec::addOnIceGatheringStateChangeListener(const jni::local_ref<JCallback<margelo::nitro::webrtc::JCallback_void_IceGatheringState::JavaPart>>& listener) {
-    static const auto __method = CxxPart::getClass()->getNonvirtualMethod<jni::local_ref<JListenerSubscription>(jni::alias_ref<JCallback<margelo::nitro::webrtc::JCallback_void_IceGatheringState::JavaPart>> /* listener */)>("addOnIceGatheringStateChangeListener");
-    auto __result = __method(_javaPart, CxxPart::getClass(), listener);
-    return __result;
+  ListenerSubscription JHybridPeerConnectionSpec::addOnIceGatheringStateChangeListener(const std::function<void(IceGatheringState /* state */)>& listener) {
+    static const auto method = _javaPart->javaClassStatic()->getMethod<jni::local_ref<JListenerSubscription>(jni::alias_ref<JFunc_void_IceGatheringState::javaobject> /* listener */)>("addOnIceGatheringStateChangeListener_cxx");
+    auto __result = method(_javaPart, JFunc_void_IceGatheringState_cxx::fromCpp(listener));
+    return __result->toCpp();
   }
-  jni::local_ref<JListenerSubscription> JHybridPeerConnectionSpec::addOnSignalingStateChangeListener(const jni::local_ref<JCallback<margelo::nitro::webrtc::JCallback_void_SignalingState::JavaPart>>& listener) {
-    static const auto __method = CxxPart::getClass()->getNonvirtualMethod<jni::local_ref<JListenerSubscription>(jni::alias_ref<JCallback<margelo::nitro::webrtc::JCallback_void_SignalingState::JavaPart>> /* listener */)>("addOnSignalingStateChangeListener");
-    auto __result = __method(_javaPart, CxxPart::getClass(), listener);
-    return __result;
+  ListenerSubscription JHybridPeerConnectionSpec::addOnSignalingStateChangeListener(const std::function<void(SignalingState /* state */)>& listener) {
+    static const auto method = _javaPart->javaClassStatic()->getMethod<jni::local_ref<JListenerSubscription>(jni::alias_ref<JFunc_void_SignalingState::javaobject> /* listener */)>("addOnSignalingStateChangeListener_cxx");
+    auto __result = method(_javaPart, JFunc_void_SignalingState_cxx::fromCpp(listener));
+    return __result->toCpp();
   }
   void JHybridPeerConnectionSpec::close() {
-    static const auto __method = CxxPart::getClass()->getNonvirtualMethod<void()>("close");
-    __method(_javaPart, CxxPart::getClass());
+    static const auto method = _javaPart->javaClassStatic()->getMethod<void()>("close");
+    method(_javaPart);
   }
 
 } // namespace margelo::nitro::webrtc

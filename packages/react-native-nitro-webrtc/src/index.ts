@@ -1,24 +1,29 @@
-export { AudioSession } from './specs/AudioSession.nitro'
-export { AudioTrack } from './specs/AudioTrack.nitro'
-export { DataChannel } from './specs/DataChannel.nitro'
-export { MediaDevices } from './specs/MediaDevices.nitro'
-export { MediaStreamTrack } from './specs/MediaStreamTrack.nitro'
-export { PeerConnection } from './specs/PeerConnection.nitro'
-export { RtpReceiver } from './specs/RtpReceiver.nitro'
-export { RtpSender } from './specs/RtpSender.nitro'
-export { RtpTransceiver } from './specs/RtpTransceiver.nitro'
-export { VideoTrack } from './specs/VideoTrack.nitro'
-export { WebRTCDebug } from './specs/WebRTCDebug.nitro'
+export {
+  AudioSession,
+  MediaDevices,
+  PeerConnection,
+  RtpTransceiver,
+  WebRTCDebug,
+  createPeerConnection,
+  type PeerConnectionConstructor,
+} from './native.js'
+
+export type { AudioTrack } from './specs/AudioTrack.nitro.js'
+export type { DataChannel } from './specs/DataChannel.nitro.js'
+export type { MediaStreamTrack } from './specs/MediaStreamTrack.nitro.js'
+export type { RtpReceiver } from './specs/RtpReceiver.nitro.js'
+export type { RtpSender } from './specs/RtpSender.nitro.js'
+export type { VideoTrack } from './specs/VideoTrack.nitro.js'
 
 export type {
   AudioRoute,
   AudioRouteKind,
   AudioSessionConfig,
   AudioSessionMode,
-} from './specs/types/AudioSessionTypes'
-export type { DataChannelInit, DataChannelState } from './specs/types/DataChannelTypes'
-export type { WebRTCDebugStats } from './specs/types/DebugTypes'
-export type { ListenerSubscription } from './specs/types/ListenerSubscription'
+} from './specs/types/AudioSessionTypes.js'
+export type { DataChannelInit, DataChannelState } from './specs/types/DataChannelTypes.js'
+export type { WebRTCDebugStats } from './specs/types/DebugTypes.js'
+export type { ListenerSubscription } from './specs/types/ListenerSubscription.js'
 export type {
   AudioConstraints,
   AudioLevelInfo,
@@ -32,7 +37,7 @@ export type {
   UserMediaConstraints,
   VideoConstraints,
   VideoTrackSettings,
-} from './specs/types/MediaTypes'
+} from './specs/types/MediaTypes.js'
 export type {
   AnswerOptions,
   IceCandidate,
@@ -43,7 +48,7 @@ export type {
   SdpType,
   SessionDescription,
   SignalingState,
-} from './specs/types/PeerConnectionTypes'
+} from './specs/types/PeerConnectionTypes.js'
 export type {
   BundlePolicy,
   ContinualGatheringPolicy,
@@ -51,12 +56,12 @@ export type {
   IceTransportPolicy,
   RTCConfiguration,
   RtcpMuxPolicy,
-} from './specs/types/RTCConfiguration'
+} from './specs/types/RTCConfiguration.js'
 export {
   createSimulcastEncodings,
   prioritizeCodecs,
   type SimulcastPreset,
-} from './simulcast'
+} from './simulcast.js'
 
 export type {
   DegradationPreference,
@@ -68,6 +73,6 @@ export type {
   RtpTransceiverInit,
   StatsValue,
   TransceiverDirection,
-} from './specs/types/RtpTypes'
-export type { TrackEvent } from './specs/types/TrackEvent'
-export type { UserMediaResult } from './specs/types/UserMediaResult'
+} from './specs/types/RtpTypes.js'
+export type { TrackEvent } from './specs/types/TrackEvent.js'
+export type { UserMediaResult } from './specs/types/UserMediaResult.js'

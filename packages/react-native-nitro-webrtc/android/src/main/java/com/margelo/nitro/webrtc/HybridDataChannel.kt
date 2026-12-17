@@ -1,8 +1,6 @@
 package com.margelo.nitro.webrtc
 
 import com.margelo.nitro.core.ArrayBuffer
-import com.margelo.nitro.core.Callback
-import com.margelo.nitro.core.callAndForget
 import org.webrtc.DataChannel as NativeDataChannel
 import java.lang.ref.WeakReference
 import java.nio.ByteBuffer
@@ -45,10 +43,10 @@ class HybridDataChannel(
   private val _pendingBytes = AtomicLong(0L)
 
   private var nextListenerId = 1L
-  private val textListeners = LinkedHashMap<Long, Callback<(String) -> Unit>>()
-  private val binaryListeners = LinkedHashMap<Long, Callback<(ArrayBuffer) -> Unit>>()
-  private val stateListeners = LinkedHashMap<Long, Callback<(DataChannelState) -> Unit>>()
-  private val bufferedLowListeners = LinkedHashMap<Long, Callback<() -> Unit>>()
+  private val textListeners = LinkedHashMap<Long, (String) -> Unit>()
+  private val binaryListeners = LinkedHashMap<Long, (ArrayBuffer) -> Unit>()
+  private val stateListeners = LinkedHashMap<Long, (DataChannelState) -> Unit>()
+  private val bufferedLowListeners = LinkedHashMap<Long, () -> Unit>()
 
   init {
     WebRTCEngine.adjustDataChannels(1)
@@ -172,12 +170,12 @@ class HybridDataChannel(
     }
   }
 
-  override fun addOnTextMessageListener(listener: Callback<(String) -> Unit>): ListenerSubscription {
+  override fun addOnTextMessageListener(listener: (text: String) -> Unit): ListenerSubscription {
     val shouldDrain: Boolean
     val listenerId: Long
     synchronized(lock) {
       if (isClosed) {
-        return ListenerSubscription(Callback.native {})
+        return ListenerSubscription {}
       }
       listenerId = nextListenerId++
       textListeners[listenerId] = listener
@@ -192,17 +190,17 @@ class HybridDataChannel(
     if (shouldDrain) {
       drainTextMessages()
     }
-    return ListenerSubscription(Callback.native {
+    return ListenerSubscription {
       synchronized(lock) { textListeners.remove(listenerId) }
-    })
+    }
   }
 
-  override fun addOnBinaryMessageListener(listener: Callback<(ArrayBuffer) -> Unit>): ListenerSubscription {
+  override fun addOnBinaryMessageListener(listener: (data: ArrayBuffer) -> Unit): ListenerSubscription {
     val shouldDrain: Boolean
     val listenerId: Long
     synchronized(lock) {
       if (isClosed) {
-        return ListenerSubscription(Callback.native {})
+        return ListenerSubscription {}
       }
       listenerId = nextListenerId++
       binaryListeners[listenerId] = listener
@@ -217,31 +215,31 @@ class HybridDataChannel(
     if (shouldDrain) {
       drainBinaryMessages()
     }
-    return ListenerSubscription(Callback.native {
+    return ListenerSubscription {
       synchronized(lock) { binaryListeners.remove(listenerId) }
-    })
+    }
   }
 
-  override fun addOnStateChangeListener(listener: Callback<(DataChannelState) -> Unit>): ListenerSubscription {
+  override fun addOnStateChangeListener(listener: (state: DataChannelState) -> Unit): ListenerSubscription {
     val listenerId = synchronized(lock) {
       val id = nextListenerId++
       stateListeners[id] = listener
       id
     }
-    return ListenerSubscription(Callback.native {
+    return ListenerSubscription {
       synchronized(lock) { stateListeners.remove(listenerId) }
-    })
+    }
   }
 
-  override fun addOnBufferedAmountLowListener(listener: Callback<() -> Unit>): ListenerSubscription {
+  override fun addOnBufferedAmountLowListener(listener: () -> Unit): ListenerSubscription {
     val listenerId = synchronized(lock) {
       val id = nextListenerId++
       bufferedLowListeners[id] = listener
       id
     }
-    return ListenerSubscription(Callback.native {
+    return ListenerSubscription {
       synchronized(lock) { bufferedLowListeners.remove(listenerId) }
-    })
+    }
   }
 
   override fun close() {
@@ -329,7 +327,7 @@ class HybridDataChannel(
         emptyList()
       }
     }
-    listeners.forEach { it.callAndForget() }
+    listeners.forEach { it() }
   }
 
   internal fun handleStateChange() {
@@ -351,7 +349,7 @@ class HybridDataChannel(
       _readyState = mapped
       stateListeners.values.toList()
     }
-    listeners.forEach { it.callAndForget(mapped) }
+    listeners.forEach { it(mapped) }
   }
 
   private fun drainTextMessages() {
@@ -359,7 +357,7 @@ class HybridDataChannel(
     try {
       while (true) {
         val nextText: String
-        val listeners: List<Callback<(String) -> Unit>>
+        val listeners: List<(String) -> Unit>
         synchronized(lock) {
           if (isClosed || _pendingTextMessages.isEmpty()) {
             _pendingTextMessages.clear()
@@ -384,7 +382,7 @@ class HybridDataChannel(
           nextText = item.text
         }
         listeners.forEach {
-          try { it.callAndForget(nextText) } catch (_: Throwable) {}
+          try { it(nextText) } catch (_: Throwable) {}
         }
       }
     } finally {
@@ -399,7 +397,7 @@ class HybridDataChannel(
     try {
       while (true) {
         val nextData: ArrayBuffer
-        val listeners: List<Callback<(ArrayBuffer) -> Unit>>
+        val listeners: List<(ArrayBuffer) -> Unit>
         synchronized(lock) {
           if (isClosed || _pendingBinaryMessages.isEmpty()) {
             _pendingBinaryMessages.clear()
@@ -424,7 +422,7 @@ class HybridDataChannel(
           nextData = item.data
         }
         listeners.forEach {
-          try { it.callAndForget(nextData) } catch (_: Throwable) {}
+          try { it(nextData) } catch (_: Throwable) {}
         }
       }
     } finally {
@@ -456,7 +454,7 @@ class HybridDataChannel(
       direct.flip()
       val arrayBuffer = ArrayBuffer.wrap(direct)
 
-      val directListeners: List<Callback<(ArrayBuffer) -> Unit>>?
+      val directListeners: List<(ArrayBuffer) -> Unit>?
       var shouldStartDrain = false
       synchronized(lock) {
         if (isClosed) return
@@ -492,7 +490,7 @@ class HybridDataChannel(
       if (directListeners != null) {
         try {
           directListeners.forEach {
-            try { it.callAndForget(arrayBuffer) } catch (_: Throwable) {}
+            try { it(arrayBuffer) } catch (_: Throwable) {}
           }
         } finally {
           drainBinaryMessages()
@@ -515,7 +513,7 @@ class HybridDataChannel(
       dup.get(bytes)
       val text = String(bytes, StandardCharsets.UTF_8)
 
-      val directListeners: List<Callback<(String) -> Unit>>?
+      val directListeners: List<(String) -> Unit>?
       var shouldStartDrain = false
       synchronized(lock) {
         if (isClosed) return
@@ -551,7 +549,7 @@ class HybridDataChannel(
       if (directListeners != null) {
         try {
           directListeners.forEach {
-            try { it.callAndForget(text) } catch (_: Throwable) {}
+            try { it(text) } catch (_: Throwable) {}
           }
         } finally {
           drainTextMessages()
@@ -578,7 +576,7 @@ class HybridDataChannel(
     }
   }
 
-  companion object : HybridDataChannelSpec.Companion {
+  companion object {
     private const val MAX_BUFFERED_MESSAGES = 64
     private const val MAX_BUFFERED_BYTES = 1024L * 1024L
   }

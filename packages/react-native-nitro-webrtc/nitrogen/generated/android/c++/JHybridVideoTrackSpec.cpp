@@ -5,33 +5,46 @@
 /// Copyright © Marc Rousavy @ Margelo
 ///
 
-#include <NitroWebRTC/private/JHybridVideoTrackSpec.hpp>
-#include <NitroModules/JNIConverter+Primitives.hpp>
-#include <NitroModules/JSIConverter+JNIPrimitives.hpp>
-#include <NitroWebRTC/private/JVideoTrackSettings.hpp>
-#include <NitroModules/JNIConverter+Promise.hpp>
-#include <NitroModules/JSIConverter+JTypedPromise.hpp>
-#include <NitroWebRTC/private/JVideoConstraints.hpp>
+#include "JHybridVideoTrackSpec.hpp"
+
+// Forward declaration of `VideoTrackSettings` to properly resolve imports.
+namespace margelo::nitro::webrtc { struct VideoTrackSettings; }
+// Forward declaration of `CameraFacing` to properly resolve imports.
+namespace margelo::nitro::webrtc { enum class CameraFacing; }
+// Forward declaration of `VideoConstraints` to properly resolve imports.
+namespace margelo::nitro::webrtc { struct VideoConstraints; }
+// Forward declaration of `MediaKind` to properly resolve imports.
+namespace margelo::nitro::webrtc { enum class MediaKind; }
+// Forward declaration of `TrackReadyState` to properly resolve imports.
+namespace margelo::nitro::webrtc { enum class TrackReadyState; }
+// Forward declaration of `ListenerSubscription` to properly resolve imports.
+namespace margelo::nitro::webrtc { struct ListenerSubscription; }
+
+#include "VideoTrackSettings.hpp"
+#include "JVideoTrackSettings.hpp"
+#include "CameraFacing.hpp"
+#include <optional>
+#include "JCameraFacing.hpp"
+#include <string>
+#include <NitroModules/Promise.hpp>
+#include <NitroModules/JPromise.hpp>
+#include <NitroModules/JUnit.hpp>
+#include "VideoConstraints.hpp"
+#include "JVideoConstraints.hpp"
+#include "MediaKind.hpp"
+#include "JMediaKind.hpp"
+#include "TrackReadyState.hpp"
+#include "JTrackReadyState.hpp"
+#include "ListenerSubscription.hpp"
+#include "JListenerSubscription.hpp"
+#include <functional>
+#include "JFunc_void.hpp"
+#include <NitroModules/JNICallable.hpp>
+#include "JFunc_void_bool.hpp"
 
 namespace margelo::nitro::webrtc {
 
-  JHybridVideoTrackSpec::~JHybridVideoTrackSpec() = default;
-
-
-
-  const std::shared_ptr<const HybridClass>& JHybridVideoTrackSpec::Class::get() {
-    static const auto hybridClass = HybridClass::create<Class>([](HybridClass& clazz) {
-      clazz.registerHybridProperty("isLocal", &JHybridVideoTrackSpec::getIsLocal);
-      clazz.registerHybridMethod("getSettings", &JHybridVideoTrackSpec::getSettings);
-      clazz.registerHybridMethod("switchCamera", &JHybridVideoTrackSpec::switchCamera);
-      clazz.registerHybridMethod("setZoom", &JHybridVideoTrackSpec::setZoom);
-      clazz.registerHybridMethod("setTorch", &JHybridVideoTrackSpec::setTorch);
-      clazz.registerHybridMethod("applyConstraints", &JHybridVideoTrackSpec::applyConstraints);
-    });
-    return hybridClass;
-  }
-
-  std::shared_ptr<JHybridVideoTrackSpec> JHybridVideoTrackSpecJavaPart::getJHybridVideoTrackSpec() {
+  std::shared_ptr<JHybridVideoTrackSpec> JHybridVideoTrackSpec::JavaPart::getJHybridVideoTrackSpec() {
     auto hybridObject = JHybridObject::JavaPart::getJHybridObject();
     auto castHybridObject = std::dynamic_pointer_cast<JHybridVideoTrackSpec>(hybridObject);
     if (castHybridObject == nullptr) [[unlikely]] {
@@ -44,13 +57,7 @@ namespace margelo::nitro::webrtc {
     return makeCxxInstance(jThis);
   }
 
-  jni::alias_ref<jni::JClass> JHybridVideoTrackSpec::CxxPart::getClass() {
-    static const auto __field = CxxPart::javaClassStatic()->getStaticField<jni::JClass>("implementationClass_cxx");
-    static const auto __class = jni::make_global(CxxPart::javaClassStatic()->getStaticFieldValue(__field));
-    return __class;
-  }
-
-  std::shared_ptr<JHybridObject> JHybridVideoTrackSpec::CxxPart::createHybridObject(jni::alias_ref<JHybridObject::JavaPart> javaPart) {
+  std::shared_ptr<JHybridObject> JHybridVideoTrackSpec::CxxPart::createHybridObject(const jni::local_ref<JHybridObject::JavaPart>& javaPart) {
     auto castJavaPart = jni::dynamic_ref_cast<JHybridVideoTrackSpec::JavaPart>(javaPart);
     if (castJavaPart == nullptr) [[unlikely]] {
       throw std::runtime_error("Failed to cast JHybridObject::JavaPart to JHybridVideoTrackSpec::JavaPart!");
@@ -65,37 +72,125 @@ namespace margelo::nitro::webrtc {
   }
 
   // Properties
-  jboolean JHybridVideoTrackSpec::getIsLocal() {
-    static const auto __method = CxxPart::getClass()->getNonvirtualMethod<jboolean()>("isLocal");
-    auto __result = __method(_javaPart, CxxPart::getClass());
-    return __result;
+  bool JHybridVideoTrackSpec::getIsLocal() {
+    static const auto method = _javaPart->javaClassStatic()->getMethod<jboolean()>("isLocal");
+    auto __result = method(_javaPart);
+    return static_cast<bool>(__result);
+  }
+  std::string JHybridVideoTrackSpec::getId() {
+    static const auto method = _javaPart->javaClassStatic()->getMethod<jni::local_ref<jni::JString>()>("getId");
+    auto __result = method(_javaPart);
+    return __result->toStdString();
+  }
+  MediaKind JHybridVideoTrackSpec::getKind() {
+    static const auto method = _javaPart->javaClassStatic()->getMethod<jni::local_ref<JMediaKind>()>("getKind");
+    auto __result = method(_javaPart);
+    return __result->toCpp();
+  }
+  std::string JHybridVideoTrackSpec::getLabel() {
+    static const auto method = _javaPart->javaClassStatic()->getMethod<jni::local_ref<jni::JString>()>("getLabel");
+    auto __result = method(_javaPart);
+    return __result->toStdString();
+  }
+  bool JHybridVideoTrackSpec::getMuted() {
+    static const auto method = _javaPart->javaClassStatic()->getMethod<jboolean()>("getMuted");
+    auto __result = method(_javaPart);
+    return static_cast<bool>(__result);
+  }
+  TrackReadyState JHybridVideoTrackSpec::getReadyState() {
+    static const auto method = _javaPart->javaClassStatic()->getMethod<jni::local_ref<JTrackReadyState>()>("getReadyState");
+    auto __result = method(_javaPart);
+    return __result->toCpp();
+  }
+  bool JHybridVideoTrackSpec::getEnabled() {
+    static const auto method = _javaPart->javaClassStatic()->getMethod<jboolean()>("getEnabled");
+    auto __result = method(_javaPart);
+    return static_cast<bool>(__result);
+  }
+  void JHybridVideoTrackSpec::setEnabled(bool enabled) {
+    static const auto method = _javaPart->javaClassStatic()->getMethod<void(jboolean /* enabled */)>("setEnabled");
+    method(_javaPart, enabled);
   }
 
   // Methods
-  jni::local_ref<JVideoTrackSettings> JHybridVideoTrackSpec::getSettings() {
-    static const auto __method = CxxPart::getClass()->getNonvirtualMethod<jni::local_ref<JVideoTrackSettings>()>("getSettings");
-    auto __result = __method(_javaPart, CxxPart::getClass());
-    return __result;
+  VideoTrackSettings JHybridVideoTrackSpec::getSettings() {
+    static const auto method = _javaPart->javaClassStatic()->getMethod<jni::local_ref<JVideoTrackSettings>()>("getSettings");
+    auto __result = method(_javaPart);
+    return __result->toCpp();
   }
-  jni::local_ref<JTypedPromise<void>> JHybridVideoTrackSpec::switchCamera() {
-    static const auto __method = CxxPart::getClass()->getNonvirtualMethod<jni::local_ref<JTypedPromise<void>>()>("switchCamera");
-    auto __result = __method(_javaPart, CxxPart::getClass());
-    return __result;
+  std::shared_ptr<Promise<void>> JHybridVideoTrackSpec::switchCamera() {
+    static const auto method = _javaPart->javaClassStatic()->getMethod<jni::local_ref<JPromise::javaobject>()>("switchCamera");
+    auto __result = method(_javaPart);
+    return [&]() {
+      auto __promise = Promise<void>::create();
+      __result->cthis()->addOnResolvedListener([=](const jni::alias_ref<jni::JObject>& /* unit */) {
+        __promise->resolve();
+      });
+      __result->cthis()->addOnRejectedListener([=](const jni::alias_ref<jni::JThrowable>& __throwable) {
+        jni::JniException __jniError(__throwable);
+        __promise->reject(std::make_exception_ptr(__jniError));
+      });
+      return __promise;
+    }();
   }
-  jni::local_ref<JTypedPromise<void>> JHybridVideoTrackSpec::setZoom(jdouble zoom) {
-    static const auto __method = CxxPart::getClass()->getNonvirtualMethod<jni::local_ref<JTypedPromise<void>>(jdouble /* zoom */)>("setZoom");
-    auto __result = __method(_javaPart, CxxPart::getClass(), zoom);
-    return __result;
+  std::shared_ptr<Promise<void>> JHybridVideoTrackSpec::setZoom(double zoom) {
+    static const auto method = _javaPart->javaClassStatic()->getMethod<jni::local_ref<JPromise::javaobject>(double /* zoom */)>("setZoom");
+    auto __result = method(_javaPart, zoom);
+    return [&]() {
+      auto __promise = Promise<void>::create();
+      __result->cthis()->addOnResolvedListener([=](const jni::alias_ref<jni::JObject>& /* unit */) {
+        __promise->resolve();
+      });
+      __result->cthis()->addOnRejectedListener([=](const jni::alias_ref<jni::JThrowable>& __throwable) {
+        jni::JniException __jniError(__throwable);
+        __promise->reject(std::make_exception_ptr(__jniError));
+      });
+      return __promise;
+    }();
   }
-  jni::local_ref<JTypedPromise<void>> JHybridVideoTrackSpec::setTorch(jboolean enabled) {
-    static const auto __method = CxxPart::getClass()->getNonvirtualMethod<jni::local_ref<JTypedPromise<void>>(jboolean /* enabled */)>("setTorch");
-    auto __result = __method(_javaPart, CxxPart::getClass(), enabled);
-    return __result;
+  std::shared_ptr<Promise<void>> JHybridVideoTrackSpec::setTorch(bool enabled) {
+    static const auto method = _javaPart->javaClassStatic()->getMethod<jni::local_ref<JPromise::javaobject>(jboolean /* enabled */)>("setTorch");
+    auto __result = method(_javaPart, enabled);
+    return [&]() {
+      auto __promise = Promise<void>::create();
+      __result->cthis()->addOnResolvedListener([=](const jni::alias_ref<jni::JObject>& /* unit */) {
+        __promise->resolve();
+      });
+      __result->cthis()->addOnRejectedListener([=](const jni::alias_ref<jni::JThrowable>& __throwable) {
+        jni::JniException __jniError(__throwable);
+        __promise->reject(std::make_exception_ptr(__jniError));
+      });
+      return __promise;
+    }();
   }
-  jni::local_ref<JTypedPromise<void>> JHybridVideoTrackSpec::applyConstraints(const jni::local_ref<JVideoConstraints>& constraints) {
-    static const auto __method = CxxPart::getClass()->getNonvirtualMethod<jni::local_ref<JTypedPromise<void>>(jni::alias_ref<JVideoConstraints> /* constraints */)>("applyConstraints");
-    auto __result = __method(_javaPart, CxxPart::getClass(), constraints);
-    return __result;
+  std::shared_ptr<Promise<void>> JHybridVideoTrackSpec::applyConstraints(const VideoConstraints& constraints) {
+    static const auto method = _javaPart->javaClassStatic()->getMethod<jni::local_ref<JPromise::javaobject>(jni::alias_ref<JVideoConstraints> /* constraints */)>("applyConstraints");
+    auto __result = method(_javaPart, JVideoConstraints::fromCpp(constraints));
+    return [&]() {
+      auto __promise = Promise<void>::create();
+      __result->cthis()->addOnResolvedListener([=](const jni::alias_ref<jni::JObject>& /* unit */) {
+        __promise->resolve();
+      });
+      __result->cthis()->addOnRejectedListener([=](const jni::alias_ref<jni::JThrowable>& __throwable) {
+        jni::JniException __jniError(__throwable);
+        __promise->reject(std::make_exception_ptr(__jniError));
+      });
+      return __promise;
+    }();
+  }
+  void JHybridVideoTrackSpec::stop() {
+    static const auto method = _javaPart->javaClassStatic()->getMethod<void()>("stop");
+    method(_javaPart);
+  }
+  ListenerSubscription JHybridVideoTrackSpec::addOnEndedListener(const std::function<void()>& listener) {
+    static const auto method = _javaPart->javaClassStatic()->getMethod<jni::local_ref<JListenerSubscription>(jni::alias_ref<JFunc_void::javaobject> /* listener */)>("addOnEndedListener_cxx");
+    auto __result = method(_javaPart, JFunc_void_cxx::fromCpp(listener));
+    return __result->toCpp();
+  }
+  ListenerSubscription JHybridVideoTrackSpec::addOnMuteChangeListener(const std::function<void(bool /* muted */)>& listener) {
+    static const auto method = _javaPart->javaClassStatic()->getMethod<jni::local_ref<JListenerSubscription>(jni::alias_ref<JFunc_void_bool::javaobject> /* listener */)>("addOnMuteChangeListener_cxx");
+    auto __result = method(_javaPart, JFunc_void_bool_cxx::fromCpp(listener));
+    return __result->toCpp();
   }
 
 } // namespace margelo::nitro::webrtc

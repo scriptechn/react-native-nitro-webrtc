@@ -1,7 +1,8 @@
-import { useCallback, useEffect, useImperativeHandle, useRef, type Ref } from 'react'
+import { useCallback, useEffect, useImperativeHandle, useMemo, useRef, type Ref } from 'react'
 import type { ViewProps } from 'react-native'
-import { NativeRTCVideoViewComponent, type NativeRTCVideoView } from './specs/NativeRTCVideoView.nitro'
-import type { AndroidRenderMode, VideoDimensions, VideoFit } from './specs/types/VideoViewTypes'
+import { NativeRTCVideoViewComponent, wrapNitroCallback } from './NativeRTCVideoViewHost.js'
+import type { NativeRTCVideoView } from './specs/NativeRTCVideoView.nitro.js'
+import type { AndroidRenderMode, VideoDimensions, VideoFit } from './specs/types/VideoViewTypes.js'
 
 /** Structural match for `VideoTrack` from `@scriptechn/react-native-nitro-webrtc` (or any object with an `id`). */
 export interface VideoTrackLike {
@@ -68,8 +69,9 @@ export function RTCVideoView({
 }: RTCVideoViewProps) {
   const hybridViewRef = useRef<NativeRTCVideoView | null>(null)
 
-  // Native callback props are compared by identity. Route the latest handlers through refs so a new
-  // inline arrow function on every render does not send a new callback to native on every commit.
+  // Native callback props are compared by identity. Route the latest handlers through refs and
+  // memoize Nitro's `callback(...)` wrappers so inline arrow functions on render never trigger
+  // redundant native prop updates on every commit.
   const firstFrameHandler = useRef(onFirstFrameRendered)
   const videoSizeHandler = useRef(onVideoSizeChanged)
   firstFrameHandler.current = onFirstFrameRendered
@@ -85,6 +87,10 @@ export function RTCVideoView({
   const hybridRef = useCallback((view: NativeRTCVideoView) => {
     hybridViewRef.current = view
   }, [])
+
+  const wrappedHybridRef = useMemo(() => wrapNitroCallback(hybridRef), [hybridRef])
+  const wrappedFirstFrame = useMemo(() => wrapNitroCallback(handleFirstFrame), [handleFirstFrame])
+  const wrappedVideoSize = useMemo(() => wrapNitroCallback(handleVideoSize), [handleVideoSize])
 
   useEffect(() => {
     return () => {
@@ -119,9 +125,9 @@ export function RTCVideoView({
       mirror={mirror}
       objectFit={objectFit}
       androidRenderMode={androidRenderMode}
-      onFirstFrameRendered={onFirstFrameRendered != null ? handleFirstFrame : undefined}
-      onVideoSizeChanged={onVideoSizeChanged != null ? handleVideoSize : undefined}
-      hybridRef={hybridRef}
+      onFirstFrameRendered={onFirstFrameRendered != null ? wrappedFirstFrame : undefined}
+      onVideoSizeChanged={onVideoSizeChanged != null ? wrappedVideoSize : undefined}
+      hybridRef={wrappedHybridRef}
     />
   )
 }

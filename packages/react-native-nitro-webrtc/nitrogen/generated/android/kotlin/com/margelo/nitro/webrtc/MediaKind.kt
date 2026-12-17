@@ -19,28 +19,5 @@ enum class MediaKind(@DoNotStrip @Keep val value: Int) {
   AUDIO(0),
   VIDEO(1);
 
-  /**
-   * Get the String value this MediaKind represents.
-   */
-  val stringValue: String
-    get() =
-      when (this) {
-        AUDIO -> "audio"
-        VIDEO -> "video"
-      }
-
-  override fun toString(): String = stringValue
-
-  companion object {
-    /**
-     * Get a MediaKind for the given String value, or
-     * return `null` if the given value was invalid/unknown.
-     */
-    fun fromString(value: String): MediaKind? =
-      when (value) {
-        "audio" -> AUDIO
-        "video" -> VIDEO
-        else -> null
-      }
-  }
+  companion object
 }

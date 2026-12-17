@@ -4,9 +4,7 @@ import android.content.Context
 import android.hardware.camera2.CameraAccessException
 import android.hardware.camera2.CameraCharacteristics
 import android.hardware.camera2.CameraManager
-import com.margelo.nitro.core.Callback
 import com.margelo.nitro.core.Promise
-import com.margelo.nitro.core.callAndForget
 import com.margelo.nitro.webrtc.spi.NitroMediaKind
 import com.margelo.nitro.webrtc.spi.NitroTrackInfo
 import com.margelo.nitro.webrtc.spi.NitroTrackState
@@ -60,8 +58,8 @@ class HybridVideoTrack(
   @Suppress("unused")
   private var hardwareMaxZoom = initialMaxZoom.coerceAtLeast(1.0)
   private var nextListenerId = 1L
-  private val endedListeners = LinkedHashMap<Long, Callback<() -> Unit>>()
-  private val muteListeners = LinkedHashMap<Long, Callback<(Boolean) -> Unit>>()
+  private val endedListeners = LinkedHashMap<Long, () -> Unit>()
+  private val muteListeners = LinkedHashMap<Long, (Boolean) -> Unit>()
 
   init {
     WebRTCEngine.registerVideoTrack(nativeVideoTrack)
@@ -171,7 +169,7 @@ class HybridVideoTrack(
 
   /** Marks this track ended when its backing external SPI video source terminates natively. */
   internal fun notifyExternalEnded() {
-    val listenersToNotify: List<Callback<() -> Unit>>
+    val listenersToNotify: List<() -> Unit>
     val shouldUnregister: Boolean
     val trackToDisable: NativeVideoTrack
     synchronized(lock) {
@@ -198,11 +196,11 @@ class HybridVideoTrack(
       WebRTCEngine.unregisterVideoTrack(cachedId, trackToDisable)
       WebRTCEngine.adjustVideoTracks(-1)
     }
-    listenersToNotify.forEach { it.callAndForget() }
+    listenersToNotify.forEach { it() }
   }
 
   override fun stop() {
-    val listenersToNotify: List<Callback<() -> Unit>>
+    val listenersToNotify: List<() -> Unit>
     val capturerToStop: CameraVideoCapturer?
     val helperToDispose: SurfaceTextureHelper?
     val sourceToDispose: VideoSource?
@@ -272,7 +270,7 @@ class HybridVideoTrack(
       }
     }
 
-    listenersToNotify.forEach { it.callAndForget() }
+    listenersToNotify.forEach { it() }
   }
 
   override fun dispose() {
@@ -300,7 +298,7 @@ class HybridVideoTrack(
     super.dispose()
   }
 
-  override fun addOnEndedListener(listener: Callback<() -> Unit>): ListenerSubscription {
+  override fun addOnEndedListener(listener: () -> Unit): ListenerSubscription {
     val alreadyStopped: Boolean
     var listenerId = 0L
     synchronized(lock) {
@@ -311,27 +309,27 @@ class HybridVideoTrack(
       }
     }
     if (alreadyStopped) {
-      listener.callAndForget()
-      return ListenerSubscription(Callback.native {})
+      listener()
+      return ListenerSubscription {}
     }
-    return ListenerSubscription(Callback.native {
+    return ListenerSubscription {
       synchronized(lock) {
         endedListeners.remove(listenerId)
       }
-    })
+    }
   }
 
-  override fun addOnMuteChangeListener(listener: Callback<(Boolean) -> Unit>): ListenerSubscription {
+  override fun addOnMuteChangeListener(listener: (muted: Boolean) -> Unit): ListenerSubscription {
     val listenerId = synchronized(lock) {
       val id = nextListenerId++
       muteListeners[id] = listener
       id
     }
-    return ListenerSubscription(Callback.native {
+    return ListenerSubscription {
       synchronized(lock) {
         muteListeners.remove(listenerId)
       }
-    })
+    }
   }
 
   override fun getSettings(): VideoTrackSettings {
@@ -399,7 +397,7 @@ class HybridVideoTrack(
   }
 
   override fun setTorch(enabled: Boolean): Promise<Unit> {
-    return Promise.parallel(WebRTCEngine.captureExecutor) {
+    return WebRTCEngine.captureExecutor.submitPromise {
       val cameraId: String
       val hasTorch: Boolean
       val currentlyOn: Boolean
@@ -423,7 +421,7 @@ class HybridVideoTrack(
           e.reason == CameraAccessException.MAX_CAMERAS_IN_USE
         ) {
           if (!enabled && !currentlyOn) {
-            return@parallel
+            return@submitPromise
           }
           throw UnsupportedOperationException(
             "UNSUPPORTED: Torch cannot be toggled while the Android Camera2 capture session exclusively owns camera '$cameraId'."
@@ -552,10 +550,10 @@ class HybridVideoTrack(
 
   private fun emitMuteChange(isMuted: Boolean) {
     val listeners = synchronized(lock) { muteListeners.values.toList() }
-    listeners.forEach { it.callAndForget(isMuted) }
+    listeners.forEach { it(isMuted) }
   }
 
-  companion object : HybridVideoTrackSpec.Companion {
+  companion object {
     internal fun queryCamera2Capabilities(ctx: Context, cameraId: String?): Pair<Boolean, Double> {
       if (cameraId == null) return Pair(false, 1.0)
       return try {

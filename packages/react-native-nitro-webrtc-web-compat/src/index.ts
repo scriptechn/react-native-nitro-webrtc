@@ -4,16 +4,16 @@ export {
   type CompatEventListener,
   type CompatEventListenerObject,
   type CompatEventListenerOptions,
-} from './EventTarget'
-export { MediaStream, type MediaStreamTrackEvent } from './MediaStream'
+} from './EventTarget.js'
+export { MediaStream, type MediaStreamTrackEvent } from './MediaStream.js'
 export {
   MediaStreamTrack,
   type CompatMediaTrackCapabilities,
   type CompatMediaTrackConstraints,
   type CompatMediaTrackSettings,
-} from './MediaStreamTrack'
-export { RTCDataChannel, type RTCErrorEvent, type RTCMessageEvent } from './RTCDataChannel'
-export { RTCIceCandidate } from './RTCIceCandidate'
+} from './MediaStreamTrack.js'
+export { RTCDataChannel, type RTCErrorEvent, type RTCMessageEvent } from './RTCDataChannel.js'
+export { RTCIceCandidate } from './RTCIceCandidate.js'
 export {
   RTCPeerConnection,
   RTCSctpTransport,
@@ -25,7 +25,7 @@ export {
   type W3CConfiguration,
   type W3CIceCandidateInput,
   type W3CRtpTransceiverInit,
-} from './RTCPeerConnection'
+} from './RTCPeerConnection.js'
 export {
   CompatRTCRtpReceiver,
   CompatRTCRtpSender,
@@ -38,16 +38,16 @@ export {
   type W3CRtpEncodingParameters,
   type W3CRtpHeaderExtensionParameter,
   type W3CRtpSendParameters,
-} from './RTCRtpTransceiver'
-export { RTCSessionDescription } from './RTCSessionDescription'
-export { registerWebRTCGlobals, type RegisterWebRTCGlobalsOptions } from './globals'
+} from './RTCRtpTransceiver.js'
+export { RTCSessionDescription } from './RTCSessionDescription.js'
+export { registerWebRTCGlobals, type RegisterWebRTCGlobalsOptions } from './globals.js'
 export {
   MEDIASOUP_RECOMMENDED_HANDLER,
   createMediasoupHandlerConfig,
   type MediasoupHandlerConfig,
   type MediasoupHandlerConfigOptions,
   type MediasoupHandlerName,
-} from './mediasoup'
+} from './mediasoup.js'
 export {
   CompatMediaDevices,
   mediaDevices,
@@ -60,4 +60,4 @@ export {
   type W3CAudioTrackConstraints,
   type W3CMediaStreamConstraints,
   type W3CVideoTrackConstraints,
-} from './mediaDevices'
+} from './mediaDevices.js'

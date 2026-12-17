@@ -19,28 +19,5 @@ enum class IceTransportPolicy(@DoNotStrip @Keep val value: Int) {
   ALL(0),
   RELAY(1);
 
-  /**
-   * Get the String value this IceTransportPolicy represents.
-   */
-  val stringValue: String
-    get() =
-      when (this) {
-        ALL -> "all"
-        RELAY -> "relay"
-      }
-
-  override fun toString(): String = stringValue
-
-  companion object {
-    /**
-     * Get a IceTransportPolicy for the given String value, or
-     * return `null` if the given value was invalid/unknown.
-     */
-    fun fromString(value: String): IceTransportPolicy? =
-      when (value) {
-        "all" -> ALL
-        "relay" -> RELAY
-        else -> null
-      }
-  }
+  companion object
 }

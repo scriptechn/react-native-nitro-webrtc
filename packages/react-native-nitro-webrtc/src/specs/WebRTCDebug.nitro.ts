@@ -1,11 +1,7 @@
-import { Android, iOS, type HybridObject } from 'react-native-nitro-modules'
+import type { HybridObject } from 'react-native-nitro-modules'
 import type { WebRTCDebugStats } from './types/DebugTypes'
 
-export * from '#nitro/WebRTCDebug'
-
 /** Diagnostics & live resource-leak counter for active WebRTC native objects. */
-@iOS({ language: 'swift', implementation: { className: 'HybridWebRTCDebug' } })
-@Android({ language: 'kotlin', implementation: { className: 'HybridWebRTCDebug' } })
-export declare class WebRTCDebug extends HybridObject {
-  static getStats(): WebRTCDebugStats
+export interface WebRTCDebug extends HybridObject<{ ios: 'swift'; android: 'kotlin' }> {
+  getStats(): WebRTCDebugStats
 }

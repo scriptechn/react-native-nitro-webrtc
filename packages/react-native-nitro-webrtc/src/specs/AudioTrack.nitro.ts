@@ -1,17 +1,12 @@
-import { Android, iOS } from 'react-native-nitro-modules'
-import { MediaStreamTrack } from './MediaStreamTrack.nitro'
+import type { MediaStreamTrack } from './MediaStreamTrack.nitro'
 import type { ListenerSubscription } from './types/ListenerSubscription'
 import type { AudioLevelInfo } from './types/MediaTypes'
-
-export * from '#nitro/AudioTrack'
 
 /**
  * A live local or remote audio track backed by Chromium libwebrtc.
  * Includes native-side RMS/VAD audio level metering for 120fps voice UI waveforms.
  */
-@iOS({ language: 'swift', implementation: { className: 'HybridAudioTrack' } })
-@Android({ language: 'kotlin', implementation: { className: 'HybridAudioTrack' } })
-export declare class AudioTrack extends MediaStreamTrack {
+export interface AudioTrack extends MediaStreamTrack {
   /** Output playback volume multiplier in `[0.0, 10.0]` (1.0 = normal). */
   volume: number
 

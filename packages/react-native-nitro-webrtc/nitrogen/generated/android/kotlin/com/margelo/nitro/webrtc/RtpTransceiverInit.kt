@@ -9,6 +9,7 @@ package com.margelo.nitro.webrtc
 
 import androidx.annotation.Keep
 import com.facebook.proguard.annotations.DoNotStrip
+import java.util.Objects
 
 
 /**
@@ -27,19 +28,22 @@ data class RtpTransceiverInit(
   @Keep
   val sendEncodings: Array<RtpEncodingParameters>?
 ) {
+  /* primary constructor */
+
   override fun equals(other: Any?): Boolean {
     if (this === other) return true
     if (other !is RtpTransceiverInit) return false
-    return (this.direction == null && other.direction == null || this.direction != null && other.direction != null && this.direction == other.direction)
-      && (this.streamIds == null && other.streamIds == null || this.streamIds != null && other.streamIds != null && this.streamIds.contentDeepEquals(other.streamIds))
-      && (this.sendEncodings == null && other.sendEncodings == null || this.sendEncodings != null && other.sendEncodings != null && this.sendEncodings.contentDeepEquals(other.sendEncodings))
+    return Objects.deepEquals(this.direction, other.direction)
+      && Objects.deepEquals(this.streamIds, other.streamIds)
+      && Objects.deepEquals(this.sendEncodings, other.sendEncodings)
   }
 
   override fun hashCode(): Int {
-    var result = (if (this.direction != null) this.direction.hashCode() else 0)
-    result = 31 * result + (if (this.streamIds != null) this.streamIds.contentDeepHashCode() else 0)
-    result = 31 * result + (if (this.sendEncodings != null) this.sendEncodings.contentDeepHashCode() else 0)
-    return result
+    return arrayOf<Any?>(
+      direction,
+      streamIds,
+      sendEncodings
+    ).contentDeepHashCode()
   }
 
   companion object {

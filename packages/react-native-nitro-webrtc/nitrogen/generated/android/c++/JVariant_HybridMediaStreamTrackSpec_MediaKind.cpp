@@ -5,37 +5,22 @@
 /// Copyright © Marc Rousavy @ Margelo
 ///
 
-#include <NitroWebRTC/private/JVariant_HybridMediaStreamTrackSpec_MediaKind.hpp>
-#include <NitroWebRTC/private/JHybridMediaStreamTrackSpec.hpp>
-#include <NitroModules/JNIConverter+HybridObject.hpp>
-#include <NitroModules/JSIConverter+JHybridObject.hpp>
-#include <NitroWebRTC/private/JMediaKind.hpp>
+#include "JVariant_HybridMediaStreamTrackSpec_MediaKind.hpp"
 
 namespace margelo::nitro::webrtc {
-
-  size_t JVariant_HybridMediaStreamTrackSpec_MediaKind::getIndex() const {
-    static const auto field = javaClassStatic()->getField<jint>("index");
-    return static_cast<size_t>(getFieldValue(field));
+  /**
+   * Converts JVariant_HybridMediaStreamTrackSpec_MediaKind to std::variant<std::shared_ptr<HybridMediaStreamTrackSpec>, MediaKind>
+   */
+  std::variant<std::shared_ptr<HybridMediaStreamTrackSpec>, MediaKind> JVariant_HybridMediaStreamTrackSpec_MediaKind::toCpp() const {
+    if (isInstanceOf(JVariant_HybridMediaStreamTrackSpec_MediaKind_impl::First::javaClassStatic())) {
+      // It's a `std::shared_ptr<HybridMediaStreamTrackSpec>`
+      auto jniValue = static_cast<const JVariant_HybridMediaStreamTrackSpec_MediaKind_impl::First*>(this)->getValue();
+      return jniValue->getJHybridMediaStreamTrackSpec();
+    } else if (isInstanceOf(JVariant_HybridMediaStreamTrackSpec_MediaKind_impl::Second::javaClassStatic())) {
+      // It's a `MediaKind`
+      auto jniValue = static_cast<const JVariant_HybridMediaStreamTrackSpec_MediaKind_impl::Second*>(this)->getValue();
+      return jniValue->toCpp();
+    }
+    throw std::invalid_argument("Variant is unknown Kotlin instance!");
   }
-
-  jni::local_ref<JVariant_HybridMediaStreamTrackSpec_MediaKind> JVariant_HybridMediaStreamTrackSpec_MediaKind_impl::First::create(jni::alias_ref<JHybridMediaStreamTrackSpecJavaPart> value) {
-    static const auto method = JVariant_HybridMediaStreamTrackSpec_MediaKind::javaClassStatic()->getStaticMethod<jni::local_ref<JVariant_HybridMediaStreamTrackSpec_MediaKind>(jni::alias_ref<JHybridMediaStreamTrackSpecJavaPart>)>("createFirst");
-    return method(JVariant_HybridMediaStreamTrackSpec_MediaKind::javaClassStatic(), value);
-  }
-
-  JVariant_HybridMediaStreamTrackSpec_MediaKind_impl::First::Value JVariant_HybridMediaStreamTrackSpec_MediaKind_impl::First::getValue() const {
-    static const auto field = javaClassStatic()->getField<JHybridMediaStreamTrackSpecJavaPart>("value");
-    return getFieldValue(field);
-  }
-
-  jni::local_ref<JVariant_HybridMediaStreamTrackSpec_MediaKind> JVariant_HybridMediaStreamTrackSpec_MediaKind_impl::Second::create(jni::alias_ref<JMediaKind> value) {
-    static const auto method = JVariant_HybridMediaStreamTrackSpec_MediaKind::javaClassStatic()->getStaticMethod<jni::local_ref<JVariant_HybridMediaStreamTrackSpec_MediaKind>(jni::alias_ref<JMediaKind>)>("createSecond");
-    return method(JVariant_HybridMediaStreamTrackSpec_MediaKind::javaClassStatic(), value);
-  }
-
-  JVariant_HybridMediaStreamTrackSpec_MediaKind_impl::Second::Value JVariant_HybridMediaStreamTrackSpec_MediaKind_impl::Second::getValue() const {
-    static const auto field = javaClassStatic()->getField<JMediaKind>("value");
-    return getFieldValue(field);
-  }
-
 } // namespace margelo::nitro::webrtc

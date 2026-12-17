@@ -9,6 +9,7 @@ package com.margelo.nitro.webrtc
 
 import androidx.annotation.Keep
 import com.facebook.proguard.annotations.DoNotStrip
+import java.util.Objects
 
 
 /**
@@ -30,21 +31,24 @@ data class AudioSessionConfig(
   @Keep
   val manualAudioSession: Boolean?
 ) {
+  /* primary constructor */
+
   override fun equals(other: Any?): Boolean {
     if (this === other) return true
     if (other !is AudioSessionConfig) return false
-    return (this.mode == null && other.mode == null || this.mode != null && other.mode != null && this.mode == other.mode)
-      && (this.defaultToSpeaker == null && other.defaultToSpeaker == null || this.defaultToSpeaker != null && other.defaultToSpeaker != null && this.defaultToSpeaker == other.defaultToSpeaker)
-      && (this.allowBluetooth == null && other.allowBluetooth == null || this.allowBluetooth != null && other.allowBluetooth != null && this.allowBluetooth == other.allowBluetooth)
-      && (this.manualAudioSession == null && other.manualAudioSession == null || this.manualAudioSession != null && other.manualAudioSession != null && this.manualAudioSession == other.manualAudioSession)
+    return Objects.deepEquals(this.mode, other.mode)
+      && Objects.deepEquals(this.defaultToSpeaker, other.defaultToSpeaker)
+      && Objects.deepEquals(this.allowBluetooth, other.allowBluetooth)
+      && Objects.deepEquals(this.manualAudioSession, other.manualAudioSession)
   }
 
   override fun hashCode(): Int {
-    var result = (if (this.mode != null) this.mode.hashCode() else 0)
-    result = 31 * result + (if (this.defaultToSpeaker != null) this.defaultToSpeaker.hashCode() else 0)
-    result = 31 * result + (if (this.allowBluetooth != null) this.allowBluetooth.hashCode() else 0)
-    result = 31 * result + (if (this.manualAudioSession != null) this.manualAudioSession.hashCode() else 0)
-    return result
+    return arrayOf<Any?>(
+      mode,
+      defaultToSpeaker,
+      allowBluetooth,
+      manualAudioSession
+    ).contentDeepHashCode()
   }
 
   companion object {

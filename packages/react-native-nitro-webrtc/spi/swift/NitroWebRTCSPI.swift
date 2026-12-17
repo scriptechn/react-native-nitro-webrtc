@@ -4,7 +4,9 @@ import CoreMedia
 import CoreVideo
 import Foundation
 import Metal
+#if canImport(NitroWebRTCSPIC)
 import NitroWebRTCSPIC
+#endif
 
 /// Read-only view of planar I420 (YUV 4:2:0) frame planes valid for the duration of an
 /// `i420Provider` invocation.

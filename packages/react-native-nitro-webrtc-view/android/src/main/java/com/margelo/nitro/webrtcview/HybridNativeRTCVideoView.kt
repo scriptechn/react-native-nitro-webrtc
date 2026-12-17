@@ -4,9 +4,7 @@ import android.view.View
 import androidx.annotation.Keep
 import com.facebook.proguard.annotations.DoNotStrip
 import com.facebook.react.uimanager.ThemedReactContext
-import com.margelo.nitro.core.Callback
 import com.margelo.nitro.core.Promise
-import com.margelo.nitro.core.callAndForget
 import com.margelo.nitro.views.RecyclableView
 import com.margelo.nitro.webrtc.spi.NitroWebRTCSPI
 import java.io.File
@@ -62,15 +60,15 @@ class HybridNativeRTCVideoView(
       hostView.setRenderMode(value)
     }
 
-  override var onFirstFrameRendered: Callback<() -> Unit>? = null
-  override var onVideoSizeChanged: Callback<(dimensions: VideoDimensions) -> Unit>? = null
+  override var onFirstFrameRendered: (() -> Unit)? = null
+  override var onVideoSizeChanged: ((dimensions: VideoDimensions) -> Unit)? = null
 
   init {
     hostView.onFirstFrameCallback = {
-      onFirstFrameRendered?.callAndForget()
+      onFirstFrameRendered?.invoke()
     }
     hostView.onVideoSizeCallback = { width, height, rotation ->
-      onVideoSizeChanged?.callAndForget(
+      onVideoSizeChanged?.invoke(
         VideoDimensions(
           width = width.toDouble(),
           height = height.toDouble(),
@@ -84,13 +82,23 @@ class HybridNativeRTCVideoView(
     get() = 65536L
 
   override fun captureFrameToFile(): Promise<String> {
-    return Promise.parallel(snapshotExecutor) {
-      val png = hostView.capturePNGBytes()
-        ?: throw IllegalStateException("No video frame has been rendered yet.")
-      val outFile = File(NitroWebRTCSPI.appContext.cacheDir, "webrtc-frame-${UUID.randomUUID()}.png")
-      outFile.writeBytes(png)
-      outFile.absolutePath
+    val promise = Promise<String>()
+    try {
+      snapshotExecutor.execute {
+        try {
+          val png = hostView.capturePNGBytes()
+            ?: throw IllegalStateException("No video frame has been rendered yet.")
+          val outFile = File(NitroWebRTCSPI.appContext.cacheDir, "webrtc-frame-${UUID.randomUUID()}.png")
+          outFile.writeBytes(png)
+          promise.resolve(outFile.absolutePath)
+        } catch (error: Throwable) {
+          promise.reject(error)
+        }
+      }
+    } catch (error: Throwable) {
+      promise.reject(error)
     }
+    return promise
   }
 
   // region Fabric lifecycle
@@ -128,7 +136,7 @@ class HybridNativeRTCVideoView(
 
   // endregion
 
-  companion object : HybridNativeRTCVideoViewSpec.Companion {
+  companion object {
     private val snapshotExecutor = Executors.newFixedThreadPool(2) { r ->
       Thread(r, "NitroWebRTC-Snapshot").apply { isDaemon = true }
     }

@@ -22,34 +22,5 @@ enum class TransceiverDirection(@DoNotStrip @Keep val value: Int) {
   INACTIVE(3),
   STOPPED(4);
 
-  /**
-   * Get the String value this TransceiverDirection represents.
-   */
-  val stringValue: String
-    get() =
-      when (this) {
-        SENDRECV -> "sendrecv"
-        SENDONLY -> "sendonly"
-        RECVONLY -> "recvonly"
-        INACTIVE -> "inactive"
-        STOPPED -> "stopped"
-      }
-
-  override fun toString(): String = stringValue
-
-  companion object {
-    /**
-     * Get a TransceiverDirection for the given String value, or
-     * return `null` if the given value was invalid/unknown.
-     */
-    fun fromString(value: String): TransceiverDirection? =
-      when (value) {
-        "sendrecv" -> SENDRECV
-        "sendonly" -> SENDONLY
-        "recvonly" -> RECVONLY
-        "inactive" -> INACTIVE
-        "stopped" -> STOPPED
-        else -> null
-      }
-  }
+  companion object
 }

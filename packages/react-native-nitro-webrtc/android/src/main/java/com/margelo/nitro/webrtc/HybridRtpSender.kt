@@ -84,7 +84,7 @@ class HybridRtpSender(
     get() = ownerPcRef?.get()?.requiresFrameEncryption ?: cachedRequiresFrameEncryption
 
   override fun replaceTrack(track: HybridMediaStreamTrackSpec?): Promise<Unit> {
-    return Promise.parallel(WebRTCEngine.signalingExecutor) {
+    return WebRTCEngine.signalingExecutor.submitPromise {
       val nativeTrack = when (track) {
         null -> null
         is HybridVideoTrack -> track.nativeVideoTrack
@@ -113,7 +113,7 @@ class HybridRtpSender(
   }
 
   override fun setParameters(parameters: RtpSendParameters): Promise<Unit> {
-    return Promise.parallel(WebRTCEngine.signalingExecutor) {
+    return WebRTCEngine.signalingExecutor.submitPromise {
       withLiveSender { currentSender, _ ->
         val native = currentSender.parameters
         WebRTCConverters.applySendParameters(parameters, native)
@@ -202,7 +202,7 @@ class HybridRtpSender(
     }
   }
 
-  companion object : HybridRtpSenderSpec.Companion {
+  companion object {
     private val bridgeMethod: Method? by lazy {
       try {
         NativeRtpSender::class.java.getMethod(

@@ -5,49 +5,30 @@
 /// Copyright © Marc Rousavy @ Margelo
 ///
 
-#include <NitroWebRTC/private/JHybridDataChannelSpec.hpp>
-#include <NitroModules/JNIConverter+Primitives.hpp>
-#include <NitroModules/JSIConverter+JNIPrimitives.hpp>
-#include <NitroModules/JNIConverter+String.hpp>
-#include <NitroModules/JSIConverter+JString.hpp>
-#include <NitroWebRTC/private/JDataChannelState.hpp>
-#include <NitroWebRTC/private/JListenerSubscription.hpp>
+#include "JHybridDataChannelSpec.hpp"
+
+// Forward declaration of `DataChannelState` to properly resolve imports.
+namespace margelo::nitro::webrtc { enum class DataChannelState; }
+// Forward declaration of `ListenerSubscription` to properly resolve imports.
+namespace margelo::nitro::webrtc { struct ListenerSubscription; }
+
+#include <string>
+#include "DataChannelState.hpp"
+#include "JDataChannelState.hpp"
+#include "ListenerSubscription.hpp"
+#include "JListenerSubscription.hpp"
+#include <functional>
+#include "JFunc_void.hpp"
+#include <NitroModules/JNICallable.hpp>
 #include <NitroModules/ArrayBuffer.hpp>
-#include <NitroModules/JNIConverter+ArrayBuffer.hpp>
-#include <NitroModules/JSIConverter+JArrayBuffer.hpp>
-#include <NitroWebRTC/private/JCallback_void_std__string.hpp>
-#include <NitroModules/JNIConverter+Callback.hpp>
-#include <NitroWebRTC/private/JCallback_void_ArrayBuffer.hpp>
-#include <NitroWebRTC/private/JCallback_void_DataChannelState.hpp>
-#include <NitroWebRTC/private/JCallback_void.hpp>
+#include <NitroModules/JArrayBuffer.hpp>
+#include "JFunc_void_std__string.hpp"
+#include "JFunc_void_std__shared_ptr_ArrayBuffer_.hpp"
+#include "JFunc_void_DataChannelState.hpp"
 
 namespace margelo::nitro::webrtc {
 
-  JHybridDataChannelSpec::~JHybridDataChannelSpec() = default;
-
-
-
-  const std::shared_ptr<const HybridClass>& JHybridDataChannelSpec::Class::get() {
-    static const auto hybridClass = HybridClass::create<Class>([](HybridClass& clazz) {
-      clazz.registerHybridProperty("id", &JHybridDataChannelSpec::getId);
-      clazz.registerHybridProperty("label", &JHybridDataChannelSpec::getLabel);
-      clazz.registerHybridProperty("subprotocol", &JHybridDataChannelSpec::getSubprotocol);
-      clazz.registerHybridProperty("ordered", &JHybridDataChannelSpec::getOrdered);
-      clazz.registerHybridProperty("readyState", &JHybridDataChannelSpec::getReadyState);
-      clazz.registerHybridProperty("bufferedAmount", &JHybridDataChannelSpec::getBufferedAmount);
-      clazz.registerHybridProperty("bufferedAmountLowThreshold", &JHybridDataChannelSpec::getBufferedAmountLowThreshold, &JHybridDataChannelSpec::setBufferedAmountLowThreshold);
-      clazz.registerHybridMethod("sendText", &JHybridDataChannelSpec::sendText);
-      clazz.registerHybridMethod("sendBinary", &JHybridDataChannelSpec::sendBinary);
-      clazz.registerHybridMethod("addOnTextMessageListener", &JHybridDataChannelSpec::addOnTextMessageListener);
-      clazz.registerHybridMethod("addOnBinaryMessageListener", &JHybridDataChannelSpec::addOnBinaryMessageListener);
-      clazz.registerHybridMethod("addOnStateChangeListener", &JHybridDataChannelSpec::addOnStateChangeListener);
-      clazz.registerHybridMethod("addOnBufferedAmountLowListener", &JHybridDataChannelSpec::addOnBufferedAmountLowListener);
-      clazz.registerHybridMethod("close", &JHybridDataChannelSpec::close);
-    });
-    return hybridClass;
-  }
-
-  std::shared_ptr<JHybridDataChannelSpec> JHybridDataChannelSpecJavaPart::getJHybridDataChannelSpec() {
+  std::shared_ptr<JHybridDataChannelSpec> JHybridDataChannelSpec::JavaPart::getJHybridDataChannelSpec() {
     auto hybridObject = JHybridObject::JavaPart::getJHybridObject();
     auto castHybridObject = std::dynamic_pointer_cast<JHybridDataChannelSpec>(hybridObject);
     if (castHybridObject == nullptr) [[unlikely]] {
@@ -60,13 +41,7 @@ namespace margelo::nitro::webrtc {
     return makeCxxInstance(jThis);
   }
 
-  jni::alias_ref<jni::JClass> JHybridDataChannelSpec::CxxPart::getClass() {
-    static const auto __field = CxxPart::javaClassStatic()->getStaticField<jni::JClass>("implementationClass_cxx");
-    static const auto __class = jni::make_global(CxxPart::javaClassStatic()->getStaticFieldValue(__field));
-    return __class;
-  }
-
-  std::shared_ptr<JHybridObject> JHybridDataChannelSpec::CxxPart::createHybridObject(jni::alias_ref<JHybridObject::JavaPart> javaPart) {
+  std::shared_ptr<JHybridObject> JHybridDataChannelSpec::CxxPart::createHybridObject(const jni::local_ref<JHybridObject::JavaPart>& javaPart) {
     auto castJavaPart = jni::dynamic_ref_cast<JHybridDataChannelSpec::JavaPart>(javaPart);
     if (castJavaPart == nullptr) [[unlikely]] {
       throw std::runtime_error("Failed to cast JHybridObject::JavaPart to JHybridDataChannelSpec::JavaPart!");
@@ -81,80 +56,80 @@ namespace margelo::nitro::webrtc {
   }
 
   // Properties
-  jdouble JHybridDataChannelSpec::getId() {
-    static const auto __method = CxxPart::getClass()->getNonvirtualMethod<jdouble()>("getId");
-    auto __result = __method(_javaPart, CxxPart::getClass());
+  double JHybridDataChannelSpec::getId() {
+    static const auto method = _javaPart->javaClassStatic()->getMethod<double()>("getId");
+    auto __result = method(_javaPart);
     return __result;
   }
-  jni::local_ref<jni::JString> JHybridDataChannelSpec::getLabel() {
-    static const auto __method = CxxPart::getClass()->getNonvirtualMethod<jni::local_ref<jni::JString>()>("getLabel");
-    auto __result = __method(_javaPart, CxxPart::getClass());
+  std::string JHybridDataChannelSpec::getLabel() {
+    static const auto method = _javaPart->javaClassStatic()->getMethod<jni::local_ref<jni::JString>()>("getLabel");
+    auto __result = method(_javaPart);
+    return __result->toStdString();
+  }
+  std::string JHybridDataChannelSpec::getSubprotocol() {
+    static const auto method = _javaPart->javaClassStatic()->getMethod<jni::local_ref<jni::JString>()>("getSubprotocol");
+    auto __result = method(_javaPart);
+    return __result->toStdString();
+  }
+  bool JHybridDataChannelSpec::getOrdered() {
+    static const auto method = _javaPart->javaClassStatic()->getMethod<jboolean()>("getOrdered");
+    auto __result = method(_javaPart);
+    return static_cast<bool>(__result);
+  }
+  DataChannelState JHybridDataChannelSpec::getReadyState() {
+    static const auto method = _javaPart->javaClassStatic()->getMethod<jni::local_ref<JDataChannelState>()>("getReadyState");
+    auto __result = method(_javaPart);
+    return __result->toCpp();
+  }
+  double JHybridDataChannelSpec::getBufferedAmount() {
+    static const auto method = _javaPart->javaClassStatic()->getMethod<double()>("getBufferedAmount");
+    auto __result = method(_javaPart);
     return __result;
   }
-  jni::local_ref<jni::JString> JHybridDataChannelSpec::getSubprotocol() {
-    static const auto __method = CxxPart::getClass()->getNonvirtualMethod<jni::local_ref<jni::JString>()>("getSubprotocol");
-    auto __result = __method(_javaPart, CxxPart::getClass());
+  double JHybridDataChannelSpec::getBufferedAmountLowThreshold() {
+    static const auto method = _javaPart->javaClassStatic()->getMethod<double()>("getBufferedAmountLowThreshold");
+    auto __result = method(_javaPart);
     return __result;
   }
-  jboolean JHybridDataChannelSpec::getOrdered() {
-    static const auto __method = CxxPart::getClass()->getNonvirtualMethod<jboolean()>("getOrdered");
-    auto __result = __method(_javaPart, CxxPart::getClass());
-    return __result;
-  }
-  jni::local_ref<JDataChannelState> JHybridDataChannelSpec::getReadyState() {
-    static const auto __method = CxxPart::getClass()->getNonvirtualMethod<jni::local_ref<JDataChannelState>()>("getReadyState");
-    auto __result = __method(_javaPart, CxxPart::getClass());
-    return __result;
-  }
-  jdouble JHybridDataChannelSpec::getBufferedAmount() {
-    static const auto __method = CxxPart::getClass()->getNonvirtualMethod<jdouble()>("getBufferedAmount");
-    auto __result = __method(_javaPart, CxxPart::getClass());
-    return __result;
-  }
-  jdouble JHybridDataChannelSpec::getBufferedAmountLowThreshold() {
-    static const auto __method = CxxPart::getClass()->getNonvirtualMethod<jdouble()>("getBufferedAmountLowThreshold");
-    auto __result = __method(_javaPart, CxxPart::getClass());
-    return __result;
-  }
-  void JHybridDataChannelSpec::setBufferedAmountLowThreshold(jdouble bufferedAmountLowThreshold) {
-    static const auto __method = CxxPart::getClass()->getNonvirtualMethod<void(jdouble /* bufferedAmountLowThreshold */)>("setBufferedAmountLowThreshold");
-    __method(_javaPart, CxxPart::getClass(), bufferedAmountLowThreshold);
+  void JHybridDataChannelSpec::setBufferedAmountLowThreshold(double bufferedAmountLowThreshold) {
+    static const auto method = _javaPart->javaClassStatic()->getMethod<void(double /* bufferedAmountLowThreshold */)>("setBufferedAmountLowThreshold");
+    method(_javaPart, bufferedAmountLowThreshold);
   }
 
   // Methods
-  jboolean JHybridDataChannelSpec::sendText(const jni::local_ref<jni::JString>& text) {
-    static const auto __method = CxxPart::getClass()->getNonvirtualMethod<jboolean(jni::alias_ref<jni::JString> /* text */)>("sendText");
-    auto __result = __method(_javaPart, CxxPart::getClass(), text);
-    return __result;
+  bool JHybridDataChannelSpec::sendText(const std::string& text) {
+    static const auto method = _javaPart->javaClassStatic()->getMethod<jboolean(jni::alias_ref<jni::JString> /* text */)>("sendText");
+    auto __result = method(_javaPart, jni::make_jstring(text));
+    return static_cast<bool>(__result);
   }
-  jboolean JHybridDataChannelSpec::sendBinary(const jni::local_ref<JArrayBuffer::JavaPart>& data) {
-    static const auto __method = CxxPart::getClass()->getNonvirtualMethod<jboolean(jni::alias_ref<JArrayBuffer::JavaPart> /* data */)>("sendBinary");
-    auto __result = __method(_javaPart, CxxPart::getClass(), data);
-    return __result;
+  bool JHybridDataChannelSpec::sendBinary(const std::shared_ptr<ArrayBuffer>& data) {
+    static const auto method = _javaPart->javaClassStatic()->getMethod<jboolean(jni::alias_ref<JArrayBuffer::javaobject> /* data */)>("sendBinary");
+    auto __result = method(_javaPart, JArrayBuffer::wrap(data));
+    return static_cast<bool>(__result);
   }
-  jni::local_ref<JListenerSubscription> JHybridDataChannelSpec::addOnTextMessageListener(const jni::local_ref<JCallback<margelo::nitro::webrtc::JCallback_void_std__string::JavaPart>>& listener) {
-    static const auto __method = CxxPart::getClass()->getNonvirtualMethod<jni::local_ref<JListenerSubscription>(jni::alias_ref<JCallback<margelo::nitro::webrtc::JCallback_void_std__string::JavaPart>> /* listener */)>("addOnTextMessageListener");
-    auto __result = __method(_javaPart, CxxPart::getClass(), listener);
-    return __result;
+  ListenerSubscription JHybridDataChannelSpec::addOnTextMessageListener(const std::function<void(const std::string& /* text */)>& listener) {
+    static const auto method = _javaPart->javaClassStatic()->getMethod<jni::local_ref<JListenerSubscription>(jni::alias_ref<JFunc_void_std__string::javaobject> /* listener */)>("addOnTextMessageListener_cxx");
+    auto __result = method(_javaPart, JFunc_void_std__string_cxx::fromCpp(listener));
+    return __result->toCpp();
   }
-  jni::local_ref<JListenerSubscription> JHybridDataChannelSpec::addOnBinaryMessageListener(const jni::local_ref<JCallback<margelo::nitro::webrtc::JCallback_void_ArrayBuffer::JavaPart>>& listener) {
-    static const auto __method = CxxPart::getClass()->getNonvirtualMethod<jni::local_ref<JListenerSubscription>(jni::alias_ref<JCallback<margelo::nitro::webrtc::JCallback_void_ArrayBuffer::JavaPart>> /* listener */)>("addOnBinaryMessageListener");
-    auto __result = __method(_javaPart, CxxPart::getClass(), listener);
-    return __result;
+  ListenerSubscription JHybridDataChannelSpec::addOnBinaryMessageListener(const std::function<void(const std::shared_ptr<ArrayBuffer>& /* data */)>& listener) {
+    static const auto method = _javaPart->javaClassStatic()->getMethod<jni::local_ref<JListenerSubscription>(jni::alias_ref<JFunc_void_std__shared_ptr_ArrayBuffer_::javaobject> /* listener */)>("addOnBinaryMessageListener_cxx");
+    auto __result = method(_javaPart, JFunc_void_std__shared_ptr_ArrayBuffer__cxx::fromCpp(listener));
+    return __result->toCpp();
   }
-  jni::local_ref<JListenerSubscription> JHybridDataChannelSpec::addOnStateChangeListener(const jni::local_ref<JCallback<margelo::nitro::webrtc::JCallback_void_DataChannelState::JavaPart>>& listener) {
-    static const auto __method = CxxPart::getClass()->getNonvirtualMethod<jni::local_ref<JListenerSubscription>(jni::alias_ref<JCallback<margelo::nitro::webrtc::JCallback_void_DataChannelState::JavaPart>> /* listener */)>("addOnStateChangeListener");
-    auto __result = __method(_javaPart, CxxPart::getClass(), listener);
-    return __result;
+  ListenerSubscription JHybridDataChannelSpec::addOnStateChangeListener(const std::function<void(DataChannelState /* state */)>& listener) {
+    static const auto method = _javaPart->javaClassStatic()->getMethod<jni::local_ref<JListenerSubscription>(jni::alias_ref<JFunc_void_DataChannelState::javaobject> /* listener */)>("addOnStateChangeListener_cxx");
+    auto __result = method(_javaPart, JFunc_void_DataChannelState_cxx::fromCpp(listener));
+    return __result->toCpp();
   }
-  jni::local_ref<JListenerSubscription> JHybridDataChannelSpec::addOnBufferedAmountLowListener(const jni::local_ref<JCallback<margelo::nitro::webrtc::JCallback_void::JavaPart>>& listener) {
-    static const auto __method = CxxPart::getClass()->getNonvirtualMethod<jni::local_ref<JListenerSubscription>(jni::alias_ref<JCallback<margelo::nitro::webrtc::JCallback_void::JavaPart>> /* listener */)>("addOnBufferedAmountLowListener");
-    auto __result = __method(_javaPart, CxxPart::getClass(), listener);
-    return __result;
+  ListenerSubscription JHybridDataChannelSpec::addOnBufferedAmountLowListener(const std::function<void()>& listener) {
+    static const auto method = _javaPart->javaClassStatic()->getMethod<jni::local_ref<JListenerSubscription>(jni::alias_ref<JFunc_void::javaobject> /* listener */)>("addOnBufferedAmountLowListener_cxx");
+    auto __result = method(_javaPart, JFunc_void_cxx::fromCpp(listener));
+    return __result->toCpp();
   }
   void JHybridDataChannelSpec::close() {
-    static const auto __method = CxxPart::getClass()->getNonvirtualMethod<void()>("close");
-    __method(_javaPart, CxxPart::getClass());
+    static const auto method = _javaPart->javaClassStatic()->getMethod<void()>("close");
+    method(_javaPart);
   }
 
 } // namespace margelo::nitro::webrtc

@@ -5,40 +5,30 @@
 /// Copyright © Marc Rousavy @ Margelo
 ///
 
-#include <NitroWebRTC/private/JHybridMediaStreamTrackSpec.hpp>
-#include <NitroModules/JNIConverter+String.hpp>
-#include <NitroModules/JSIConverter+JString.hpp>
-#include <NitroWebRTC/private/JMediaKind.hpp>
-#include <NitroModules/JNIConverter+Primitives.hpp>
-#include <NitroModules/JSIConverter+JNIPrimitives.hpp>
-#include <NitroWebRTC/private/JTrackReadyState.hpp>
-#include <NitroWebRTC/private/JListenerSubscription.hpp>
-#include <NitroWebRTC/private/JCallback_void.hpp>
-#include <NitroModules/JNIConverter+Callback.hpp>
-#include <NitroWebRTC/private/JCallback_void_bool.hpp>
+#include "JHybridMediaStreamTrackSpec.hpp"
+
+// Forward declaration of `MediaKind` to properly resolve imports.
+namespace margelo::nitro::webrtc { enum class MediaKind; }
+// Forward declaration of `TrackReadyState` to properly resolve imports.
+namespace margelo::nitro::webrtc { enum class TrackReadyState; }
+// Forward declaration of `ListenerSubscription` to properly resolve imports.
+namespace margelo::nitro::webrtc { struct ListenerSubscription; }
+
+#include <string>
+#include "MediaKind.hpp"
+#include "JMediaKind.hpp"
+#include "TrackReadyState.hpp"
+#include "JTrackReadyState.hpp"
+#include "ListenerSubscription.hpp"
+#include "JListenerSubscription.hpp"
+#include <functional>
+#include "JFunc_void.hpp"
+#include <NitroModules/JNICallable.hpp>
+#include "JFunc_void_bool.hpp"
 
 namespace margelo::nitro::webrtc {
 
-  JHybridMediaStreamTrackSpec::~JHybridMediaStreamTrackSpec() = default;
-
-
-
-  const std::shared_ptr<const HybridClass>& JHybridMediaStreamTrackSpec::Class::get() {
-    static const auto hybridClass = HybridClass::create<Class>([](HybridClass& clazz) {
-      clazz.registerHybridProperty("id", &JHybridMediaStreamTrackSpec::getId);
-      clazz.registerHybridProperty("kind", &JHybridMediaStreamTrackSpec::getKind);
-      clazz.registerHybridProperty("label", &JHybridMediaStreamTrackSpec::getLabel);
-      clazz.registerHybridProperty("muted", &JHybridMediaStreamTrackSpec::getMuted);
-      clazz.registerHybridProperty("readyState", &JHybridMediaStreamTrackSpec::getReadyState);
-      clazz.registerHybridProperty("enabled", &JHybridMediaStreamTrackSpec::getEnabled, &JHybridMediaStreamTrackSpec::setEnabled);
-      clazz.registerHybridMethod("stop", &JHybridMediaStreamTrackSpec::stop);
-      clazz.registerHybridMethod("addOnEndedListener", &JHybridMediaStreamTrackSpec::addOnEndedListener);
-      clazz.registerHybridMethod("addOnMuteChangeListener", &JHybridMediaStreamTrackSpec::addOnMuteChangeListener);
-    });
-    return hybridClass;
-  }
-
-  std::shared_ptr<JHybridMediaStreamTrackSpec> JHybridMediaStreamTrackSpecJavaPart::getJHybridMediaStreamTrackSpec() {
+  std::shared_ptr<JHybridMediaStreamTrackSpec> JHybridMediaStreamTrackSpec::JavaPart::getJHybridMediaStreamTrackSpec() {
     auto hybridObject = JHybridObject::JavaPart::getJHybridObject();
     auto castHybridObject = std::dynamic_pointer_cast<JHybridMediaStreamTrackSpec>(hybridObject);
     if (castHybridObject == nullptr) [[unlikely]] {
@@ -51,11 +41,7 @@ namespace margelo::nitro::webrtc {
     return makeCxxInstance(jThis);
   }
 
-  jni::alias_ref<jni::JClass> JHybridMediaStreamTrackSpec::CxxPart::getClass() {
-    return JHybridMediaStreamTrackSpec::JavaPart::javaClassStatic();
-  }
-
-  std::shared_ptr<JHybridObject> JHybridMediaStreamTrackSpec::CxxPart::createHybridObject(jni::alias_ref<JHybridObject::JavaPart> javaPart) {
+  std::shared_ptr<JHybridObject> JHybridMediaStreamTrackSpec::CxxPart::createHybridObject(const jni::local_ref<JHybridObject::JavaPart>& javaPart) {
     auto castJavaPart = jni::dynamic_ref_cast<JHybridMediaStreamTrackSpec::JavaPart>(javaPart);
     if (castJavaPart == nullptr) [[unlikely]] {
       throw std::runtime_error("Failed to cast JHybridObject::JavaPart to JHybridMediaStreamTrackSpec::JavaPart!");
@@ -70,55 +56,55 @@ namespace margelo::nitro::webrtc {
   }
 
   // Properties
-  jni::local_ref<jni::JString> JHybridMediaStreamTrackSpec::getId() {
-    static const auto __method = CxxPart::getClass()->getMethod<jni::local_ref<jni::JString>()>("getId");
-    auto __result = __method(_javaPart);
-    return __result;
+  std::string JHybridMediaStreamTrackSpec::getId() {
+    static const auto method = _javaPart->javaClassStatic()->getMethod<jni::local_ref<jni::JString>()>("getId");
+    auto __result = method(_javaPart);
+    return __result->toStdString();
   }
-  jni::local_ref<JMediaKind> JHybridMediaStreamTrackSpec::getKind() {
-    static const auto __method = CxxPart::getClass()->getMethod<jni::local_ref<JMediaKind>()>("getKind");
-    auto __result = __method(_javaPart);
-    return __result;
+  MediaKind JHybridMediaStreamTrackSpec::getKind() {
+    static const auto method = _javaPart->javaClassStatic()->getMethod<jni::local_ref<JMediaKind>()>("getKind");
+    auto __result = method(_javaPart);
+    return __result->toCpp();
   }
-  jni::local_ref<jni::JString> JHybridMediaStreamTrackSpec::getLabel() {
-    static const auto __method = CxxPart::getClass()->getMethod<jni::local_ref<jni::JString>()>("getLabel");
-    auto __result = __method(_javaPart);
-    return __result;
+  std::string JHybridMediaStreamTrackSpec::getLabel() {
+    static const auto method = _javaPart->javaClassStatic()->getMethod<jni::local_ref<jni::JString>()>("getLabel");
+    auto __result = method(_javaPart);
+    return __result->toStdString();
   }
-  jboolean JHybridMediaStreamTrackSpec::getMuted() {
-    static const auto __method = CxxPart::getClass()->getMethod<jboolean()>("getMuted");
-    auto __result = __method(_javaPart);
-    return __result;
+  bool JHybridMediaStreamTrackSpec::getMuted() {
+    static const auto method = _javaPart->javaClassStatic()->getMethod<jboolean()>("getMuted");
+    auto __result = method(_javaPart);
+    return static_cast<bool>(__result);
   }
-  jni::local_ref<JTrackReadyState> JHybridMediaStreamTrackSpec::getReadyState() {
-    static const auto __method = CxxPart::getClass()->getMethod<jni::local_ref<JTrackReadyState>()>("getReadyState");
-    auto __result = __method(_javaPart);
-    return __result;
+  TrackReadyState JHybridMediaStreamTrackSpec::getReadyState() {
+    static const auto method = _javaPart->javaClassStatic()->getMethod<jni::local_ref<JTrackReadyState>()>("getReadyState");
+    auto __result = method(_javaPart);
+    return __result->toCpp();
   }
-  jboolean JHybridMediaStreamTrackSpec::getEnabled() {
-    static const auto __method = CxxPart::getClass()->getMethod<jboolean()>("getEnabled");
-    auto __result = __method(_javaPart);
-    return __result;
+  bool JHybridMediaStreamTrackSpec::getEnabled() {
+    static const auto method = _javaPart->javaClassStatic()->getMethod<jboolean()>("getEnabled");
+    auto __result = method(_javaPart);
+    return static_cast<bool>(__result);
   }
-  void JHybridMediaStreamTrackSpec::setEnabled(jboolean enabled) {
-    static const auto __method = CxxPart::getClass()->getMethod<void(jboolean /* enabled */)>("setEnabled");
-    __method(_javaPart, enabled);
+  void JHybridMediaStreamTrackSpec::setEnabled(bool enabled) {
+    static const auto method = _javaPart->javaClassStatic()->getMethod<void(jboolean /* enabled */)>("setEnabled");
+    method(_javaPart, enabled);
   }
 
   // Methods
   void JHybridMediaStreamTrackSpec::stop() {
-    static const auto __method = CxxPart::getClass()->getMethod<void()>("stop");
-    __method(_javaPart);
+    static const auto method = _javaPart->javaClassStatic()->getMethod<void()>("stop");
+    method(_javaPart);
   }
-  jni::local_ref<JListenerSubscription> JHybridMediaStreamTrackSpec::addOnEndedListener(const jni::local_ref<JCallback<margelo::nitro::webrtc::JCallback_void::JavaPart>>& listener) {
-    static const auto __method = CxxPart::getClass()->getMethod<jni::local_ref<JListenerSubscription>(jni::alias_ref<JCallback<margelo::nitro::webrtc::JCallback_void::JavaPart>> /* listener */)>("addOnEndedListener");
-    auto __result = __method(_javaPart, listener);
-    return __result;
+  ListenerSubscription JHybridMediaStreamTrackSpec::addOnEndedListener(const std::function<void()>& listener) {
+    static const auto method = _javaPart->javaClassStatic()->getMethod<jni::local_ref<JListenerSubscription>(jni::alias_ref<JFunc_void::javaobject> /* listener */)>("addOnEndedListener_cxx");
+    auto __result = method(_javaPart, JFunc_void_cxx::fromCpp(listener));
+    return __result->toCpp();
   }
-  jni::local_ref<JListenerSubscription> JHybridMediaStreamTrackSpec::addOnMuteChangeListener(const jni::local_ref<JCallback<margelo::nitro::webrtc::JCallback_void_bool::JavaPart>>& listener) {
-    static const auto __method = CxxPart::getClass()->getMethod<jni::local_ref<JListenerSubscription>(jni::alias_ref<JCallback<margelo::nitro::webrtc::JCallback_void_bool::JavaPart>> /* listener */)>("addOnMuteChangeListener");
-    auto __result = __method(_javaPart, listener);
-    return __result;
+  ListenerSubscription JHybridMediaStreamTrackSpec::addOnMuteChangeListener(const std::function<void(bool /* muted */)>& listener) {
+    static const auto method = _javaPart->javaClassStatic()->getMethod<jni::local_ref<JListenerSubscription>(jni::alias_ref<JFunc_void_bool::javaobject> /* listener */)>("addOnMuteChangeListener_cxx");
+    auto __result = method(_javaPart, JFunc_void_bool_cxx::fromCpp(listener));
+    return __result->toCpp();
   }
 
 } // namespace margelo::nitro::webrtc

@@ -1,9 +1,12 @@
 package com.margelo.nitro.webrtc
 
+import androidx.annotation.Keep
+import com.facebook.proguard.annotations.DoNotStrip
+
+@Keep
+@DoNotStrip
 class HybridWebRTCDebug : HybridWebRTCDebugSpec() {
-  companion object : HybridWebRTCDebugSpec.Companion {
-    override fun getStats(): WebRTCDebugStats {
-      return WebRTCEngine.debugSnapshot()
-    }
+  override fun getStats(): WebRTCDebugStats {
+    return WebRTCEngine.debugSnapshot()
   }
 }

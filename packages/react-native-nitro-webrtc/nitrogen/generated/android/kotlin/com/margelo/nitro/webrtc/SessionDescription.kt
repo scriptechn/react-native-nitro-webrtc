@@ -9,6 +9,7 @@ package com.margelo.nitro.webrtc
 
 import androidx.annotation.Keep
 import com.facebook.proguard.annotations.DoNotStrip
+import java.util.Objects
 
 
 /**
@@ -24,17 +25,20 @@ data class SessionDescription(
   @Keep
   val sdp: String
 ) {
+  /* primary constructor */
+
   override fun equals(other: Any?): Boolean {
     if (this === other) return true
     if (other !is SessionDescription) return false
-    return this.type == other.type
-      && this.sdp == other.sdp
+    return Objects.deepEquals(this.type, other.type)
+      && Objects.deepEquals(this.sdp, other.sdp)
   }
 
   override fun hashCode(): Int {
-    var result = this.type.hashCode()
-    result = 31 * result + this.sdp.hashCode()
-    return result
+    return arrayOf<Any?>(
+      type,
+      sdp
+    ).contentDeepHashCode()
   }
 
   companion object {

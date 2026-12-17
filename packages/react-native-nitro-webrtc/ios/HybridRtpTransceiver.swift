@@ -1,6 +1,6 @@
-internal import Foundation
-internal import NitroModules
-internal import WebRTC
+import Foundation
+import NitroModules
+import WebRTC
 
 final class HybridRtpTransceiver: HybridRtpTransceiverSpec {
   let nativeTransceiver: RTCRtpTransceiver
@@ -12,11 +12,11 @@ final class HybridRtpTransceiver: HybridRtpTransceiverSpec {
     nativeTransceiver: RTCRtpTransceiver,
     peerConnection: RTCPeerConnection?,
     ownerPeerConnection: HybridPeerConnection? = nil
-  ) throws {
+  ) {
     self.nativeTransceiver = nativeTransceiver
     self.peerConnection = peerConnection
     self.ownerPeerConnection = ownerPeerConnection
-    try super.init()
+    super.init()
   }
 
   func attachOwnerPeerConnection(_ owner: HybridPeerConnection) {
@@ -56,7 +56,7 @@ final class HybridRtpTransceiver: HybridRtpTransceiverSpec {
     ownerLock.lock()
     let owner = ownerPeerConnection
     ownerLock.unlock()
-    return try! WebRTCConverters.wrapSender(
+    return WebRTCConverters.wrapSender(
       nativeTransceiver.sender,
       peerConnection: peerConnection,
       ownerPeerConnection: owner
@@ -67,7 +67,7 @@ final class HybridRtpTransceiver: HybridRtpTransceiverSpec {
     ownerLock.lock()
     let owner = ownerPeerConnection
     ownerLock.unlock()
-    return try! WebRTCConverters.wrapReceiver(
+    return WebRTCConverters.wrapReceiver(
       nativeTransceiver.receiver,
       peerConnection: peerConnection,
       ownerPeerConnection: owner

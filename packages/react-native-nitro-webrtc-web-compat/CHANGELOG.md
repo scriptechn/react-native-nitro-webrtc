@@ -2,7 +2,7 @@
 
 ## 0.1.0
 
-- **React Native port.** Published as `@scriptechn/react-native-nitro-webrtc-web-compat`, on top of `@scriptechn/react-native-nitro-webrtc`.
+- **React Native port with compiled JS + `.d.ts` (`dist/`).** Published as `@scriptechn/react-native-nitro-webrtc-web-compat` on top of `@scriptechn/react-native-nitro-webrtc` (`Nitro 0.37.2+`), shipping pre-compiled ESM JavaScript and TypeScript declarations for `.`, `./globals`, and `./mediasoup`.
 - **mediasoup-client support.** New `createMediasoupHandlerConfig()` and `MEDIASOUP_RECOMMENDED_HANDLER` (`'Chrome111'`: Dependency Descriptor, L1T3 simulcast, L3T3 SVC with VP9 and AV1), also available from `./mediasoup`. Auto-detected `ReactNative106` works too.
 - `MediaStream.release(releaseTracks?)`, React Native's stream release, which stops the tracks only when passed `true`.
 - `RTCPeerConnection.sctp` (`RTCSctpTransport`): `maxChannels` 65536, `maxMessageSize` 262144 and `state`.

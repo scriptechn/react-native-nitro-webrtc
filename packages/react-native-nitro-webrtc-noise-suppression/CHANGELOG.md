@@ -2,8 +2,8 @@
 
 ## 0.1.0
 
-- **React Native 0.88+ port.** Published as `@scriptechn/react-native-nitro-webrtc-noise-suppression`, with the specs regenerated for the `react-native` nitrogen environment. The C++ processor is unchanged.
-- iOS: `Package.swift` uses nitrogen's `addNitrogenTargets()` with `cpp/`, `NitroWebRTCSPI` from the core package and `DeepFilterNet.xcframework`. The overrides `NITRO_DEEPFILTERNET_DISABLE` and `NITRO_DEEPFILTERNET_XCFRAMEWORK_PATH` and the local `apple/` framework still work.
+- **React Native 0.85+ port on stable Nitro Modules `0.37.2`.** Published as `@scriptechn/react-native-nitro-webrtc-noise-suppression` with compiled ESM JavaScript + `.d.ts` (`dist/`) and Nitrogen `0.37.2` specs (`NoiseSuppressor` + `NoiseSuppressorFactory`). The C++20 DeepFilterNet3 processor core is unchanged.
+- iOS: production CocoaPods `NitroWebRTCNoiseSuppression.podspec` compiles `cpp/`, links against `NitroWebRTC`'s single SPI registry, and downloads/caches SHA-256 verified `DeepFilterNet.xcframework` (`deepfilternet-0.5.7-dfn3.1`). Overrides `NITRO_DEEPFILTERNET_DISABLE=1`, `NITRO_DEEPFILTERNET_XCFRAMEWORK_PATH`, and `NITRO_SKIP_BINARY_DOWNLOAD=1` are supported.
 - Android: Prefab is enabled and DeepFilterNet's `libdf.a` is still downloaded. CMake links the core's shared `libNitroWebRTCSPI.so` through `find_package`, never a second registry, and fails the build if `NitroWebRTCSPIC.c` is compiled in.
 
 ## Earlier releases, as `nitro-ui-webrtc-noise-suppression` for NitroUI

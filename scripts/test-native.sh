@@ -24,7 +24,7 @@ clang++ -std=c++20 -O2 -Wall -Wextra -Werror "${sanitize[@]}" \
 clang++ -std=c++20 -O2 -Wall -Wextra -Werror -DNITRO_NS_TEST_BACKEND=1 "${sanitize[@]}" \
   -I"$ns/test/cpp/stubs" \
   -I"$ns/cpp/include" \
-  -I"$ns/nitrogen/generated/shared/c++/include" \
+  -I"$ns/nitrogen/generated/shared/c++" \
   -I"$core/spi/c/include" \
   "$out/NitroWebRTCSPIC.o" \
   "$ns/cpp/DeepFilterNetEngine.cpp" \

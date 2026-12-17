@@ -1,9 +1,13 @@
-internal import CoreGraphics
-internal import Foundation
-internal import NitroWebRTCSPI
-internal import NitroWebRTCSPIC
-internal import os
-internal import WebRTC
+import CoreGraphics
+import Foundation
+#if canImport(NitroWebRTCSPI)
+import NitroWebRTCSPI
+#endif
+#if canImport(NitroWebRTCSPIC)
+import NitroWebRTCSPIC
+#endif
+import os
+import WebRTC
 
 /// Process-wide ObjC-discoverable weak registry bridging live Chromium `RTCVideoTrack`
 /// instances, shared `RTCPeerConnectionFactory`, composable staged GPU video frame processor

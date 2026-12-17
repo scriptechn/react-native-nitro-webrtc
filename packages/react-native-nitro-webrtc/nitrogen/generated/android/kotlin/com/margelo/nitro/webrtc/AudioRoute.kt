@@ -9,6 +9,7 @@ package com.margelo.nitro.webrtc
 
 import androidx.annotation.Keep
 import com.facebook.proguard.annotations.DoNotStrip
+import java.util.Objects
 
 
 /**
@@ -30,21 +31,24 @@ data class AudioRoute(
   @Keep
   val isActive: Boolean
 ) {
+  /* primary constructor */
+
   override fun equals(other: Any?): Boolean {
     if (this === other) return true
     if (other !is AudioRoute) return false
-    return this.id == other.id
-      && this.name == other.name
-      && this.kind == other.kind
-      && this.isActive == other.isActive
+    return Objects.deepEquals(this.id, other.id)
+      && Objects.deepEquals(this.name, other.name)
+      && Objects.deepEquals(this.kind, other.kind)
+      && Objects.deepEquals(this.isActive, other.isActive)
   }
 
   override fun hashCode(): Int {
-    var result = this.id.hashCode()
-    result = 31 * result + this.name.hashCode()
-    result = 31 * result + this.kind.hashCode()
-    result = 31 * result + this.isActive.hashCode()
-    return result
+    return arrayOf<Any?>(
+      id,
+      name,
+      kind,
+      isActive
+    ).contentDeepHashCode()
   }
 
   companion object {

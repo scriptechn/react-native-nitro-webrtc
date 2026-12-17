@@ -1,4 +1,4 @@
-import { registerWebRTCGlobals } from './globals'
+import { registerWebRTCGlobals } from './globals.js'
 
 /**
  * `mediasoup-client` handlers that work on top of this shim.

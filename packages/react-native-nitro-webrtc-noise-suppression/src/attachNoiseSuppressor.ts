@@ -1,4 +1,4 @@
-import type { NoiseSuppressor } from './specs/NoiseSuppressor.nitro'
+import type { NoiseSuppressor } from './specs/NoiseSuppressor.nitro.js'
 
 /** Structural match for `AudioSession` from `@scriptechn/react-native-nitro-webrtc`. */
 export interface AudioBridgeHost {

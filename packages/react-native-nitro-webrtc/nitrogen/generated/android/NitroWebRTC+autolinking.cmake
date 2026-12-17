@@ -5,107 +5,101 @@
 # Copyright © Marc Rousavy @ Margelo
 #
 
-target_compile_features(NitroWebRTC PUBLIC cxx_std_20)
-target_include_directories(NitroWebRTC PRIVATE
-  "${CMAKE_CURRENT_LIST_DIR}/../shared/c++/include"
-  "${CMAKE_CURRENT_LIST_DIR}/c++/include"
-  "${CMAKE_CURRENT_LIST_DIR}/include"
-)
-target_sources(NitroWebRTC PRIVATE
-  "${CMAKE_CURRENT_LIST_DIR}/NitroWebRTCOnLoad.cpp"
-  "${CMAKE_CURRENT_LIST_DIR}/../android/c++/JAnswerOptions.cpp"
-  "${CMAKE_CURRENT_LIST_DIR}/../android/c++/JAudioConstraints.cpp"
-  "${CMAKE_CURRENT_LIST_DIR}/../android/c++/JAudioLevelInfo.cpp"
-  "${CMAKE_CURRENT_LIST_DIR}/../android/c++/JAudioRoute.cpp"
-  "${CMAKE_CURRENT_LIST_DIR}/../android/c++/JAudioRouteKind.cpp"
-  "${CMAKE_CURRENT_LIST_DIR}/../android/c++/JAudioSessionConfig.cpp"
-  "${CMAKE_CURRENT_LIST_DIR}/../android/c++/JAudioSessionMode.cpp"
-  "${CMAKE_CURRENT_LIST_DIR}/../android/c++/JBundlePolicy.cpp"
-  "${CMAKE_CURRENT_LIST_DIR}/../android/c++/JCallback_void.cpp"
-  "${CMAKE_CURRENT_LIST_DIR}/../android/c++/JCallback_void_ArrayBuffer.cpp"
-  "${CMAKE_CURRENT_LIST_DIR}/../android/c++/JCallback_void_AudioLevelInfo.cpp"
-  "${CMAKE_CURRENT_LIST_DIR}/../android/c++/JCallback_void_DataChannelState.cpp"
-  "${CMAKE_CURRENT_LIST_DIR}/../android/c++/JCallback_void_IceConnectionState.cpp"
-  "${CMAKE_CURRENT_LIST_DIR}/../android/c++/JCallback_void_IceGatheringState.cpp"
-  "${CMAKE_CURRENT_LIST_DIR}/../android/c++/JCallback_void_PeerConnectionState.cpp"
-  "${CMAKE_CURRENT_LIST_DIR}/../android/c++/JCallback_void_SignalingState.cpp"
-  "${CMAKE_CURRENT_LIST_DIR}/../android/c++/JCallback_void_TrackEvent.cpp"
-  "${CMAKE_CURRENT_LIST_DIR}/../android/c++/JCallback_void_bool.cpp"
-  "${CMAKE_CURRENT_LIST_DIR}/../android/c++/JCallback_void_std__optional_IceCandidate_.cpp"
-  "${CMAKE_CURRENT_LIST_DIR}/../android/c++/JCallback_void_std__shared_ptr_HybridDataChannelSpec_.cpp"
-  "${CMAKE_CURRENT_LIST_DIR}/../android/c++/JCallback_void_std__string.cpp"
-  "${CMAKE_CURRENT_LIST_DIR}/../android/c++/JCallback_void_std__vector_AudioRoute_.cpp"
-  "${CMAKE_CURRENT_LIST_DIR}/../android/c++/JCameraFacing.cpp"
-  "${CMAKE_CURRENT_LIST_DIR}/../android/c++/JContinualGatheringPolicy.cpp"
-  "${CMAKE_CURRENT_LIST_DIR}/../android/c++/JDataChannelInit.cpp"
-  "${CMAKE_CURRENT_LIST_DIR}/../android/c++/JDataChannelState.cpp"
-  "${CMAKE_CURRENT_LIST_DIR}/../android/c++/JDegradationPreference.cpp"
-  "${CMAKE_CURRENT_LIST_DIR}/../android/c++/JHybridAudioSessionSpec.cpp"
-  "${CMAKE_CURRENT_LIST_DIR}/../android/c++/JHybridAudioTrackSpec.cpp"
-  "${CMAKE_CURRENT_LIST_DIR}/../android/c++/JHybridDataChannelSpec.cpp"
-  "${CMAKE_CURRENT_LIST_DIR}/../android/c++/JHybridMediaDevicesSpec.cpp"
-  "${CMAKE_CURRENT_LIST_DIR}/../android/c++/JHybridMediaStreamTrackSpec.cpp"
-  "${CMAKE_CURRENT_LIST_DIR}/../android/c++/JHybridPeerConnectionSpec.cpp"
-  "${CMAKE_CURRENT_LIST_DIR}/../android/c++/JHybridRtpReceiverSpec.cpp"
-  "${CMAKE_CURRENT_LIST_DIR}/../android/c++/JHybridRtpSenderSpec.cpp"
-  "${CMAKE_CURRENT_LIST_DIR}/../android/c++/JHybridRtpTransceiverSpec.cpp"
-  "${CMAKE_CURRENT_LIST_DIR}/../android/c++/JHybridVideoTrackSpec.cpp"
-  "${CMAKE_CURRENT_LIST_DIR}/../android/c++/JHybridWebRTCDebugSpec.cpp"
-  "${CMAKE_CURRENT_LIST_DIR}/../android/c++/JIceCandidate.cpp"
-  "${CMAKE_CURRENT_LIST_DIR}/../android/c++/JIceConnectionState.cpp"
-  "${CMAKE_CURRENT_LIST_DIR}/../android/c++/JIceGatheringState.cpp"
-  "${CMAKE_CURRENT_LIST_DIR}/../android/c++/JIceServer.cpp"
-  "${CMAKE_CURRENT_LIST_DIR}/../android/c++/JIceTransportPolicy.cpp"
-  "${CMAKE_CURRENT_LIST_DIR}/../android/c++/JListenerSubscription.cpp"
-  "${CMAKE_CURRENT_LIST_DIR}/../android/c++/JMediaDeviceInfo.cpp"
-  "${CMAKE_CURRENT_LIST_DIR}/../android/c++/JMediaDeviceKind.cpp"
-  "${CMAKE_CURRENT_LIST_DIR}/../android/c++/JMediaKind.cpp"
-  "${CMAKE_CURRENT_LIST_DIR}/../android/c++/JMediaPermissions.cpp"
-  "${CMAKE_CURRENT_LIST_DIR}/../android/c++/JOfferOptions.cpp"
-  "${CMAKE_CURRENT_LIST_DIR}/../android/c++/JPeerConnectionState.cpp"
-  "${CMAKE_CURRENT_LIST_DIR}/../android/c++/JPermissionState.cpp"
-  "${CMAKE_CURRENT_LIST_DIR}/../android/c++/JRTCConfiguration.cpp"
-  "${CMAKE_CURRENT_LIST_DIR}/../android/c++/JRTCStatsEntry.cpp"
-  "${CMAKE_CURRENT_LIST_DIR}/../android/c++/JRTCStatsReport.cpp"
-  "${CMAKE_CURRENT_LIST_DIR}/../android/c++/JRtcpMuxPolicy.cpp"
-  "${CMAKE_CURRENT_LIST_DIR}/../android/c++/JRtpCodecCapability.cpp"
-  "${CMAKE_CURRENT_LIST_DIR}/../android/c++/JRtpEncodingParameters.cpp"
-  "${CMAKE_CURRENT_LIST_DIR}/../android/c++/JRtpSendParameters.cpp"
-  "${CMAKE_CURRENT_LIST_DIR}/../android/c++/JRtpTransceiverInit.cpp"
-  "${CMAKE_CURRENT_LIST_DIR}/../android/c++/JSdpType.cpp"
-  "${CMAKE_CURRENT_LIST_DIR}/../android/c++/JSessionDescription.cpp"
-  "${CMAKE_CURRENT_LIST_DIR}/../android/c++/JSignalingState.cpp"
-  "${CMAKE_CURRENT_LIST_DIR}/../android/c++/JStatsValue.cpp"
-  "${CMAKE_CURRENT_LIST_DIR}/../android/c++/JTrackEvent.cpp"
-  "${CMAKE_CURRENT_LIST_DIR}/../android/c++/JTrackReadyState.cpp"
-  "${CMAKE_CURRENT_LIST_DIR}/../android/c++/JTransceiverDirection.cpp"
-  "${CMAKE_CURRENT_LIST_DIR}/../android/c++/JUserMediaConstraints.cpp"
-  "${CMAKE_CURRENT_LIST_DIR}/../android/c++/JUserMediaResult.cpp"
-  "${CMAKE_CURRENT_LIST_DIR}/../android/c++/JVariant_HybridMediaStreamTrackSpec_MediaKind.cpp"
-  "${CMAKE_CURRENT_LIST_DIR}/../android/c++/JVideoConstraints.cpp"
-  "${CMAKE_CURRENT_LIST_DIR}/../android/c++/JVideoTrackSettings.cpp"
-  "${CMAKE_CURRENT_LIST_DIR}/../android/c++/JWebRTCDebugStats.cpp"
-  "${CMAKE_CURRENT_LIST_DIR}/../shared/c++/NitroWebRTCCxxModule.cpp"
+# This is a CMake file that adds all files generated by Nitrogen
+# to the current CMake project.
+#
+# To use it, add this to your CMakeLists.txt:
+# ```cmake
+# include(${CMAKE_SOURCE_DIR}/../nitrogen/generated/android/NitroWebRTC+autolinking.cmake)
+# ```
+
+# Define a flag to check if we are building properly
+add_definitions(-DBUILDING_NITROWEBRTC_WITH_GENERATED_CMAKE_PROJECT)
+
+# Enable Raw Props parsing in react-native (for Nitro Views)
+add_definitions(-DRN_SERIALIZABLE_STATE)
+
+# Add all headers that were generated by Nitrogen
+include_directories(
+  "../nitrogen/generated/shared/c++"
+  "../nitrogen/generated/android/c++"
+  "../nitrogen/generated/android/"
 )
 
-find_package(fbjni REQUIRED CONFIG)
-find_package(react-native-nitro-modules REQUIRED CONFIG)
-find_package(ReactAndroid REQUIRED CONFIG)
-target_link_libraries(NitroWebRTC
-  fbjni::fbjni
-  react-native-nitro-modules::NitroModules
-  ReactAndroid::jsi
-  ReactAndroid::reactnative
+# Add all .cpp sources that were generated by Nitrogen
+target_sources(
+  # CMake project name (Android C++ library name)
+  NitroWebRTC PRIVATE
+  # Autolinking Setup
+  ../nitrogen/generated/android/NitroWebRTCOnLoad.cpp
+  # Shared Nitrogen C++ sources
+  ../nitrogen/generated/shared/c++/HybridAudioSessionSpec.cpp
+  ../nitrogen/generated/shared/c++/HybridAudioTrackSpec.cpp
+  ../nitrogen/generated/shared/c++/HybridDataChannelSpec.cpp
+  ../nitrogen/generated/shared/c++/HybridMediaDevicesSpec.cpp
+  ../nitrogen/generated/shared/c++/HybridMediaStreamTrackSpec.cpp
+  ../nitrogen/generated/shared/c++/HybridPeerConnectionSpec.cpp
+  ../nitrogen/generated/shared/c++/HybridRtpReceiverSpec.cpp
+  ../nitrogen/generated/shared/c++/HybridRtpSenderSpec.cpp
+  ../nitrogen/generated/shared/c++/HybridRtpTransceiverSpec.cpp
+  ../nitrogen/generated/shared/c++/HybridVideoTrackSpec.cpp
+  ../nitrogen/generated/shared/c++/HybridWebRTCDebugSpec.cpp
+  ../nitrogen/generated/shared/c++/HybridWebRTCFactorySpec.cpp
+  # Android-specific Nitrogen C++ sources
+  ../nitrogen/generated/android/c++/JHybridAudioSessionSpec.cpp
+  ../nitrogen/generated/android/c++/JHybridAudioTrackSpec.cpp
+  ../nitrogen/generated/android/c++/JHybridDataChannelSpec.cpp
+  ../nitrogen/generated/android/c++/JHybridMediaDevicesSpec.cpp
+  ../nitrogen/generated/android/c++/JHybridMediaStreamTrackSpec.cpp
+  ../nitrogen/generated/android/c++/JHybridPeerConnectionSpec.cpp
+  ../nitrogen/generated/android/c++/JStatsValue.cpp
+  ../nitrogen/generated/android/c++/JVariant_HybridMediaStreamTrackSpec_MediaKind.cpp
+  ../nitrogen/generated/android/c++/JHybridRtpReceiverSpec.cpp
+  ../nitrogen/generated/android/c++/JHybridRtpSenderSpec.cpp
+  ../nitrogen/generated/android/c++/JHybridRtpTransceiverSpec.cpp
+  ../nitrogen/generated/android/c++/JHybridVideoTrackSpec.cpp
+  ../nitrogen/generated/android/c++/JHybridWebRTCDebugSpec.cpp
+  ../nitrogen/generated/android/c++/JHybridWebRTCFactorySpec.cpp
 )
-# Match React Native's ReactAndroid/cmake-utils/folly-flags.cmake.
-target_compile_definitions(NitroWebRTC PRIVATE
-  RN_SERIALIZABLE_STATE
-  FOLLY_NO_CONFIG=1
-  FOLLY_HAVE_CLOCK_GETTIME=1
-  FOLLY_USE_LIBCPP=1
-  FOLLY_CFG_NO_COROUTINES=1
-  FOLLY_MOBILE=1
-  FOLLY_HAVE_RECVMMSG=1
-  FOLLY_HAVE_PTHREAD=1
-  FOLLY_HAVE_XSI_STRERROR_R=1
+
+# From node_modules/react-native/ReactAndroid/cmake-utils/folly-flags.cmake
+# Used in node_modules/react-native/ReactAndroid/cmake-utils/ReactNative-application.cmake
+target_compile_definitions(
+  NitroWebRTC PRIVATE
+  -DFOLLY_NO_CONFIG=1
+  -DFOLLY_HAVE_CLOCK_GETTIME=1
+  -DFOLLY_USE_LIBCPP=1
+  -DFOLLY_CFG_NO_COROUTINES=1
+  -DFOLLY_MOBILE=1
+  -DFOLLY_HAVE_RECVMMSG=1
+  -DFOLLY_HAVE_PTHREAD=1
+  # Once we target android-23 above, we can comment
+  # the following line. NDK uses GNU style stderror_r() after API 23.
+  -DFOLLY_HAVE_XSI_STRERROR_R=1
 )
+
+# Add all libraries required by the generated specs
+find_package(fbjni REQUIRED) # <-- Used for communication between Java <-> C++
+find_package(ReactAndroid REQUIRED) # <-- Used to set up React Native bindings (e.g. CallInvoker/TurboModule)
+find_package(react-native-nitro-modules REQUIRED) # <-- Used to create all HybridObjects and use the Nitro core library
+
+# Link all libraries together
+target_link_libraries(
+        NitroWebRTC
+        fbjni::fbjni                              # <-- Facebook C++ JNI helpers
+        ReactAndroid::jsi                         # <-- RN: JSI
+        react-native-nitro-modules::NitroModules  # <-- NitroModules Core :)
+)
+
+# Link react-native (different prefab between RN 0.75 and RN 0.76)
+if(ReactAndroid_VERSION_MINOR GREATER_EQUAL 76)
+    target_link_libraries(
+        NitroWebRTC
+        ReactAndroid::reactnative                 # <-- RN: Native Modules umbrella prefab
+    )
+else()
+    target_link_libraries(
+        NitroWebRTC
+        ReactAndroid::react_nativemodule_core     # <-- RN: TurboModules Core
+    )
+endif()

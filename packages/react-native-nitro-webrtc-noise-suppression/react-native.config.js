@@ -1,5 +1,5 @@
 // https://github.com/react-native-community/cli/blob/main/docs/dependencies.md
-// iOS builds through Package.swift (React Native SwiftPM autolinking); Android through android/build.gradle.
+// iOS builds through NitroWebRTCNoiseSuppression.podspec (CocoaPods autolinking); Android through android/build.gradle.
 
 module.exports = {
   dependency: {

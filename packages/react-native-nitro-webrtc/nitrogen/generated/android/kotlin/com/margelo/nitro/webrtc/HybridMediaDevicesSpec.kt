@@ -12,7 +12,6 @@ import com.facebook.jni.HybridData
 import com.facebook.proguard.annotations.DoNotStrip
 import dalvik.annotation.optimization.FastNative
 import com.margelo.nitro.core.Promise
-import com.margelo.nitro.webrtc.HybridMediaDevices
 import com.margelo.nitro.core.HybridObject
 
 /**
@@ -28,10 +27,28 @@ import com.margelo.nitro.core.HybridObject
 )
 abstract class HybridMediaDevicesSpec: HybridObject() {
   // Properties
-
+  
 
   // Methods
-
+  @DoNotStrip
+  @Keep
+  abstract fun enumerateDevices(): Promise<Array<MediaDeviceInfo>>
+  
+  @DoNotStrip
+  @Keep
+  abstract fun checkPermissions(): Promise<MediaPermissions>
+  
+  @DoNotStrip
+  @Keep
+  abstract fun requestPermissions(camera: Boolean, microphone: Boolean): Promise<MediaPermissions>
+  
+  @DoNotStrip
+  @Keep
+  abstract fun getUserMedia(constraints: UserMediaConstraints): Promise<UserMediaResult>
+  
+  @DoNotStrip
+  @Keep
+  abstract fun getVideoTrack(trackId: String): HybridVideoTrackSpec?
 
   // Default implementation of `HybridObject.toString()`
   override fun toString(): String {
@@ -45,74 +62,12 @@ abstract class HybridMediaDevicesSpec: HybridObject() {
     // C++ JHybridMediaDevicesSpec::CxxPart::initHybrid(...)
     @FastNative
     external override fun initHybrid(): HybridData
-
-    companion object {
-      @DoNotStrip
-      @Keep
-      @JvmField
-      val implementationClass_cxx: Class<out HybridMediaDevicesSpec> = HybridMediaDevices::class.java
-    }
   }
   override fun createCxxPart(): CxxPart {
     return CxxPart(this)
   }
 
-  interface Companion {
-    // Static Properties
-
-
-    // Static Methods
-    fun enumerateDevices(): Promise<Array<MediaDeviceInfo>>
-
-    fun checkPermissions(): Promise<MediaPermissions>
-
-    fun requestPermissions(camera: Boolean, microphone: Boolean): Promise<MediaPermissions>
-
-    fun getUserMedia(constraints: UserMediaConstraints): Promise<UserMediaResult>
-
-    fun getVideoTrack(trackId: String): HybridVideoTrackSpec?
-  }
-
-  protected companion object Bridge {
+  companion object {
     protected const val TAG = "HybridMediaDevicesSpec"
-
-    private val implementationCompanion: Companion
-      get() = HybridMediaDevices
-
-    // Static methods
-    @JvmStatic
-    @DoNotStrip
-    @Keep
-    private fun enumerateDevices_cxx(): Promise<Array<MediaDeviceInfo>> {
-      return HybridMediaDevices.enumerateDevices()
-    }
-
-    @JvmStatic
-    @DoNotStrip
-    @Keep
-    private fun checkPermissions_cxx(): Promise<MediaPermissions> {
-      return HybridMediaDevices.checkPermissions()
-    }
-
-    @JvmStatic
-    @DoNotStrip
-    @Keep
-    private fun requestPermissions_cxx(camera: Boolean, microphone: Boolean): Promise<MediaPermissions> {
-      return HybridMediaDevices.requestPermissions(camera, microphone)
-    }
-
-    @JvmStatic
-    @DoNotStrip
-    @Keep
-    private fun getUserMedia_cxx(constraints: UserMediaConstraints): Promise<UserMediaResult> {
-      return HybridMediaDevices.getUserMedia(constraints)
-    }
-
-    @JvmStatic
-    @DoNotStrip
-    @Keep
-    private fun getVideoTrack_cxx(trackId: String): HybridVideoTrackSpec? {
-      return HybridMediaDevices.getVideoTrack(trackId)
-    }
   }
 }

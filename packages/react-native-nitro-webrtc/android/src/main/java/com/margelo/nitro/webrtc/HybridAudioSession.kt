@@ -7,15 +7,43 @@ import android.media.AudioDeviceInfo
 import android.media.AudioFocusRequest
 import android.media.AudioManager
 import android.os.Build
-import com.margelo.nitro.core.Callback
+import androidx.annotation.Keep
+import com.facebook.proguard.annotations.DoNotStrip
 import com.margelo.nitro.core.Promise
-import com.margelo.nitro.core.callAndForget
 
+@Keep
+@DoNotStrip
 class HybridAudioSession : HybridAudioSessionSpec() {
-  companion object : HybridAudioSessionSpec.Companion {
+  override fun configure(config: AudioSessionConfig): Promise<Unit> =
+    Companion.configure(config)
+
+  override fun setActive(active: Boolean): Promise<Unit> =
+    Companion.setActive(active)
+
+  override fun getAvailableRoutes(): Array<AudioRoute> =
+    Companion.getAvailableRoutes()
+
+  override fun selectRoute(kind: AudioRouteKind): Promise<Unit> =
+    Companion.selectRoute(kind)
+
+  override fun selectRouteById(routeId: String): Promise<Unit> =
+    Companion.selectRouteById(routeId)
+
+  override fun addOnRouteChangeListener(
+    listener: (routes: Array<AudioRoute>) -> Unit
+  ): ListenerSubscription =
+    Companion.addOnRouteChangeListener(listener)
+
+  override fun isNativeAudioProcessingSupported(): Boolean =
+    Companion.isNativeAudioProcessingSupported()
+
+  override fun setNativeAudioBridge(handle: Long) =
+    Companion.setNativeAudioBridge(handle)
+
+  companion object {
     private val lock = Any()
     private var nextListenerId = 1L
-    private val routeListeners = LinkedHashMap<Long, Callback<(Array<AudioRoute>) -> Unit>>()
+    private val routeListeners = LinkedHashMap<Long, (Array<AudioRoute>) -> Unit>()
     private var deviceCallback: AudioDeviceCallback? = null
     private var commDeviceListener: Any? = null
     private var audioFocusRequest: AudioFocusRequest? = null
@@ -34,8 +62,8 @@ class HybridAudioSession : HybridAudioSessionSpec() {
       return WebRTCEngine.requireContext().getSystemService(Context.AUDIO_SERVICE) as AudioManager
     }
 
-    override fun configure(config: AudioSessionConfig): Promise<Unit> {
-      return Promise.parallel(WebRTCEngine.audioExecutor) {
+    fun configure(config: AudioSessionConfig): Promise<Unit> {
+      return WebRTCEngine.audioExecutor.submitPromise {
         val manual = config.manualAudioSession ?: false
         val btAllowed = config.allowBluetooth ?: true
         val mode = config.mode ?: AudioSessionMode.VIDEO_CHAT
@@ -44,7 +72,7 @@ class HybridAudioSession : HybridAudioSessionSpec() {
         allowBluetooth = btAllowed
         configuredMode = mode
 
-        if (manual) return@parallel
+        if (manual) return@submitPromise
 
         val am = audioManager()
         am.mode = when (mode) {
@@ -64,9 +92,9 @@ class HybridAudioSession : HybridAudioSessionSpec() {
     }
 
     @Suppress("DEPRECATION")
-    override fun setActive(active: Boolean): Promise<Unit> {
-      return Promise.parallel(WebRTCEngine.audioExecutor) {
-        if (manualAudioSession) return@parallel
+    fun setActive(active: Boolean): Promise<Unit> {
+      return WebRTCEngine.audioExecutor.submitPromise {
+        if (manualAudioSession) return@submitPromise
         val am = audioManager()
         if (active) {
           val mode = configuredMode
@@ -104,19 +132,19 @@ class HybridAudioSession : HybridAudioSessionSpec() {
       }
     }
 
-    override fun getAvailableRoutes(): Array<AudioRoute> {
+    fun getAvailableRoutes(): Array<AudioRoute> {
       return computeRoutes(audioManager())
     }
 
     @Suppress("DEPRECATION")
-    override fun selectRoute(kind: AudioRouteKind): Promise<Unit> {
-      return Promise.parallel(WebRTCEngine.audioExecutor) {
+    fun selectRoute(kind: AudioRouteKind): Promise<Unit> {
+      return WebRTCEngine.audioExecutor.submitPromise {
         // When Telecom / ConnectionService owns audio routing, do not override it.
-        if (manualAudioSession) return@parallel
+        if (manualAudioSession) return@submitPromise
 
         val am = audioManager()
         if (kind == AudioRouteKind.BLUETOOTH && !allowBluetooth) {
-          return@parallel
+          return@submitPromise
         }
 
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
@@ -164,7 +192,7 @@ class HybridAudioSession : HybridAudioSessionSpec() {
     }
 
     @Suppress("DEPRECATION")
-    override fun selectRouteById(routeId: String): Promise<Unit> {
+    fun selectRouteById(routeId: String): Promise<Unit> {
       if (routeId == "speaker") {
         return selectRoute(AudioRouteKind.SPEAKER)
       }
@@ -172,8 +200,8 @@ class HybridAudioSession : HybridAudioSessionSpec() {
         return selectRoute(AudioRouteKind.EARPIECE)
       }
 
-      return Promise.parallel(WebRTCEngine.audioExecutor) {
-        if (manualAudioSession) return@parallel
+      return WebRTCEngine.audioExecutor.submitPromise {
+        if (manualAudioSession) return@submitPromise
         val am = audioManager()
 
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
@@ -227,8 +255,8 @@ class HybridAudioSession : HybridAudioSessionSpec() {
       }
     }
 
-    override fun addOnRouteChangeListener(
-      listener: Callback<(Array<AudioRoute>) -> Unit>
+    fun addOnRouteChangeListener(
+      listener: (Array<AudioRoute>) -> Unit
     ): ListenerSubscription {
       val id: Long
       val callbackToRegister: AudioDeviceCallback?
@@ -276,7 +304,7 @@ class HybridAudioSession : HybridAudioSessionSpec() {
         }
       }
 
-      return ListenerSubscription(Callback.native {
+      return ListenerSubscription {
         val callbackToUnregister: AudioDeviceCallback?
         val commListenerToUnregister: Any?
         synchronized(lock) {
@@ -300,14 +328,14 @@ class HybridAudioSession : HybridAudioSessionSpec() {
             )
           }
         }
-      })
+      }
     }
 
-    override fun isNativeAudioProcessingSupported(): Boolean {
+    fun isNativeAudioProcessingSupported(): Boolean {
       return WebRTCEngine.supportsNativeAudioProcessing
     }
 
-    override fun setNativeAudioBridge(handle: Long) {
+    fun setNativeAudioBridge(handle: Long) {
       // Attaches/detaches stage "default" at NitroAudioStage.DENOISE (200), preserving other stages.
       WebRTCEngine.setNativeAudioBridge(handle)
     }
@@ -315,7 +343,7 @@ class HybridAudioSession : HybridAudioSessionSpec() {
     private fun notifyRouteListeners(am: AudioManager) {
       val routes = computeRoutes(am)
       val listeners = synchronized(lock) { routeListeners.values.toList() }
-      listeners.forEach { it.callAndForget(routes) }
+      listeners.forEach { it(routes) }
     }
 
     @Suppress("DEPRECATION")

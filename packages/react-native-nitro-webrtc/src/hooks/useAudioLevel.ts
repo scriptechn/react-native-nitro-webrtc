@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
-import type { AudioTrack } from '../specs/AudioTrack.nitro'
-import type { AudioLevelInfo } from '../specs/types/MediaTypes'
+import type { AudioTrack } from '../specs/AudioTrack.nitro.js'
+import type { AudioLevelInfo } from '../specs/types/MediaTypes.js'
 
 const SILENT: AudioLevelInfo = {
   level: 0,

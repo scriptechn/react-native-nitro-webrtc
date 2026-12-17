@@ -1,7 +1,11 @@
-internal import Foundation
-internal import NitroModules
-internal import NitroWebRTCSPI
-internal import UIKit
+import Foundation
+import NitroModules
+#if canImport(NitroWebRTCSPI)
+import NitroWebRTCSPI
+#else
+import NitroWebRTC
+#endif
+import UIKit
 
 /// Fabric `HybridView` for `<RTCVideoView />`. A thin wrapper: all rendering lives in
 /// ``SampleBufferVideoView`` (an `AVSampleBufferDisplayLayer` sink attached through `NitroWebRTCSPI`).
@@ -23,10 +27,10 @@ final class HybridNativeRTCVideoView: HybridNativeRTCVideoViewSpec, RecyclableVi
   private var _trackId: String?
   private var sinkToken: NitroRegistrationToken?
 
-  override init() throws {
-    try super.init()
+  override init() {
+    super.init()
     view.onFirstFrameCallback = { [weak self] in
-      self?.onFirstFrameRendered?.callAndForget(())
+      self?.onFirstFrameRendered?()
     }
     view.onVideoSizeCallback = { [weak self] width, height, rotation in
       let dims = VideoDimensions(
@@ -34,7 +38,7 @@ final class HybridNativeRTCVideoView: HybridNativeRTCVideoViewSpec, RecyclableVi
         height: Double(height),
         rotation: Double(rotation)
       )
-      self?.onVideoSizeChanged?.callAndForget(dims)
+      self?.onVideoSizeChanged?(dims)
     }
     view.onWindowAttachmentChanged = { [weak self] isAttached in
       self?.handleWindowAttachmentChanged(isAttached)
@@ -92,11 +96,11 @@ final class HybridNativeRTCVideoView: HybridNativeRTCVideoViewSpec, RecyclableVi
 
   var androidRenderMode: AndroidRenderMode = .texture
 
-  var onFirstFrameRendered: (any Callback<(), Void>)?
-  var onVideoSizeChanged: (any Callback<(VideoDimensions), Void>)?
+  var onFirstFrameRendered: (() -> Void)?
+  var onVideoSizeChanged: ((_ dimensions: VideoDimensions) -> Void)?
 
-  func captureFrameToFile() throws -> any Promise<String> {
-    return Promise_swift__String.parallel(Self.snapshotQueue) { [weak self] in
+  func captureFrameToFile() throws -> Promise<String> {
+    return Promise.parallel(Self.snapshotQueue) { [weak self] in
       guard let self else {
         throw RuntimeError("RTCVideoView was deallocated.")
       }

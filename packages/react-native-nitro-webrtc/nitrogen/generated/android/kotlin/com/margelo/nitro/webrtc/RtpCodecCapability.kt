@@ -9,6 +9,7 @@ package com.margelo.nitro.webrtc
 
 import androidx.annotation.Keep
 import com.facebook.proguard.annotations.DoNotStrip
+import java.util.Objects
 
 
 /**
@@ -30,21 +31,24 @@ data class RtpCodecCapability(
   @Keep
   val sdpFmtpLine: String?
 ) {
+  /* primary constructor */
+
   override fun equals(other: Any?): Boolean {
     if (this === other) return true
     if (other !is RtpCodecCapability) return false
-    return this.mimeType == other.mimeType
-      && this.clockRate.toBits() == other.clockRate.toBits()
-      && (this.channels == null && other.channels == null || this.channels != null && other.channels != null && this.channels.toBits() == other.channels.toBits())
-      && (this.sdpFmtpLine == null && other.sdpFmtpLine == null || this.sdpFmtpLine != null && other.sdpFmtpLine != null && this.sdpFmtpLine == other.sdpFmtpLine)
+    return Objects.deepEquals(this.mimeType, other.mimeType)
+      && Objects.deepEquals(this.clockRate, other.clockRate)
+      && Objects.deepEquals(this.channels, other.channels)
+      && Objects.deepEquals(this.sdpFmtpLine, other.sdpFmtpLine)
   }
 
   override fun hashCode(): Int {
-    var result = this.mimeType.hashCode()
-    result = 31 * result + this.clockRate.hashCode()
-    result = 31 * result + (if (this.channels != null) this.channels.hashCode() else 0)
-    result = 31 * result + (if (this.sdpFmtpLine != null) this.sdpFmtpLine.hashCode() else 0)
-    return result
+    return arrayOf<Any?>(
+      mimeType,
+      clockRate,
+      channels,
+      sdpFmtpLine
+    ).contentDeepHashCode()
   }
 
   companion object {

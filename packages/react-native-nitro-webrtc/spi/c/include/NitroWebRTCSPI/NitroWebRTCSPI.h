@@ -2,9 +2,9 @@
 
 #include <stdint.h>
 
-#include <NitroWebRTCSPI/NitroAudioBridge.h>
-#include <NitroWebRTCSPI/NitroEncodedFrameTransformerBridge.h>
-#include <NitroWebRTCSPI/NitroFrameCryptorBridge.h>
+#include "NitroAudioBridge.h"
+#include "NitroEncodedFrameTransformerBridge.h"
+#include "NitroFrameCryptorBridge.h"
 
 #ifdef __cplusplus
 extern "C" {

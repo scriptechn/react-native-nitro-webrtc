@@ -1,11 +1,15 @@
-internal import AVFoundation
-internal import Foundation
-internal import NitroModules
-internal import WebRTC
+import AVFoundation
+import Foundation
+import NitroModules
+import WebRTC
 
 final class HybridMediaDevices: HybridMediaDevicesSpec {
-  static func enumerateDevices() throws -> any Promise<[MediaDeviceInfo]> {
-    return Promise___NitroWebRTC__SwiftContainer_swift__Array___NitroWebRTC__MediaDeviceInfo_.parallel(
+  override init() {
+    super.init()
+  }
+
+  func enumerateDevices() throws -> Promise<[MediaDeviceInfo]> {
+    return Promise.parallel(
       WebRTCEngine.shared.captureQueue
     ) {
       var results: [MediaDeviceInfo] = []
@@ -52,41 +56,41 @@ final class HybridMediaDevices: HybridMediaDevicesSpec {
     }
   }
 
-  static func checkPermissions() throws -> any Promise<MediaPermissions> {
+  func checkPermissions() throws -> Promise<MediaPermissions> {
     WebRTCEngine.shared.warmUpAsync()
-    let cameraStatus = mapAVAuthorizationStatus(AVCaptureDevice.authorizationStatus(for: .video))
-    let micStatus = mapAVAuthorizationStatus(AVCaptureDevice.authorizationStatus(for: .audio))
-    return Promise___NitroWebRTC__MediaPermissions.resolved(
-      with: MediaPermissions(camera: cameraStatus, microphone: micStatus)
+    let cameraStatus = Self.mapAVAuthorizationStatus(AVCaptureDevice.authorizationStatus(for: .video))
+    let micStatus = Self.mapAVAuthorizationStatus(AVCaptureDevice.authorizationStatus(for: .audio))
+    return Promise.resolved(
+      withResult: MediaPermissions(camera: cameraStatus, microphone: micStatus)
     )
   }
 
-  static func requestPermissions(camera: Bool, microphone: Bool) throws -> any Promise<MediaPermissions> {
+  func requestPermissions(camera: Bool, microphone: Bool) throws -> Promise<MediaPermissions> {
     WebRTCEngine.shared.warmUpAsync()
-    return Promise___NitroWebRTC__MediaPermissions.async {
+    return Promise.async {
       if camera && AVCaptureDevice.authorizationStatus(for: .video) == .notDetermined {
         _ = await AVCaptureDevice.requestAccess(for: .video)
       }
       if microphone && AVCaptureDevice.authorizationStatus(for: .audio) == .notDetermined {
         _ = await AVCaptureDevice.requestAccess(for: .audio)
       }
-      let cameraStatus = mapAVAuthorizationStatus(AVCaptureDevice.authorizationStatus(for: .video))
-      let micStatus = mapAVAuthorizationStatus(AVCaptureDevice.authorizationStatus(for: .audio))
+      let cameraStatus = Self.mapAVAuthorizationStatus(AVCaptureDevice.authorizationStatus(for: .video))
+      let micStatus = Self.mapAVAuthorizationStatus(AVCaptureDevice.authorizationStatus(for: .audio))
       return MediaPermissions(camera: cameraStatus, microphone: micStatus)
     }
   }
 
-  static func getUserMedia(constraints: UserMediaConstraints) throws -> any Promise<UserMediaResult> {
+  func getUserMedia(constraints: UserMediaConstraints) throws -> Promise<UserMediaResult> {
     let wantVideo = constraints.enableVideo ?? (constraints.video != nil)
     let wantAudio = constraints.enableAudio ?? (constraints.audio != nil)
 
     if !wantVideo && !wantAudio {
-      return Promise___NitroWebRTC__UserMediaResult.rejected(
-        with: RuntimeError("getUserMedia() requires at least audio or video to be enabled.")
+      return Promise.rejected(
+        withError: RuntimeError("getUserMedia() requires at least audio or video to be enabled.")
       )
     }
 
-    let promise = Promise___NitroWebRTC__UserMediaResult.pending()
+    let promise = Promise<UserMediaResult>()
 
     WebRTCEngine.shared.captureQueue.async {
       do {
@@ -109,7 +113,7 @@ final class HybridMediaDevices: HybridMediaDevicesSpec {
           let audioConstraints = RTCMediaConstraints(mandatoryConstraints: mandatory, optionalConstraints: nil)
           let source = factory.audioSource(with: audioConstraints)
           let track = factory.audioTrack(with: source, trackId: "audio-\(UUID().uuidString)")
-          let hybridAudio = try HybridAudioTrack(nativeTrack: track, isLocal: true)
+          let hybridAudio = HybridAudioTrack(nativeTrack: track, isLocal: true)
           WebRTCConverters.registerCanonicalAudioTrack(hybridAudio)
           resultAudio = hybridAudio
         }
@@ -134,7 +138,7 @@ final class HybridMediaDevices: HybridMediaDevicesSpec {
 
           #if targetEnvironment(simulator)
           // iOS Simulator has no physical AVCaptureDevice; return a valid live track cleanly.
-          let hybridVideo = try HybridVideoTrack(
+          let hybridVideo = HybridVideoTrack(
             nativeTrack: nativeVideoTrack,
             capturer: nil,
             capturerDelegateProxy: nil,
@@ -147,7 +151,7 @@ final class HybridMediaDevices: HybridMediaDevicesSpec {
           )
           WebRTCConverters.registerCanonicalVideoTrack(hybridVideo)
           resultVideo = hybridVideo
-          promise.resolve(result: UserMediaResult(audioTrack: resultAudio, videoTrack: resultVideo))
+          promise.resolve(withResult: UserMediaResult(audioTrack: resultAudio, videoTrack: resultVideo))
           return
           #else
           guard let device = CameraCaptureHelper.findDevice(
@@ -174,52 +178,47 @@ final class HybridMediaDevices: HybridMediaDevicesSpec {
           #endif
           capturer.startCapture(with: device, format: selection.format, fps: selection.fps) { error in
             if let error {
-              promise.reject(error: RuntimeError(error.localizedDescription))
+              promise.reject(withError: RuntimeError(error.localizedDescription))
               return
             }
-            do {
-              let hybridVideo = try HybridVideoTrack(
-                nativeTrack: nativeVideoTrack,
-                capturer: capturer,
-                capturerDelegateProxy: delegateProxy,
-                device: device,
-                facing: device.position == .front ? .front : .back,
-                width: selection.width,
-                height: selection.height,
-                fps: selection.fps,
-                isLocal: true
-              )
-              WebRTCConverters.registerCanonicalVideoTrack(hybridVideo)
-              promise.resolve(result: UserMediaResult(audioTrack: resultAudio, videoTrack: hybridVideo))
-            } catch {
-              capturer.stopCapture()
-              promise.reject(error: error)
-            }
+            let hybridVideo = HybridVideoTrack(
+              nativeTrack: nativeVideoTrack,
+              capturer: capturer,
+              capturerDelegateProxy: delegateProxy,
+              device: device,
+              facing: device.position == .front ? .front : .back,
+              width: selection.width,
+              height: selection.height,
+              fps: selection.fps,
+              isLocal: true
+            )
+            WebRTCConverters.registerCanonicalVideoTrack(hybridVideo)
+            promise.resolve(withResult: UserMediaResult(audioTrack: resultAudio, videoTrack: hybridVideo))
           }
           return
           #endif
         }
 
-        promise.resolve(result: UserMediaResult(audioTrack: resultAudio, videoTrack: resultVideo))
+        promise.resolve(withResult: UserMediaResult(audioTrack: resultAudio, videoTrack: resultVideo))
       } catch {
-        promise.reject(error: error)
+        promise.reject(withError: error)
       }
     }
 
     return promise
   }
 
-  static func getVideoTrack(trackId: String) throws -> (any HybridVideoTrackSpec)? {
+  func getVideoTrack(trackId: String) throws -> (any HybridVideoTrackSpec)? {
     guard let nativeTrack = NitroWebRTCTrackRegistry.track(forId: trackId) as? RTCVideoTrack else {
       return nil
     }
-    return try WebRTCConverters.getOrRegisterVideoTrack(for: nativeTrack) {
+    return WebRTCConverters.getOrRegisterVideoTrack(for: nativeTrack) {
       let hasStopHandler = NitroWebRTCTrackRegistry.hasStopHandler(trackId: trackId)
       let metadata = NitroWebRTCTrackRegistry.externalTrackMetadata(trackId: trackId)
       let onStop: (() -> Void)? = hasStopHandler ? {
         NitroWebRTCTrackRegistry.invokeStopHandler(trackId: trackId)
       } : nil
-      return try HybridVideoTrack(
+      return HybridVideoTrack(
         nativeTrack: nativeTrack,
         width: Int(metadata?.width ?? 1280),
         height: Int(metadata?.height ?? 720),

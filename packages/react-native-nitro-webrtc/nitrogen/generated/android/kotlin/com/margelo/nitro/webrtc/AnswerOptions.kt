@@ -9,6 +9,7 @@ package com.margelo.nitro.webrtc
 
 import androidx.annotation.Keep
 import com.facebook.proguard.annotations.DoNotStrip
+import java.util.Objects
 
 
 /**
@@ -21,14 +22,18 @@ data class AnswerOptions(
   @Keep
   val voiceActivityDetection: Boolean?
 ) {
+  /* primary constructor */
+
   override fun equals(other: Any?): Boolean {
     if (this === other) return true
     if (other !is AnswerOptions) return false
-    return (this.voiceActivityDetection == null && other.voiceActivityDetection == null || this.voiceActivityDetection != null && other.voiceActivityDetection != null && this.voiceActivityDetection == other.voiceActivityDetection)
+    return Objects.deepEquals(this.voiceActivityDetection, other.voiceActivityDetection)
   }
 
   override fun hashCode(): Int {
-    return (if (this.voiceActivityDetection != null) this.voiceActivityDetection.hashCode() else 0)
+    return arrayOf<Any?>(
+      voiceActivityDetection
+    ).contentDeepHashCode()
   }
 
   companion object {

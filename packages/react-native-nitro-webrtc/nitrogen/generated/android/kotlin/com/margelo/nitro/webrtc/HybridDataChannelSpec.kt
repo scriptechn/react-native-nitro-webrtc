@@ -12,8 +12,6 @@ import com.facebook.jni.HybridData
 import com.facebook.proguard.annotations.DoNotStrip
 import dalvik.annotation.optimization.FastNative
 import com.margelo.nitro.core.ArrayBuffer
-import com.margelo.nitro.core.Callback
-import com.margelo.nitro.webrtc.HybridDataChannel
 import com.margelo.nitro.core.HybridObject
 
 /**
@@ -32,27 +30,27 @@ abstract class HybridDataChannelSpec: HybridObject() {
   @get:DoNotStrip
   @get:Keep
   abstract val id: Double
-
+  
   @get:DoNotStrip
   @get:Keep
   abstract val label: String
-
+  
   @get:DoNotStrip
   @get:Keep
   abstract val subprotocol: String
-
+  
   @get:DoNotStrip
   @get:Keep
   abstract val ordered: Boolean
-
+  
   @get:DoNotStrip
   @get:Keep
   abstract val readyState: DataChannelState
-
+  
   @get:DoNotStrip
   @get:Keep
   abstract val bufferedAmount: Double
-
+  
   @get:DoNotStrip
   @get:Keep
   @set:DoNotStrip
@@ -63,27 +61,47 @@ abstract class HybridDataChannelSpec: HybridObject() {
   @DoNotStrip
   @Keep
   abstract fun sendText(text: String): Boolean
-
+  
   @DoNotStrip
   @Keep
   abstract fun sendBinary(data: ArrayBuffer): Boolean
-
+  
+  abstract fun addOnTextMessageListener(listener: (text: String) -> Unit): ListenerSubscription
+  
   @DoNotStrip
   @Keep
-  abstract fun addOnTextMessageListener(listener: Callback<(text: String) -> Unit>): ListenerSubscription
-
+  private fun addOnTextMessageListener_cxx(listener: Func_void_std__string): ListenerSubscription {
+    val __result = addOnTextMessageListener(listener)
+    return __result
+  }
+  
+  abstract fun addOnBinaryMessageListener(listener: (data: ArrayBuffer) -> Unit): ListenerSubscription
+  
   @DoNotStrip
   @Keep
-  abstract fun addOnBinaryMessageListener(listener: Callback<(data: ArrayBuffer) -> Unit>): ListenerSubscription
-
+  private fun addOnBinaryMessageListener_cxx(listener: Func_void_std__shared_ptr_ArrayBuffer_): ListenerSubscription {
+    val __result = addOnBinaryMessageListener(listener)
+    return __result
+  }
+  
+  abstract fun addOnStateChangeListener(listener: (state: DataChannelState) -> Unit): ListenerSubscription
+  
   @DoNotStrip
   @Keep
-  abstract fun addOnStateChangeListener(listener: Callback<(state: DataChannelState) -> Unit>): ListenerSubscription
-
+  private fun addOnStateChangeListener_cxx(listener: Func_void_DataChannelState): ListenerSubscription {
+    val __result = addOnStateChangeListener(listener)
+    return __result
+  }
+  
+  abstract fun addOnBufferedAmountLowListener(listener: () -> Unit): ListenerSubscription
+  
   @DoNotStrip
   @Keep
-  abstract fun addOnBufferedAmountLowListener(listener: Callback<() -> Unit>): ListenerSubscription
-
+  private fun addOnBufferedAmountLowListener_cxx(listener: Func_void): ListenerSubscription {
+    val __result = addOnBufferedAmountLowListener(listener)
+    return __result
+  }
+  
   @DoNotStrip
   @Keep
   abstract fun close(): Unit
@@ -100,30 +118,12 @@ abstract class HybridDataChannelSpec: HybridObject() {
     // C++ JHybridDataChannelSpec::CxxPart::initHybrid(...)
     @FastNative
     external override fun initHybrid(): HybridData
-
-    companion object {
-      @DoNotStrip
-      @Keep
-      @JvmField
-      val implementationClass_cxx: Class<out HybridDataChannelSpec> = HybridDataChannel::class.java
-    }
   }
   override fun createCxxPart(): CxxPart {
     return CxxPart(this)
   }
 
-  interface Companion {
-    // Static Properties
-
-
-    // Static Methods
-
-  }
-
-  protected companion object Bridge {
+  companion object {
     protected const val TAG = "HybridDataChannelSpec"
-
-    private val implementationCompanion: Companion
-      get() = HybridDataChannel
   }
 }

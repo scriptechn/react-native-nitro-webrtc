@@ -9,6 +9,7 @@ package com.margelo.nitro.webrtc
 
 import androidx.annotation.Keep
 import com.facebook.proguard.annotations.DoNotStrip
+import java.util.Objects
 
 
 /**
@@ -39,27 +40,30 @@ data class RTCConfiguration(
   @Keep
   val requireFrameEncryption: Boolean?
 ) {
+  /* primary constructor */
+
   override fun equals(other: Any?): Boolean {
     if (this === other) return true
     if (other !is RTCConfiguration) return false
-    return (this.iceServers == null && other.iceServers == null || this.iceServers != null && other.iceServers != null && this.iceServers.contentDeepEquals(other.iceServers))
-      && (this.iceTransportPolicy == null && other.iceTransportPolicy == null || this.iceTransportPolicy != null && other.iceTransportPolicy != null && this.iceTransportPolicy == other.iceTransportPolicy)
-      && (this.bundlePolicy == null && other.bundlePolicy == null || this.bundlePolicy != null && other.bundlePolicy != null && this.bundlePolicy == other.bundlePolicy)
-      && (this.rtcpMuxPolicy == null && other.rtcpMuxPolicy == null || this.rtcpMuxPolicy != null && other.rtcpMuxPolicy != null && this.rtcpMuxPolicy == other.rtcpMuxPolicy)
-      && (this.iceCandidatePoolSize == null && other.iceCandidatePoolSize == null || this.iceCandidatePoolSize != null && other.iceCandidatePoolSize != null && this.iceCandidatePoolSize.toBits() == other.iceCandidatePoolSize.toBits())
-      && (this.continualGatheringPolicy == null && other.continualGatheringPolicy == null || this.continualGatheringPolicy != null && other.continualGatheringPolicy != null && this.continualGatheringPolicy == other.continualGatheringPolicy)
-      && (this.requireFrameEncryption == null && other.requireFrameEncryption == null || this.requireFrameEncryption != null && other.requireFrameEncryption != null && this.requireFrameEncryption == other.requireFrameEncryption)
+    return Objects.deepEquals(this.iceServers, other.iceServers)
+      && Objects.deepEquals(this.iceTransportPolicy, other.iceTransportPolicy)
+      && Objects.deepEquals(this.bundlePolicy, other.bundlePolicy)
+      && Objects.deepEquals(this.rtcpMuxPolicy, other.rtcpMuxPolicy)
+      && Objects.deepEquals(this.iceCandidatePoolSize, other.iceCandidatePoolSize)
+      && Objects.deepEquals(this.continualGatheringPolicy, other.continualGatheringPolicy)
+      && Objects.deepEquals(this.requireFrameEncryption, other.requireFrameEncryption)
   }
 
   override fun hashCode(): Int {
-    var result = (if (this.iceServers != null) this.iceServers.contentDeepHashCode() else 0)
-    result = 31 * result + (if (this.iceTransportPolicy != null) this.iceTransportPolicy.hashCode() else 0)
-    result = 31 * result + (if (this.bundlePolicy != null) this.bundlePolicy.hashCode() else 0)
-    result = 31 * result + (if (this.rtcpMuxPolicy != null) this.rtcpMuxPolicy.hashCode() else 0)
-    result = 31 * result + (if (this.iceCandidatePoolSize != null) this.iceCandidatePoolSize.hashCode() else 0)
-    result = 31 * result + (if (this.continualGatheringPolicy != null) this.continualGatheringPolicy.hashCode() else 0)
-    result = 31 * result + (if (this.requireFrameEncryption != null) this.requireFrameEncryption.hashCode() else 0)
-    return result
+    return arrayOf<Any?>(
+      iceServers,
+      iceTransportPolicy,
+      bundlePolicy,
+      rtcpMuxPolicy,
+      iceCandidatePoolSize,
+      continualGatheringPolicy,
+      requireFrameEncryption
+    ).contentDeepHashCode()
   }
 
   companion object {

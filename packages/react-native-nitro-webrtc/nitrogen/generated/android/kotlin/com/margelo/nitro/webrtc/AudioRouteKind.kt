@@ -22,34 +22,5 @@ enum class AudioRouteKind(@DoNotStrip @Keep val value: Int) {
   WIRED(3),
   UNKNOWN(4);
 
-  /**
-   * Get the String value this AudioRouteKind represents.
-   */
-  val stringValue: String
-    get() =
-      when (this) {
-        SPEAKER -> "speaker"
-        EARPIECE -> "earpiece"
-        BLUETOOTH -> "bluetooth"
-        WIRED -> "wired"
-        UNKNOWN -> "unknown"
-      }
-
-  override fun toString(): String = stringValue
-
-  companion object {
-    /**
-     * Get a AudioRouteKind for the given String value, or
-     * return `null` if the given value was invalid/unknown.
-     */
-    fun fromString(value: String): AudioRouteKind? =
-      when (value) {
-        "speaker" -> SPEAKER
-        "earpiece" -> EARPIECE
-        "bluetooth" -> BLUETOOTH
-        "wired" -> WIRED
-        "unknown" -> UNKNOWN
-        else -> null
-      }
-  }
+  companion object
 }

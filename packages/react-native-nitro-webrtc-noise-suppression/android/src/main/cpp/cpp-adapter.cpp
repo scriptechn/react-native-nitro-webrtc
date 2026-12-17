@@ -1,4 +1,4 @@
-#include <NitroWebRTCNoiseSuppression/private/NitroWebRTCNoiseSuppressionOnLoad.hpp>
+#include "NitroWebRTCNoiseSuppressionOnLoad.hpp"
 #include <fbjni/fbjni.h>
 #include <jni.h>
 

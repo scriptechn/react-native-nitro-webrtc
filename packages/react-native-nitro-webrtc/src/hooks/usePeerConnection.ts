@@ -1,13 +1,13 @@
 import { useEffect, useState } from 'react'
-import type { MediaStreamTrack } from '../specs/MediaStreamTrack.nitro'
-import type { PeerConnection } from '../specs/PeerConnection.nitro'
-import type { ListenerSubscription } from '../specs/types/ListenerSubscription'
+import type { MediaStreamTrack } from '../specs/MediaStreamTrack.nitro.js'
+import type { PeerConnection } from '../specs/PeerConnection.nitro.js'
+import type { ListenerSubscription } from '../specs/types/ListenerSubscription.js'
 import type {
   IceConnectionState,
   IceGatheringState,
   PeerConnectionState,
   SignalingState,
-} from '../specs/types/PeerConnectionTypes'
+} from '../specs/types/PeerConnectionTypes.js'
 
 export interface PeerConnectionSnapshot {
   connectionState: PeerConnectionState

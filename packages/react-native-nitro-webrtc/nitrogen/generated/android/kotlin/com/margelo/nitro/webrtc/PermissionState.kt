@@ -21,32 +21,5 @@ enum class PermissionState(@DoNotStrip @Keep val value: Int) {
   NOT_DETERMINED(2),
   RESTRICTED(3);
 
-  /**
-   * Get the String value this PermissionState represents.
-   */
-  val stringValue: String
-    get() =
-      when (this) {
-        GRANTED -> "granted"
-        DENIED -> "denied"
-        NOT_DETERMINED -> "not-determined"
-        RESTRICTED -> "restricted"
-      }
-
-  override fun toString(): String = stringValue
-
-  companion object {
-    /**
-     * Get a PermissionState for the given String value, or
-     * return `null` if the given value was invalid/unknown.
-     */
-    fun fromString(value: String): PermissionState? =
-      when (value) {
-        "granted" -> GRANTED
-        "denied" -> DENIED
-        "not-determined" -> NOT_DETERMINED
-        "restricted" -> RESTRICTED
-        else -> null
-      }
-  }
+  companion object
 }

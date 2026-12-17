@@ -9,6 +9,7 @@ package com.margelo.nitro.webrtc
 
 import androidx.annotation.Keep
 import com.facebook.proguard.annotations.DoNotStrip
+import java.util.Objects
 
 
 /**
@@ -30,21 +31,24 @@ data class OfferOptions(
   @Keep
   val voiceActivityDetection: Boolean?
 ) {
+  /* primary constructor */
+
   override fun equals(other: Any?): Boolean {
     if (this === other) return true
     if (other !is OfferOptions) return false
-    return (this.iceRestart == null && other.iceRestart == null || this.iceRestart != null && other.iceRestart != null && this.iceRestart == other.iceRestart)
-      && (this.offerToReceiveAudio == null && other.offerToReceiveAudio == null || this.offerToReceiveAudio != null && other.offerToReceiveAudio != null && this.offerToReceiveAudio == other.offerToReceiveAudio)
-      && (this.offerToReceiveVideo == null && other.offerToReceiveVideo == null || this.offerToReceiveVideo != null && other.offerToReceiveVideo != null && this.offerToReceiveVideo == other.offerToReceiveVideo)
-      && (this.voiceActivityDetection == null && other.voiceActivityDetection == null || this.voiceActivityDetection != null && other.voiceActivityDetection != null && this.voiceActivityDetection == other.voiceActivityDetection)
+    return Objects.deepEquals(this.iceRestart, other.iceRestart)
+      && Objects.deepEquals(this.offerToReceiveAudio, other.offerToReceiveAudio)
+      && Objects.deepEquals(this.offerToReceiveVideo, other.offerToReceiveVideo)
+      && Objects.deepEquals(this.voiceActivityDetection, other.voiceActivityDetection)
   }
 
   override fun hashCode(): Int {
-    var result = (if (this.iceRestart != null) this.iceRestart.hashCode() else 0)
-    result = 31 * result + (if (this.offerToReceiveAudio != null) this.offerToReceiveAudio.hashCode() else 0)
-    result = 31 * result + (if (this.offerToReceiveVideo != null) this.offerToReceiveVideo.hashCode() else 0)
-    result = 31 * result + (if (this.voiceActivityDetection != null) this.voiceActivityDetection.hashCode() else 0)
-    return result
+    return arrayOf<Any?>(
+      iceRestart,
+      offerToReceiveAudio,
+      offerToReceiveVideo,
+      voiceActivityDetection
+    ).contentDeepHashCode()
   }
 
   companion object {

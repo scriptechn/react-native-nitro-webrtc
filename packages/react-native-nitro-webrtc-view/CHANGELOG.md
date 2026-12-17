@@ -2,11 +2,11 @@
 
 ## 0.1.0
 
-- **React Native 0.88+ port.** Published as `@scriptechn/react-native-nitro-webrtc-view`. The view is now a Nitro `HybridView`, rendered with Fabric through nitrogen's generated host component.
+- **React Native 0.85+ port on stable Nitro Modules `0.37.2`.** Published as `@scriptechn/react-native-nitro-webrtc-view` with compiled ESM JavaScript + `.d.ts` (`dist/`). The view is a Nitro `HybridView` rendered with Fabric via `getHostComponent()`.
 - `<RTCVideoView />` takes React Native `ViewProps` (`style`, `testID`, accessibility), `track` or `trackId`, `mirror`, `objectFit`, `androidRenderMode`, `onFirstFrameRendered` and `onVideoSizeChanged`. Its `ref` is an `RTCVideoViewRef` with `captureFrameToFile()` and `hybridView`. Callbacks reach native with a stable identity.
 - The Swift and Kotlin hybrid views are thin wrappers around the unchanged `SampleBufferVideoView` (iOS) and `RTCVideoHostView` (Android) renderers. `onDropView()` detaches the video sink and callbacks, `prepareForRecycle()` resets the props, and `dispose()` does the final teardown. The iOS renderer only changed its dispatch queue label.
 - NitroUI-only props (`layout`, gesture recognizers, children) are gone. Use React Native layout and wrapper views.
-- iOS builds through React Native SwiftPM (`NitroWebRTCSPI` from the core package). Android links the core project, with no copy of the SPI.
+- iOS builds through CocoaPods (`NitroWebRTCView.podspec` depending on `NitroWebRTC`). Android links the core project, with no copy of the SPI.
 
 ## Earlier releases, as `nitro-ui-webrtc-view` for NitroUI
 

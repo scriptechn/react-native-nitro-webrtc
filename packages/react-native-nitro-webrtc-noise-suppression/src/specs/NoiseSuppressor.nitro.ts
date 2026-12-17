@@ -1,34 +1,15 @@
-import { Android, iOS, type HybridObject, type Int64 } from 'react-native-nitro-modules'
+import type { HybridObject, Int64 } from 'react-native-nitro-modules'
 import type {
   NoiseSuppressionBackend,
-  NoiseSuppressionConfig,
   NoiseSuppressionStats,
 } from './types/NoiseSuppressionTypes'
-
-export * from '#nitro/NoiseSuppressor'
 
 /**
  * Shared C++20 post-AEC neural noise suppressor backed by `NitroAudioBridge` (`NWA1`).
  * Runs identically on iOS and Android on Chromium's audio processing thread after Echo
  * Cancellation (AEC) and before Opus encoding — never touching JavaScript on the hot path.
  */
-@iOS({
-  language: 'c++',
-  implementation: {
-    className: 'HybridNoiseSuppressor',
-    include: '<NitroWebRTCNoiseSuppression/HybridNoiseSuppressor.hpp>',
-  },
-})
-@Android({
-  language: 'c++',
-  implementation: {
-    className: 'HybridNoiseSuppressor',
-    include: '<NitroWebRTCNoiseSuppression/HybridNoiseSuppressor.hpp>',
-  },
-})
-export declare class NoiseSuppressor extends HybridObject {
-  public constructor(config?: NoiseSuppressionConfig)
-
+export interface NoiseSuppressor extends HybridObject<{ ios: 'c++'; android: 'c++' }> {
   /** Active neural engine compiled into this binary. */
   readonly backend: NoiseSuppressionBackend
 

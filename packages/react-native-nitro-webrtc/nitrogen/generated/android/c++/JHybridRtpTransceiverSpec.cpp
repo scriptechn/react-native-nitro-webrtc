@@ -5,61 +5,37 @@
 /// Copyright © Marc Rousavy @ Margelo
 ///
 
-#include <NitroWebRTC/private/JHybridRtpTransceiverSpec.hpp>
-#include <NitroModules/JNIConverter+String.hpp>
-#include <NitroModules/JSIConverter+JString.hpp>
-#include <NitroModules/JNIConverter+Optional.hpp>
-#include <NitroModules/JSIConverter+JOptional.hpp>
-#include <NitroWebRTC/private/JMediaKind.hpp>
-#include <NitroWebRTC/private/JTransceiverDirection.hpp>
-#include <NitroWebRTC/private/JHybridRtpSenderSpec.hpp>
-#include <NitroModules/JNIConverter+HybridObject.hpp>
-#include <NitroModules/JSIConverter+JHybridObject.hpp>
-#include <NitroWebRTC/private/JHybridRtpReceiverSpec.hpp>
-#include <NitroWebRTC/private/JRtpCodecCapability.hpp>
-#include <NitroModules/JNIConverter+Array.hpp>
-#include <NitroModules/JSIConverter+JArrayClass.hpp>
+#include "JHybridRtpTransceiverSpec.hpp"
+
+// Forward declaration of `MediaKind` to properly resolve imports.
+namespace margelo::nitro::webrtc { enum class MediaKind; }
+// Forward declaration of `TransceiverDirection` to properly resolve imports.
+namespace margelo::nitro::webrtc { enum class TransceiverDirection; }
+// Forward declaration of `HybridRtpSenderSpec` to properly resolve imports.
+namespace margelo::nitro::webrtc { class HybridRtpSenderSpec; }
+// Forward declaration of `HybridRtpReceiverSpec` to properly resolve imports.
+namespace margelo::nitro::webrtc { class HybridRtpReceiverSpec; }
+// Forward declaration of `RtpCodecCapability` to properly resolve imports.
+namespace margelo::nitro::webrtc { struct RtpCodecCapability; }
+
+#include <string>
+#include <optional>
+#include "MediaKind.hpp"
+#include "JMediaKind.hpp"
+#include "TransceiverDirection.hpp"
+#include "JTransceiverDirection.hpp"
+#include <memory>
+#include "HybridRtpSenderSpec.hpp"
+#include "JHybridRtpSenderSpec.hpp"
+#include "HybridRtpReceiverSpec.hpp"
+#include "JHybridRtpReceiverSpec.hpp"
+#include "RtpCodecCapability.hpp"
+#include <vector>
+#include "JRtpCodecCapability.hpp"
 
 namespace margelo::nitro::webrtc {
 
-  JHybridRtpTransceiverSpec::~JHybridRtpTransceiverSpec() = default;
-
-  jni::local_ref<jni::JArrayClass<JRtpCodecCapability>> JHybridRtpTransceiverSpec::getSenderCapabilities(const jni::local_ref<JMediaKind>& kind) {
-    static const auto __method = JHybridRtpTransceiverSpec::JavaPart::javaClassStatic()->getStaticMethod<jni::local_ref<jni::JArrayClass<JRtpCodecCapability>>(jni::alias_ref<JMediaKind> /* kind */)>("getSenderCapabilities_cxx");
-    auto __result = __method(JHybridRtpTransceiverSpec::JavaPart::javaClassStatic(), kind);
-    return __result;
-  }
-
-  jni::local_ref<jni::JArrayClass<JRtpCodecCapability>> JHybridRtpTransceiverSpec::getReceiverCapabilities(const jni::local_ref<JMediaKind>& kind) {
-    static const auto __method = JHybridRtpTransceiverSpec::JavaPart::javaClassStatic()->getStaticMethod<jni::local_ref<jni::JArrayClass<JRtpCodecCapability>>(jni::alias_ref<JMediaKind> /* kind */)>("getReceiverCapabilities_cxx");
-    auto __result = __method(JHybridRtpTransceiverSpec::JavaPart::javaClassStatic(), kind);
-    return __result;
-  }
-
-  jni::local_ref<jni::JArrayClass<JRtpCodecCapability>> JHybridRtpTransceiverSpec::getCapabilities(const jni::local_ref<JMediaKind>& kind) {
-    static const auto __method = JHybridRtpTransceiverSpec::JavaPart::javaClassStatic()->getStaticMethod<jni::local_ref<jni::JArrayClass<JRtpCodecCapability>>(jni::alias_ref<JMediaKind> /* kind */)>("getCapabilities_cxx");
-    auto __result = __method(JHybridRtpTransceiverSpec::JavaPart::javaClassStatic(), kind);
-    return __result;
-  }
-
-  const std::shared_ptr<const HybridClass>& JHybridRtpTransceiverSpec::Class::get() {
-    static const auto hybridClass = HybridClass::create<Class>([](HybridClass& clazz) {
-      clazz.registerHybridProperty("mid", &JHybridRtpTransceiverSpec::getMid);
-      clazz.registerHybridProperty("mediaType", &JHybridRtpTransceiverSpec::getMediaType);
-      clazz.registerHybridProperty("direction", &JHybridRtpTransceiverSpec::getDirection, &JHybridRtpTransceiverSpec::setDirection);
-      clazz.registerHybridProperty("currentDirection", &JHybridRtpTransceiverSpec::getCurrentDirection);
-      clazz.registerHybridProperty("sender", &JHybridRtpTransceiverSpec::getSender);
-      clazz.registerHybridProperty("receiver", &JHybridRtpTransceiverSpec::getReceiver);
-      clazz.registerHybridMethod("setCodecPreferences", &JHybridRtpTransceiverSpec::setCodecPreferences);
-      clazz.registerHybridMethod("stop", &JHybridRtpTransceiverSpec::stop);
-      clazz.registerStaticHybridMethod("getSenderCapabilities", &JHybridRtpTransceiverSpec::getSenderCapabilities);
-      clazz.registerStaticHybridMethod("getReceiverCapabilities", &JHybridRtpTransceiverSpec::getReceiverCapabilities);
-      clazz.registerStaticHybridMethod("getCapabilities", &JHybridRtpTransceiverSpec::getCapabilities);
-    });
-    return hybridClass;
-  }
-
-  std::shared_ptr<JHybridRtpTransceiverSpec> JHybridRtpTransceiverSpecJavaPart::getJHybridRtpTransceiverSpec() {
+  std::shared_ptr<JHybridRtpTransceiverSpec> JHybridRtpTransceiverSpec::JavaPart::getJHybridRtpTransceiverSpec() {
     auto hybridObject = JHybridObject::JavaPart::getJHybridObject();
     auto castHybridObject = std::dynamic_pointer_cast<JHybridRtpTransceiverSpec>(hybridObject);
     if (castHybridObject == nullptr) [[unlikely]] {
@@ -72,13 +48,7 @@ namespace margelo::nitro::webrtc {
     return makeCxxInstance(jThis);
   }
 
-  jni::alias_ref<jni::JClass> JHybridRtpTransceiverSpec::CxxPart::getClass() {
-    static const auto __field = CxxPart::javaClassStatic()->getStaticField<jni::JClass>("implementationClass_cxx");
-    static const auto __class = jni::make_global(CxxPart::javaClassStatic()->getStaticFieldValue(__field));
-    return __class;
-  }
-
-  std::shared_ptr<JHybridObject> JHybridRtpTransceiverSpec::CxxPart::createHybridObject(jni::alias_ref<JHybridObject::JavaPart> javaPart) {
+  std::shared_ptr<JHybridObject> JHybridRtpTransceiverSpec::CxxPart::createHybridObject(const jni::local_ref<JHybridObject::JavaPart>& javaPart) {
     auto castJavaPart = jni::dynamic_ref_cast<JHybridRtpTransceiverSpec::JavaPart>(javaPart);
     if (castJavaPart == nullptr) [[unlikely]] {
       throw std::runtime_error("Failed to cast JHybridObject::JavaPart to JHybridRtpTransceiverSpec::JavaPart!");
@@ -93,49 +63,58 @@ namespace margelo::nitro::webrtc {
   }
 
   // Properties
-  jni::local_ref<JOptional<jni::JString>> JHybridRtpTransceiverSpec::getMid() {
-    static const auto __method = CxxPart::getClass()->getNonvirtualMethod<jni::local_ref<JOptional<jni::JString>>()>("getMid");
-    auto __result = __method(_javaPart, CxxPart::getClass());
-    return __result;
+  std::optional<std::string> JHybridRtpTransceiverSpec::getMid() {
+    static const auto method = _javaPart->javaClassStatic()->getMethod<jni::local_ref<jni::JString>()>("getMid");
+    auto __result = method(_javaPart);
+    return __result != nullptr ? std::make_optional(__result->toStdString()) : std::nullopt;
   }
-  jni::local_ref<JMediaKind> JHybridRtpTransceiverSpec::getMediaType() {
-    static const auto __method = CxxPart::getClass()->getNonvirtualMethod<jni::local_ref<JMediaKind>()>("getMediaType");
-    auto __result = __method(_javaPart, CxxPart::getClass());
-    return __result;
+  MediaKind JHybridRtpTransceiverSpec::getMediaType() {
+    static const auto method = _javaPart->javaClassStatic()->getMethod<jni::local_ref<JMediaKind>()>("getMediaType");
+    auto __result = method(_javaPart);
+    return __result->toCpp();
   }
-  jni::local_ref<JTransceiverDirection> JHybridRtpTransceiverSpec::getDirection() {
-    static const auto __method = CxxPart::getClass()->getNonvirtualMethod<jni::local_ref<JTransceiverDirection>()>("getDirection");
-    auto __result = __method(_javaPart, CxxPart::getClass());
-    return __result;
+  TransceiverDirection JHybridRtpTransceiverSpec::getDirection() {
+    static const auto method = _javaPart->javaClassStatic()->getMethod<jni::local_ref<JTransceiverDirection>()>("getDirection");
+    auto __result = method(_javaPart);
+    return __result->toCpp();
   }
-  void JHybridRtpTransceiverSpec::setDirection(const jni::local_ref<JTransceiverDirection>& direction) {
-    static const auto __method = CxxPart::getClass()->getNonvirtualMethod<void(jni::alias_ref<JTransceiverDirection> /* direction */)>("setDirection");
-    __method(_javaPart, CxxPart::getClass(), direction);
+  void JHybridRtpTransceiverSpec::setDirection(TransceiverDirection direction) {
+    static const auto method = _javaPart->javaClassStatic()->getMethod<void(jni::alias_ref<JTransceiverDirection> /* direction */)>("setDirection");
+    method(_javaPart, JTransceiverDirection::fromCpp(direction));
   }
-  jni::local_ref<JOptional<JTransceiverDirection>> JHybridRtpTransceiverSpec::getCurrentDirection() {
-    static const auto __method = CxxPart::getClass()->getNonvirtualMethod<jni::local_ref<JOptional<JTransceiverDirection>>()>("getCurrentDirection");
-    auto __result = __method(_javaPart, CxxPart::getClass());
-    return __result;
+  std::optional<TransceiverDirection> JHybridRtpTransceiverSpec::getCurrentDirection() {
+    static const auto method = _javaPart->javaClassStatic()->getMethod<jni::local_ref<JTransceiverDirection>()>("getCurrentDirection");
+    auto __result = method(_javaPart);
+    return __result != nullptr ? std::make_optional(__result->toCpp()) : std::nullopt;
   }
-  jni::local_ref<JHybridRtpSenderSpecJavaPart> JHybridRtpTransceiverSpec::getSender() {
-    static const auto __method = CxxPart::getClass()->getNonvirtualMethod<jni::local_ref<JHybridRtpSenderSpecJavaPart>()>("getSender");
-    auto __result = __method(_javaPart, CxxPart::getClass());
-    return __result;
+  std::shared_ptr<HybridRtpSenderSpec> JHybridRtpTransceiverSpec::getSender() {
+    static const auto method = _javaPart->javaClassStatic()->getMethod<jni::local_ref<JHybridRtpSenderSpec::JavaPart>()>("getSender");
+    auto __result = method(_javaPart);
+    return __result->getJHybridRtpSenderSpec();
   }
-  jni::local_ref<JHybridRtpReceiverSpecJavaPart> JHybridRtpTransceiverSpec::getReceiver() {
-    static const auto __method = CxxPart::getClass()->getNonvirtualMethod<jni::local_ref<JHybridRtpReceiverSpecJavaPart>()>("getReceiver");
-    auto __result = __method(_javaPart, CxxPart::getClass());
-    return __result;
+  std::shared_ptr<HybridRtpReceiverSpec> JHybridRtpTransceiverSpec::getReceiver() {
+    static const auto method = _javaPart->javaClassStatic()->getMethod<jni::local_ref<JHybridRtpReceiverSpec::JavaPart>()>("getReceiver");
+    auto __result = method(_javaPart);
+    return __result->getJHybridRtpReceiverSpec();
   }
 
   // Methods
-  void JHybridRtpTransceiverSpec::setCodecPreferences(const jni::local_ref<jni::JArrayClass<JRtpCodecCapability>>& codecs) {
-    static const auto __method = CxxPart::getClass()->getNonvirtualMethod<void(jni::alias_ref<jni::JArrayClass<JRtpCodecCapability>> /* codecs */)>("setCodecPreferences");
-    __method(_javaPart, CxxPart::getClass(), codecs);
+  void JHybridRtpTransceiverSpec::setCodecPreferences(const std::vector<RtpCodecCapability>& codecs) {
+    static const auto method = _javaPart->javaClassStatic()->getMethod<void(jni::alias_ref<jni::JArrayClass<JRtpCodecCapability>> /* codecs */)>("setCodecPreferences");
+    method(_javaPart, [&](auto&& __input) {
+      size_t __size = __input.size();
+      jni::local_ref<jni::JArrayClass<JRtpCodecCapability>> __array = jni::JArrayClass<JRtpCodecCapability>::newArray(__size);
+      for (size_t __i = 0; __i < __size; __i++) {
+        const auto& __element = __input[__i];
+        auto __elementJni = JRtpCodecCapability::fromCpp(__element);
+        __array->setElement(__i, *__elementJni);
+      }
+      return __array;
+    }(codecs));
   }
   void JHybridRtpTransceiverSpec::stop() {
-    static const auto __method = CxxPart::getClass()->getNonvirtualMethod<void()>("stop");
-    __method(_javaPart, CxxPart::getClass());
+    static const auto method = _javaPart->javaClassStatic()->getMethod<void()>("stop");
+    method(_javaPart);
   }
 
 } // namespace margelo::nitro::webrtc

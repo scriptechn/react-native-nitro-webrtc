@@ -1,0 +1,15 @@
+{
+  "uiViewClassName": "NativeRTCVideoView",
+  "supportsRawText": false,
+  "bubblingEventTypes": {},
+  "directEventTypes": {},
+  "validAttributes": {
+    "trackId": true,
+    "mirror": true,
+    "objectFit": true,
+    "androidRenderMode": true,
+    "onFirstFrameRendered": true,
+    "onVideoSizeChanged": true,
+    "hybridRef": true
+  }
+}

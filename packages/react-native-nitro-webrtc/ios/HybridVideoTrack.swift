@@ -1,8 +1,10 @@
-internal import AVFoundation
-internal import Foundation
-internal import NitroModules
-internal import NitroWebRTCSPI
-internal import WebRTC
+import AVFoundation
+import Foundation
+import NitroModules
+#if canImport(NitroWebRTCSPI)
+import NitroWebRTCSPI
+#endif
+import WebRTC
 
 final class HybridVideoTrack: HybridVideoTrackSpec {
   let nativeVideoTrack: RTCVideoTrack
@@ -23,8 +25,8 @@ final class HybridVideoTrack: HybridVideoTrackSpec {
   private var hasUnregistered = false
 
   private var nextListenerId: UInt64 = 1
-  private var endedListeners: [UInt64: any Callback<(), Void>] = [:]
-  private var muteListeners: [UInt64: any Callback<(Bool), Void>] = [:]
+  private var endedListeners: [UInt64: () -> Void] = [:]
+  private var muteListeners: [UInt64: (Bool) -> Void] = [:]
 
   init(
     nativeTrack: RTCVideoTrack,
@@ -37,7 +39,7 @@ final class HybridVideoTrack: HybridVideoTrackSpec {
     fps: Int = 30,
     isLocal: Bool? = nil,
     onStop: (() -> Void)? = nil
-  ) throws {
+  ) {
     self.nativeVideoTrack = nativeTrack
     self.cachedId = nativeTrack.trackId
     self.capturer = capturer
@@ -49,7 +51,7 @@ final class HybridVideoTrack: HybridVideoTrackSpec {
     self.currentHeight = height
     self.currentFps = fps
     self.onStopCallback = onStop
-    try super.init()
+    super.init()
     NitroWebRTCTrackRegistry.register(nativeTrack)
     WebRTCEngine.shared.adjustVideoTracks(1)
     WebRTCEngine.shared.registerVideoTrack(self)
@@ -172,7 +174,7 @@ final class HybridVideoTrack: HybridVideoTrackSpec {
 
   /// Marks this track ended when its backing external SPI video source terminates natively.
   func notifyExternalEnded() {
-    let listenersToNotify: [any Callback<(), Void>]
+    let listenersToNotify: [() -> Void]
     let shouldUnregister: Bool
     lock.lock()
     if isStopped {
@@ -195,12 +197,12 @@ final class HybridVideoTrack: HybridVideoTrackSpec {
       WebRTCEngine.shared.adjustVideoTracks(-1)
     }
     for listener in listenersToNotify {
-      listener.callAndForget(())
+      listener()
     }
   }
 
   func stop() throws {
-    let listenersToNotify: [any Callback<(), Void>]
+    let listenersToNotify: [() -> Void]
     let capturerToStop: RTCCameraVideoCapturer?
     let stopHandler: (() -> Void)?
     let shouldUnregister: Bool
@@ -237,23 +239,23 @@ final class HybridVideoTrack: HybridVideoTrackSpec {
     }
 
     for listener in listenersToNotify {
-      listener.callAndForget(())
+      listener()
     }
   }
 
-  func addOnEndedListener(listener: any Callback<(), Void>) throws -> ListenerSubscription {
+  func addOnEndedListener(listener: @escaping () -> Void) throws -> ListenerSubscription {
     lock.lock()
     if isStopped {
       lock.unlock()
-      listener.callAndForget(())
-      return ListenerSubscription(remove: Callback_void.native {})
+      listener()
+      return ListenerSubscription(remove: {})
     }
     let id = nextListenerId
     nextListenerId += 1
     endedListeners[id] = listener
     lock.unlock()
 
-    return ListenerSubscription(remove: Callback_void.native { [weak self] in
+    return ListenerSubscription(remove: { [weak self] in
       guard let self else { return }
       self.lock.lock()
       self.endedListeners.removeValue(forKey: id)
@@ -261,14 +263,14 @@ final class HybridVideoTrack: HybridVideoTrackSpec {
     })
   }
 
-  func addOnMuteChangeListener(listener: any Callback<(Bool), Void>) throws -> ListenerSubscription {
+  func addOnMuteChangeListener(listener: @escaping (_ muted: Bool) -> Void) throws -> ListenerSubscription {
     lock.lock()
     let id = nextListenerId
     nextListenerId += 1
     muteListeners[id] = listener
     lock.unlock()
 
-    return ListenerSubscription(remove: Callback_void.native { [weak self] in
+    return ListenerSubscription(remove: { [weak self] in
       guard let self else { return }
       self.lock.lock()
       self.muteListeners.removeValue(forKey: id)
@@ -306,7 +308,7 @@ final class HybridVideoTrack: HybridVideoTrackSpec {
     )
   }
 
-  func switchCamera() throws -> any Promise<Void> {
+  func switchCamera() throws -> Promise<Void> {
     lock.lock()
     let hasCapturer = capturer != nil
     let targetFacing: CameraFacing = (currentFacing == .front) ? .back : .front
@@ -316,8 +318,8 @@ final class HybridVideoTrack: HybridVideoTrackSpec {
     lock.unlock()
 
     guard hasCapturer else {
-      return Promise_void.rejected(
-        with: RuntimeError("Cannot switchCamera() on a non-camera, remote, or stopped VideoTrack.")
+      return Promise.rejected(
+        withError: RuntimeError("Cannot switchCamera() on a non-camera, remote, or stopped VideoTrack.")
       )
     }
 
@@ -332,8 +334,8 @@ final class HybridVideoTrack: HybridVideoTrackSpec {
     )
   }
 
-  func setZoom(zoom: Double) throws -> any Promise<Void> {
-    return Promise_void.parallel(WebRTCEngine.shared.captureQueue) { [weak self] in
+  func setZoom(zoom: Double) throws -> Promise<Void> {
+    return Promise.parallel(WebRTCEngine.shared.captureQueue) { [weak self] in
       guard let self else { throw RuntimeError("VideoTrack was deallocated.") }
       self.lock.lock()
       let device = self.currentDevice
@@ -351,8 +353,8 @@ final class HybridVideoTrack: HybridVideoTrackSpec {
     }
   }
 
-  func setTorch(enabled: Bool) throws -> any Promise<Void> {
-    return Promise_void.parallel(WebRTCEngine.shared.captureQueue) { [weak self] in
+  func setTorch(enabled: Bool) throws -> Promise<Void> {
+    return Promise.parallel(WebRTCEngine.shared.captureQueue) { [weak self] in
       guard let self else { throw RuntimeError("VideoTrack was deallocated.") }
       self.lock.lock()
       let device = self.currentDevice
@@ -366,11 +368,11 @@ final class HybridVideoTrack: HybridVideoTrackSpec {
     }
   }
 
-  func applyConstraints(constraints: VideoConstraints) throws -> any Promise<Void> {
-    let promise = Promise_void.pending()
+  func applyConstraints(constraints: VideoConstraints) throws -> Promise<Void> {
+    let promise = Promise<Void>()
     WebRTCEngine.shared.captureQueue.async { [weak self] in
       guard let self else {
-        promise.reject(error: RuntimeError("VideoTrack was deallocated."))
+        promise.reject(withError: RuntimeError("VideoTrack was deallocated."))
         return
       }
       self.lock.lock()
@@ -383,7 +385,7 @@ final class HybridVideoTrack: HybridVideoTrackSpec {
 
       guard let activeCapturer else {
         promise.reject(
-          error: RuntimeError("Cannot applyConstraints() on a non-camera, remote, or stopped VideoTrack.")
+          withError: RuntimeError("Cannot applyConstraints() on a non-camera, remote, or stopped VideoTrack.")
         )
         return
       }
@@ -397,7 +399,7 @@ final class HybridVideoTrack: HybridVideoTrackSpec {
         deviceId: constraints.deviceId,
         facing: targetFacing
       ) else {
-        promise.reject(error: RuntimeError("No matching camera device found."))
+        promise.reject(withError: RuntimeError("No matching camera device found."))
         return
       }
 
@@ -407,13 +409,13 @@ final class HybridVideoTrack: HybridVideoTrackSpec {
         targetHeight: targetHeight,
         targetFps: targetFps
       ) else {
-        promise.reject(error: RuntimeError("No supported capture format found for camera."))
+        promise.reject(withError: RuntimeError("No supported capture format found for camera."))
         return
       }
 
       activeCapturer.startCapture(with: device, format: selection.format, fps: selection.fps) { error in
         if let error {
-          promise.reject(error: RuntimeError(error.localizedDescription))
+          promise.reject(withError: RuntimeError(error.localizedDescription))
           return
         }
         self.lock.lock()
@@ -423,7 +425,7 @@ final class HybridVideoTrack: HybridVideoTrackSpec {
         self.currentHeight = selection.height
         self.currentFps = selection.fps
         self.lock.unlock()
-        promise.resolve(result: ())
+        promise.resolve()
       }
     }
     return promise
@@ -434,7 +436,7 @@ final class HybridVideoTrack: HybridVideoTrackSpec {
     let listeners = Array(muteListeners.values)
     lock.unlock()
     for listener in listeners {
-      listener.callAndForget(muted)
+      listener(muted)
     }
   }
 }

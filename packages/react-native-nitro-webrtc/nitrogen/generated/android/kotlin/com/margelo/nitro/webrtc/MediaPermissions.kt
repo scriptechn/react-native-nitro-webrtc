@@ -9,6 +9,7 @@ package com.margelo.nitro.webrtc
 
 import androidx.annotation.Keep
 import com.facebook.proguard.annotations.DoNotStrip
+import java.util.Objects
 
 
 /**
@@ -24,17 +25,20 @@ data class MediaPermissions(
   @Keep
   val microphone: PermissionState
 ) {
+  /* primary constructor */
+
   override fun equals(other: Any?): Boolean {
     if (this === other) return true
     if (other !is MediaPermissions) return false
-    return this.camera == other.camera
-      && this.microphone == other.microphone
+    return Objects.deepEquals(this.camera, other.camera)
+      && Objects.deepEquals(this.microphone, other.microphone)
   }
 
   override fun hashCode(): Int {
-    var result = this.camera.hashCode()
-    result = 31 * result + this.microphone.hashCode()
-    return result
+    return arrayOf<Any?>(
+      camera,
+      microphone
+    ).contentDeepHashCode()
   }
 
   companion object {

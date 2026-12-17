@@ -1,6 +1,6 @@
-internal import Foundation
-internal import NitroModules
-internal import WebRTC
+import Foundation
+import NitroModules
+import WebRTC
 
 enum WebRTCConverters {
   static func toNativeConfiguration(
@@ -449,14 +449,14 @@ enum WebRTCConverters {
 
   static func getOrRegisterVideoTrack(
     for nativeTrack: RTCVideoTrack,
-    create: () throws -> HybridVideoTrack
-  ) throws -> HybridVideoTrack {
+    create: () -> HybridVideoTrack
+  ) -> HybridVideoTrack {
     wrapperCacheLock.lock()
     defer { wrapperCacheLock.unlock() }
     if let existing = wrapperCache.object(forKey: nativeTrack) as? HybridVideoTrack {
       return existing
     }
-    let created = try create()
+    let created = create()
     wrapperCache.setObject(created, forKey: nativeTrack)
     return created
   }
@@ -469,9 +469,9 @@ enum WebRTCConverters {
     }
     let wrapped: any HybridMediaStreamTrackSpec
     if let videoTrack = nativeTrack as? RTCVideoTrack {
-      wrapped = try HybridVideoTrack(nativeTrack: videoTrack)
+      wrapped = HybridVideoTrack(nativeTrack: videoTrack)
     } else if let audioTrack = nativeTrack as? RTCAudioTrack {
-      wrapped = try HybridAudioTrack(nativeTrack: audioTrack)
+      wrapped = HybridAudioTrack(nativeTrack: audioTrack)
     } else {
       throw RuntimeError("Unsupported RTCMediaStreamTrack subclass: \(nativeTrack.kind)")
     }
@@ -484,7 +484,7 @@ enum WebRTCConverters {
     peerConnection: RTCPeerConnection?,
     ownerPeerConnection: HybridPeerConnection? = nil,
     initialTrack: (any HybridMediaStreamTrackSpec)? = nil
-  ) throws -> HybridRtpSender {
+  ) -> HybridRtpSender {
     wrapperCacheLock.lock()
     defer { wrapperCacheLock.unlock() }
     let resolvedTrack: (any HybridMediaStreamTrackSpec)?
@@ -504,7 +504,7 @@ enum WebRTCConverters {
       }
       return existing
     }
-    let wrapped = try HybridRtpSender(
+    let wrapped = HybridRtpSender(
       nativeSender: nativeSender,
       peerConnection: peerConnection,
       ownerPeerConnection: ownerPeerConnection,
@@ -518,7 +518,7 @@ enum WebRTCConverters {
     _ nativeReceiver: RTCRtpReceiver,
     peerConnection: RTCPeerConnection?,
     ownerPeerConnection: HybridPeerConnection? = nil
-  ) throws -> HybridRtpReceiver {
+  ) -> HybridRtpReceiver {
     wrapperCacheLock.lock()
     defer { wrapperCacheLock.unlock() }
     if let existing = wrapperCache.object(forKey: nativeReceiver) as? HybridRtpReceiver {
@@ -527,7 +527,7 @@ enum WebRTCConverters {
       }
       return existing
     }
-    let wrapped = try HybridRtpReceiver(
+    let wrapped = HybridRtpReceiver(
       nativeReceiver: nativeReceiver,
       peerConnection: peerConnection,
       ownerPeerConnection: ownerPeerConnection
@@ -540,7 +540,7 @@ enum WebRTCConverters {
     _ nativeTransceiver: RTCRtpTransceiver,
     peerConnection: RTCPeerConnection?,
     ownerPeerConnection: HybridPeerConnection? = nil
-  ) throws -> HybridRtpTransceiver {
+  ) -> HybridRtpTransceiver {
     wrapperCacheLock.lock()
     defer { wrapperCacheLock.unlock() }
     if let existing = wrapperCache.object(forKey: nativeTransceiver) as? HybridRtpTransceiver {
@@ -549,7 +549,7 @@ enum WebRTCConverters {
       }
       return existing
     }
-    let wrapped = try HybridRtpTransceiver(
+    let wrapped = HybridRtpTransceiver(
       nativeTransceiver: nativeTransceiver,
       peerConnection: peerConnection,
       ownerPeerConnection: ownerPeerConnection

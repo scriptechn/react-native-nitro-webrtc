@@ -7,8 +7,8 @@
       "packages/*"
     ],
     "catalog": {
-      "react-native-nitro-modules": "1.0.0-alpha.nightly.138.g43e09c161101",
-      "nitrogen": "1.0.0-alpha.nightly.138.g43e09c161101",
+      "react-native-nitro-modules": "0.37.2",
+      "nitrogen": "0.37.2",
       "react": "19.3.0",
       "react-native": "0.88.2",
       "@types/react": "19.3.4",
@@ -22,6 +22,7 @@
   },
   "scripts": {
     "specs": "bun run --filter './packages/*' --if-present specs",
+    "build": "bun run --filter @scriptechn/react-native-nitro-webrtc build && bun run --filter @scriptechn/react-native-nitro-webrtc-view build && bun run --filter @scriptechn/react-native-nitro-webrtc-web-compat build && bun run --filter @scriptechn/react-native-nitro-webrtc-noise-suppression build",
     "typecheck": "bun run --filter './packages/*' --if-present typecheck && bun run typecheck:tests",
     "typecheck:tests": "tsc -p tsconfig.test.json --noEmit",
     "test": "bun test packages/react-native-nitro-webrtc/test packages/react-native-nitro-webrtc-web-compat/test packages/react-native-nitro-webrtc-noise-suppression/test packages/react-native-nitro-webrtc-view/test",

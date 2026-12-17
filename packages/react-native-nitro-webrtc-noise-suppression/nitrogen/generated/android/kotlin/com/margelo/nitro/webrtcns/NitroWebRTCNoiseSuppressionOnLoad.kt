@@ -7,16 +7,29 @@
 
 package com.margelo.nitro.webrtcns
 
+import android.util.Log
+
 internal class NitroWebRTCNoiseSuppressionOnLoad {
   companion object {
+    private const val TAG = "NitroWebRTCNoiseSuppressionOnLoad"
     private var didLoad = false
-
+    /**
+     * Initializes the native part of "NitroWebRTCNoiseSuppression".
+     * This method is idempotent and can be called more than once.
+     */
     @JvmStatic
-    @Synchronized
     fun initializeNative() {
       if (didLoad) return
-      System.loadLibrary("NitroWebRTCNoiseSuppression")
-      didLoad = true
+      try {
+        Log.i(TAG, "Loading NitroWebRTCNoiseSuppression C++ library...")
+        System.loadLibrary("NitroWebRTCNoiseSuppression")
+        Log.i(TAG, "Successfully loaded NitroWebRTCNoiseSuppression C++ library!")
+        didLoad = true
+      } catch (e: Error) {
+        Log.e(TAG, "Failed to load NitroWebRTCNoiseSuppression C++ library! Is it properly installed and linked? " +
+                    "Is the name correct? (see `CMakeLists.txt`, at `add_library(...)`)", e)
+        throw e
+      }
     }
   }
 }

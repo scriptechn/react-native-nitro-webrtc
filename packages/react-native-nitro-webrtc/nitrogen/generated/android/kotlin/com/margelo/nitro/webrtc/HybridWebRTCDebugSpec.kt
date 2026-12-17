@@ -11,7 +11,6 @@ import androidx.annotation.Keep
 import com.facebook.jni.HybridData
 import com.facebook.proguard.annotations.DoNotStrip
 import dalvik.annotation.optimization.FastNative
-import com.margelo.nitro.webrtc.HybridWebRTCDebug
 import com.margelo.nitro.core.HybridObject
 
 /**
@@ -27,10 +26,12 @@ import com.margelo.nitro.core.HybridObject
 )
 abstract class HybridWebRTCDebugSpec: HybridObject() {
   // Properties
-
+  
 
   // Methods
-
+  @DoNotStrip
+  @Keep
+  abstract fun getStats(): WebRTCDebugStats
 
   // Default implementation of `HybridObject.toString()`
   override fun toString(): String {
@@ -44,38 +45,12 @@ abstract class HybridWebRTCDebugSpec: HybridObject() {
     // C++ JHybridWebRTCDebugSpec::CxxPart::initHybrid(...)
     @FastNative
     external override fun initHybrid(): HybridData
-
-    companion object {
-      @DoNotStrip
-      @Keep
-      @JvmField
-      val implementationClass_cxx: Class<out HybridWebRTCDebugSpec> = HybridWebRTCDebug::class.java
-    }
   }
   override fun createCxxPart(): CxxPart {
     return CxxPart(this)
   }
 
-  interface Companion {
-    // Static Properties
-
-
-    // Static Methods
-    fun getStats(): WebRTCDebugStats
-  }
-
-  protected companion object Bridge {
+  companion object {
     protected const val TAG = "HybridWebRTCDebugSpec"
-
-    private val implementationCompanion: Companion
-      get() = HybridWebRTCDebug
-
-    // Static methods
-    @JvmStatic
-    @DoNotStrip
-    @Keep
-    private fun getStats_cxx(): WebRTCDebugStats {
-      return HybridWebRTCDebug.getStats()
-    }
   }
 }

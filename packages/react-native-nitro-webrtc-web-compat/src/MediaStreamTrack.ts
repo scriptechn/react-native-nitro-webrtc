@@ -8,7 +8,7 @@ import type {
   VideoTrack as NativeVideoTrack,
   VideoTrackSettings,
 } from '@scriptechn/react-native-nitro-webrtc'
-import { CompatEventTarget, type CompatEvent } from './EventTarget'
+import { CompatEventTarget, type CompatEvent } from './EventTarget.js'
 
 export interface CompatMediaTrackSettings {
   deviceId?: string

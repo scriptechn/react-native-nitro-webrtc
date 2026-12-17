@@ -5,45 +5,47 @@
 /// Copyright © Marc Rousavy @ Margelo
 ///
 
-#include <NitroWebRTC/private/JHybridRtpSenderSpec.hpp>
-#include <NitroModules/JNIConverter+String.hpp>
-#include <NitroModules/JSIConverter+JString.hpp>
-#include <NitroWebRTC/private/JHybridMediaStreamTrackSpec.hpp>
-#include <NitroModules/JNIConverter+HybridObject.hpp>
-#include <NitroModules/JSIConverter+JHybridObject.hpp>
-#include <NitroModules/JNIConverter+Optional.hpp>
-#include <NitroModules/JSIConverter+JOptional.hpp>
-#include <NitroModules/JNIConverter+Primitives.hpp>
-#include <NitroModules/JSIConverter+JNIPrimitives.hpp>
-#include <NitroModules/JNIConverter+Promise.hpp>
-#include <NitroModules/JSIConverter+JTypedPromise.hpp>
-#include <NitroWebRTC/private/JRtpSendParameters.hpp>
-#include <NitroWebRTC/private/JRTCStatsReport.hpp>
+#include "JHybridRtpSenderSpec.hpp"
+
+// Forward declaration of `HybridMediaStreamTrackSpec` to properly resolve imports.
+namespace margelo::nitro::webrtc { class HybridMediaStreamTrackSpec; }
+// Forward declaration of `RtpSendParameters` to properly resolve imports.
+namespace margelo::nitro::webrtc { struct RtpSendParameters; }
+// Forward declaration of `RtpEncodingParameters` to properly resolve imports.
+namespace margelo::nitro::webrtc { struct RtpEncodingParameters; }
+// Forward declaration of `DegradationPreference` to properly resolve imports.
+namespace margelo::nitro::webrtc { enum class DegradationPreference; }
+// Forward declaration of `RTCStatsReport` to properly resolve imports.
+namespace margelo::nitro::webrtc { struct RTCStatsReport; }
+// Forward declaration of `RTCStatsEntry` to properly resolve imports.
+namespace margelo::nitro::webrtc { struct RTCStatsEntry; }
+
+#include <string>
+#include <memory>
+#include "HybridMediaStreamTrackSpec.hpp"
+#include <optional>
+#include "JHybridMediaStreamTrackSpec.hpp"
+#include <NitroModules/Promise.hpp>
+#include <NitroModules/JPromise.hpp>
+#include <NitroModules/JUnit.hpp>
+#include "RtpSendParameters.hpp"
+#include "JRtpSendParameters.hpp"
+#include "RtpEncodingParameters.hpp"
+#include <vector>
+#include "JRtpEncodingParameters.hpp"
+#include "DegradationPreference.hpp"
+#include "JDegradationPreference.hpp"
+#include "RTCStatsReport.hpp"
+#include "JRTCStatsReport.hpp"
+#include "RTCStatsEntry.hpp"
+#include "JRTCStatsEntry.hpp"
+#include <variant>
+#include <unordered_map>
+#include "JStatsValue.hpp"
 
 namespace margelo::nitro::webrtc {
 
-  JHybridRtpSenderSpec::~JHybridRtpSenderSpec() = default;
-
-
-
-  const std::shared_ptr<const HybridClass>& JHybridRtpSenderSpec::Class::get() {
-    static const auto hybridClass = HybridClass::create<Class>([](HybridClass& clazz) {
-      clazz.registerHybridProperty("id", &JHybridRtpSenderSpec::getId);
-      clazz.registerHybridProperty("track", &JHybridRtpSenderSpec::getTrack);
-      clazz.registerHybridProperty("supportsNativeFrameEncryption", &JHybridRtpSenderSpec::getSupportsNativeFrameEncryption);
-      clazz.registerHybridProperty("supportsNativeFrameTransform", &JHybridRtpSenderSpec::getSupportsNativeFrameTransform);
-      clazz.registerHybridProperty("requiresFrameEncryption", &JHybridRtpSenderSpec::getRequiresFrameEncryption);
-      clazz.registerHybridMethod("replaceTrack", &JHybridRtpSenderSpec::replaceTrack);
-      clazz.registerHybridMethod("getParameters", &JHybridRtpSenderSpec::getParameters);
-      clazz.registerHybridMethod("setParameters", &JHybridRtpSenderSpec::setParameters);
-      clazz.registerHybridMethod("getStats", &JHybridRtpSenderSpec::getStats);
-      clazz.registerHybridMethod("setNativeFrameEncryptor", &JHybridRtpSenderSpec::setNativeFrameEncryptor);
-      clazz.registerHybridMethod("setNativeFrameTransformer", &JHybridRtpSenderSpec::setNativeFrameTransformer);
-    });
-    return hybridClass;
-  }
-
-  std::shared_ptr<JHybridRtpSenderSpec> JHybridRtpSenderSpecJavaPart::getJHybridRtpSenderSpec() {
+  std::shared_ptr<JHybridRtpSenderSpec> JHybridRtpSenderSpec::JavaPart::getJHybridRtpSenderSpec() {
     auto hybridObject = JHybridObject::JavaPart::getJHybridObject();
     auto castHybridObject = std::dynamic_pointer_cast<JHybridRtpSenderSpec>(hybridObject);
     if (castHybridObject == nullptr) [[unlikely]] {
@@ -56,13 +58,7 @@ namespace margelo::nitro::webrtc {
     return makeCxxInstance(jThis);
   }
 
-  jni::alias_ref<jni::JClass> JHybridRtpSenderSpec::CxxPart::getClass() {
-    static const auto __field = CxxPart::javaClassStatic()->getStaticField<jni::JClass>("implementationClass_cxx");
-    static const auto __class = jni::make_global(CxxPart::javaClassStatic()->getStaticFieldValue(__field));
-    return __class;
-  }
-
-  std::shared_ptr<JHybridObject> JHybridRtpSenderSpec::CxxPart::createHybridObject(jni::alias_ref<JHybridObject::JavaPart> javaPart) {
+  std::shared_ptr<JHybridObject> JHybridRtpSenderSpec::CxxPart::createHybridObject(const jni::local_ref<JHybridObject::JavaPart>& javaPart) {
     auto castJavaPart = jni::dynamic_ref_cast<JHybridRtpSenderSpec::JavaPart>(javaPart);
     if (castJavaPart == nullptr) [[unlikely]] {
       throw std::runtime_error("Failed to cast JHybridObject::JavaPart to JHybridRtpSenderSpec::JavaPart!");
@@ -77,60 +73,91 @@ namespace margelo::nitro::webrtc {
   }
 
   // Properties
-  jni::local_ref<jni::JString> JHybridRtpSenderSpec::getId() {
-    static const auto __method = CxxPart::getClass()->getNonvirtualMethod<jni::local_ref<jni::JString>()>("getId");
-    auto __result = __method(_javaPart, CxxPart::getClass());
-    return __result;
+  std::string JHybridRtpSenderSpec::getId() {
+    static const auto method = _javaPart->javaClassStatic()->getMethod<jni::local_ref<jni::JString>()>("getId");
+    auto __result = method(_javaPart);
+    return __result->toStdString();
   }
-  jni::local_ref<JOptional<JHybridMediaStreamTrackSpecJavaPart>> JHybridRtpSenderSpec::getTrack() {
-    static const auto __method = CxxPart::getClass()->getNonvirtualMethod<jni::local_ref<JOptional<JHybridMediaStreamTrackSpecJavaPart>>()>("getTrack");
-    auto __result = __method(_javaPart, CxxPart::getClass());
-    return __result;
+  std::optional<std::shared_ptr<HybridMediaStreamTrackSpec>> JHybridRtpSenderSpec::getTrack() {
+    static const auto method = _javaPart->javaClassStatic()->getMethod<jni::local_ref<JHybridMediaStreamTrackSpec::JavaPart>()>("getTrack");
+    auto __result = method(_javaPart);
+    return __result != nullptr ? std::make_optional(__result->getJHybridMediaStreamTrackSpec()) : std::nullopt;
   }
-  jboolean JHybridRtpSenderSpec::getSupportsNativeFrameEncryption() {
-    static const auto __method = CxxPart::getClass()->getNonvirtualMethod<jboolean()>("getSupportsNativeFrameEncryption");
-    auto __result = __method(_javaPart, CxxPart::getClass());
-    return __result;
+  bool JHybridRtpSenderSpec::getSupportsNativeFrameEncryption() {
+    static const auto method = _javaPart->javaClassStatic()->getMethod<jboolean()>("getSupportsNativeFrameEncryption");
+    auto __result = method(_javaPart);
+    return static_cast<bool>(__result);
   }
-  jboolean JHybridRtpSenderSpec::getSupportsNativeFrameTransform() {
-    static const auto __method = CxxPart::getClass()->getNonvirtualMethod<jboolean()>("getSupportsNativeFrameTransform");
-    auto __result = __method(_javaPart, CxxPart::getClass());
-    return __result;
+  bool JHybridRtpSenderSpec::getSupportsNativeFrameTransform() {
+    static const auto method = _javaPart->javaClassStatic()->getMethod<jboolean()>("getSupportsNativeFrameTransform");
+    auto __result = method(_javaPart);
+    return static_cast<bool>(__result);
   }
-  jboolean JHybridRtpSenderSpec::getRequiresFrameEncryption() {
-    static const auto __method = CxxPart::getClass()->getNonvirtualMethod<jboolean()>("getRequiresFrameEncryption");
-    auto __result = __method(_javaPart, CxxPart::getClass());
-    return __result;
+  bool JHybridRtpSenderSpec::getRequiresFrameEncryption() {
+    static const auto method = _javaPart->javaClassStatic()->getMethod<jboolean()>("getRequiresFrameEncryption");
+    auto __result = method(_javaPart);
+    return static_cast<bool>(__result);
   }
 
   // Methods
-  jni::local_ref<JTypedPromise<void>> JHybridRtpSenderSpec::replaceTrack(const jni::local_ref<JOptional<JHybridMediaStreamTrackSpecJavaPart>>& track) {
-    static const auto __method = CxxPart::getClass()->getNonvirtualMethod<jni::local_ref<JTypedPromise<void>>(jni::alias_ref<JOptional<JHybridMediaStreamTrackSpecJavaPart>> /* track */)>("replaceTrack");
-    auto __result = __method(_javaPart, CxxPart::getClass(), track);
-    return __result;
+  std::shared_ptr<Promise<void>> JHybridRtpSenderSpec::replaceTrack(const std::optional<std::shared_ptr<HybridMediaStreamTrackSpec>>& track) {
+    static const auto method = _javaPart->javaClassStatic()->getMethod<jni::local_ref<JPromise::javaobject>(jni::alias_ref<JHybridMediaStreamTrackSpec::JavaPart> /* track */)>("replaceTrack");
+    auto __result = method(_javaPart, track.has_value() ? std::dynamic_pointer_cast<JHybridMediaStreamTrackSpec>(track.value())->getJavaPart() : nullptr);
+    return [&]() {
+      auto __promise = Promise<void>::create();
+      __result->cthis()->addOnResolvedListener([=](const jni::alias_ref<jni::JObject>& /* unit */) {
+        __promise->resolve();
+      });
+      __result->cthis()->addOnRejectedListener([=](const jni::alias_ref<jni::JThrowable>& __throwable) {
+        jni::JniException __jniError(__throwable);
+        __promise->reject(std::make_exception_ptr(__jniError));
+      });
+      return __promise;
+    }();
   }
-  jni::local_ref<JRtpSendParameters> JHybridRtpSenderSpec::getParameters() {
-    static const auto __method = CxxPart::getClass()->getNonvirtualMethod<jni::local_ref<JRtpSendParameters>()>("getParameters");
-    auto __result = __method(_javaPart, CxxPart::getClass());
-    return __result;
+  RtpSendParameters JHybridRtpSenderSpec::getParameters() {
+    static const auto method = _javaPart->javaClassStatic()->getMethod<jni::local_ref<JRtpSendParameters>()>("getParameters");
+    auto __result = method(_javaPart);
+    return __result->toCpp();
   }
-  jni::local_ref<JTypedPromise<void>> JHybridRtpSenderSpec::setParameters(const jni::local_ref<JRtpSendParameters>& parameters) {
-    static const auto __method = CxxPart::getClass()->getNonvirtualMethod<jni::local_ref<JTypedPromise<void>>(jni::alias_ref<JRtpSendParameters> /* parameters */)>("setParameters");
-    auto __result = __method(_javaPart, CxxPart::getClass(), parameters);
-    return __result;
+  std::shared_ptr<Promise<void>> JHybridRtpSenderSpec::setParameters(const RtpSendParameters& parameters) {
+    static const auto method = _javaPart->javaClassStatic()->getMethod<jni::local_ref<JPromise::javaobject>(jni::alias_ref<JRtpSendParameters> /* parameters */)>("setParameters");
+    auto __result = method(_javaPart, JRtpSendParameters::fromCpp(parameters));
+    return [&]() {
+      auto __promise = Promise<void>::create();
+      __result->cthis()->addOnResolvedListener([=](const jni::alias_ref<jni::JObject>& /* unit */) {
+        __promise->resolve();
+      });
+      __result->cthis()->addOnRejectedListener([=](const jni::alias_ref<jni::JThrowable>& __throwable) {
+        jni::JniException __jniError(__throwable);
+        __promise->reject(std::make_exception_ptr(__jniError));
+      });
+      return __promise;
+    }();
   }
-  jni::local_ref<JTypedPromise<jni::local_ref<JRTCStatsReport>>> JHybridRtpSenderSpec::getStats() {
-    static const auto __method = CxxPart::getClass()->getNonvirtualMethod<jni::local_ref<JTypedPromise<jni::local_ref<JRTCStatsReport>>>()>("getStats");
-    auto __result = __method(_javaPart, CxxPart::getClass());
-    return __result;
+  std::shared_ptr<Promise<RTCStatsReport>> JHybridRtpSenderSpec::getStats() {
+    static const auto method = _javaPart->javaClassStatic()->getMethod<jni::local_ref<JPromise::javaobject>()>("getStats");
+    auto __result = method(_javaPart);
+    return [&]() {
+      auto __promise = Promise<RTCStatsReport>::create();
+      __result->cthis()->addOnResolvedListener([=](const jni::alias_ref<jni::JObject>& __boxedResult) {
+        auto __result = jni::static_ref_cast<JRTCStatsReport>(__boxedResult);
+        __promise->resolve(__result->toCpp());
+      });
+      __result->cthis()->addOnRejectedListener([=](const jni::alias_ref<jni::JThrowable>& __throwable) {
+        jni::JniException __jniError(__throwable);
+        __promise->reject(std::make_exception_ptr(__jniError));
+      });
+      return __promise;
+    }();
   }
-  void JHybridRtpSenderSpec::setNativeFrameEncryptor(jlong nativePointer) {
-    static const auto __method = CxxPart::getClass()->getNonvirtualMethod<void(jlong /* nativePointer */)>("setNativeFrameEncryptor");
-    __method(_javaPart, CxxPart::getClass(), nativePointer);
+  void JHybridRtpSenderSpec::setNativeFrameEncryptor(int64_t nativePointer) {
+    static const auto method = _javaPart->javaClassStatic()->getMethod<void(int64_t /* nativePointer */)>("setNativeFrameEncryptor");
+    method(_javaPart, nativePointer);
   }
-  void JHybridRtpSenderSpec::setNativeFrameTransformer(jlong handle) {
-    static const auto __method = CxxPart::getClass()->getNonvirtualMethod<void(jlong /* handle */)>("setNativeFrameTransformer");
-    __method(_javaPart, CxxPart::getClass(), handle);
+  void JHybridRtpSenderSpec::setNativeFrameTransformer(int64_t handle) {
+    static const auto method = _javaPart->javaClassStatic()->getMethod<void(int64_t /* handle */)>("setNativeFrameTransformer");
+    method(_javaPart, handle);
   }
 
 } // namespace margelo::nitro::webrtc

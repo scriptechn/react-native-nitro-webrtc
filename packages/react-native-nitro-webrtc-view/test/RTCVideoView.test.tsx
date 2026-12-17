@@ -6,6 +6,7 @@
  * which is what the real host component does after the native view is created.
  */
 import { afterEach, beforeAll, describe, expect, mock, test } from 'bun:test'
+import fs from 'node:fs'
 import { createElement, act, type Ref } from 'react'
 import type { ReactTestRenderer } from 'react-test-renderer'
 import type { RTCVideoViewProps, RTCVideoViewRef } from '../src/RTCVideoView'
@@ -21,7 +22,13 @@ console.error = (...args: unknown[]) => {
   consoleError(...args)
 }
 
-type HostProps = Record<string, unknown> & { hybridRef?: (view: NativeRTCVideoView) => void }
+interface WrappedCallback<T extends (...args: never[]) => unknown> {
+  f: T
+}
+
+type HostProps = Record<string, unknown> & {
+  hybridRef?: WrappedCallback<(view: NativeRTCVideoView) => void>
+}
 
 const hostRenders: HostProps[] = []
 let fakeView: NativeRTCVideoView & { captureCalls: number }
@@ -38,10 +45,30 @@ function createFakeView(): NativeRTCVideoView & { captureCalls: number } {
   return view as unknown as NativeRTCVideoView & { captureCalls: number }
 }
 
-mock.module(new URL('../src/specs/NativeRTCVideoView.nitro.ts', import.meta.url).pathname, () => ({
+const EXPECTED_VIEW_CONFIG = {
+  uiViewClassName: 'NativeRTCVideoView',
+  supportsRawText: false,
+  bubblingEventTypes: {},
+  directEventTypes: {},
+  validAttributes: {
+    trackId: true,
+    mirror: true,
+    objectFit: true,
+    androidRenderMode: true,
+    onFirstFrameRendered: true,
+    onVideoSizeChanged: true,
+    hybridRef: true,
+  },
+}
+
+mock.module(new URL('../src/NativeRTCVideoViewHost.ts', import.meta.url).pathname, () => ({
+  NATIVE_RTC_VIDEO_VIEW_CONFIG: EXPECTED_VIEW_CONFIG,
+  wrapNitroCallback<T>(fn: T) {
+    return typeof fn === 'function' ? { f: fn } : fn
+  },
   NativeRTCVideoViewComponent: function NativeRTCVideoViewComponent(props: HostProps) {
     hostRenders.push(props)
-    props.hybridRef?.(fakeView)
+    props.hybridRef?.f(fakeView)
     return createElement('NativeRTCVideoView', null)
   },
 }))
@@ -78,6 +105,15 @@ function rerender(props: RTCVideoViewProps) {
 const lastHostProps = () => hostRenders.at(-1)!
 
 describe('RTCVideoView', () => {
+  test('inline view config matches Nitrogen generated NativeRTCVideoViewConfig.json', () => {
+    const generatedPath = new URL(
+      '../nitrogen/generated/shared/json/NativeRTCVideoViewConfig.json',
+      import.meta.url
+    ).pathname
+    const generatedConfig = JSON.parse(fs.readFileSync(generatedPath, 'utf8'))
+    expect(generatedConfig).toEqual(EXPECTED_VIEW_CONFIG)
+  })
+
   test('applies defaults and forwards ViewProps', () => {
     render({ trackId: 'video-1', testID: 'remote', style: { flex: 1 } })
     const props = lastHostProps()
@@ -87,13 +123,19 @@ describe('RTCVideoView', () => {
     expect(props.androidRenderMode).toBe('texture')
     expect(props.testID).toBe('remote')
     expect(props.style).toEqual({ flex: 1 })
-    expect(typeof props.hybridRef).toBe('function')
+    expect(typeof props.hybridRef?.f).toBe('function')
     expect(props.onFirstFrameRendered).toBeUndefined()
     expect(props.onVideoSizeChanged).toBeUndefined()
   })
 
   test('track takes precedence over trackId, and empty ids become undefined', () => {
-    render({ track: { id: 'from-track' }, trackId: 'ignored', mirror: true, objectFit: 'contain', androidRenderMode: 'surface' })
+    render({
+      track: { id: 'from-track' },
+      trackId: 'ignored',
+      mirror: true,
+      objectFit: 'contain',
+      androidRenderMode: 'surface',
+    })
     expect(lastHostProps()).toMatchObject({
       trackId: 'from-track',
       mirror: true,
@@ -108,7 +150,7 @@ describe('RTCVideoView', () => {
     expect(lastHostProps().trackId).toBeUndefined()
   })
 
-  test('native callbacks keep a stable identity and always call the latest handler', () => {
+  test('native callbacks keep a stable wrapped identity and always call the latest handler', () => {
     const firstCalls: string[] = []
     const sizes: VideoDimensions[] = []
     render({
@@ -116,8 +158,10 @@ describe('RTCVideoView', () => {
       onFirstFrameRendered: () => firstCalls.push('a'),
       onVideoSizeChanged: (d) => sizes.push(d),
     })
-    const firstFrame = lastHostProps().onFirstFrameRendered as () => void
-    const videoSize = lastHostProps().onVideoSizeChanged as (d: VideoDimensions) => void
+    const firstFrame = lastHostProps().onFirstFrameRendered as WrappedCallback<() => void>
+    const videoSize = lastHostProps().onVideoSizeChanged as WrappedCallback<
+      (d: VideoDimensions) => void
+    >
 
     rerender({
       trackId: 'v',
@@ -127,8 +171,8 @@ describe('RTCVideoView', () => {
     expect(lastHostProps().onFirstFrameRendered).toBe(firstFrame)
     expect(lastHostProps().onVideoSizeChanged).toBe(videoSize)
 
-    firstFrame()
-    videoSize({ width: 1280, height: 720, rotation: 90 })
+    firstFrame.f()
+    videoSize.f({ width: 1280, height: 720, rotation: 90 })
     expect(firstCalls).toEqual(['b'])
     expect(sizes).toEqual([{ width: 1280, height: 720, rotation: 91 }])
 

@@ -1,8 +1,8 @@
-internal import AVFoundation
-internal import CoreMedia
-internal import CoreVideo
-internal import Foundation
-internal import WebRTC
+import AVFoundation
+import CoreMedia
+import CoreVideo
+import Foundation
+import WebRTC
 
 struct CameraFormatSelection {
   let format: AVCaptureDevice.Format

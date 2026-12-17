@@ -7,7 +7,7 @@ import com.facebook.react.module.model.ReactModuleInfoProvider
 
 /**
  * React Native autolinking entry point. Loads `libNitroWebRTCNoiseSuppression.so` (which pulls in the
- * core's shared `libNitroWebRTCSPI.so` as a DT_NEEDED dependency) and registers `NoiseSuppressor`.
+ * core's shared `libNitroWebRTCSPI.so` as a DT_NEEDED dependency) and registers `NoiseSuppressorFactory`.
  */
 class NitroWebRTCNoiseSuppressionPackage : BaseReactPackage() {
   override fun getModule(name: String, reactContext: ReactApplicationContext): NativeModule? = null

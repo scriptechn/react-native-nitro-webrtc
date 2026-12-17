@@ -15,7 +15,7 @@ concurrency:
 
 jobs:
   js-and-native-tests:
-    name: Typecheck, Specs, Unit & C/C++ Sanitizer Tests
+    name: Specs, Build, Typecheck, Unit, Pack & C/C++ Sanitizer Tests
     runs-on: ubuntu-latest
 
     steps:
@@ -40,6 +40,9 @@ jobs:
             exit 1
           fi
 
+      - name: Build compiled JS and type declarations (dist/)
+        run: bun run build
+
       - name: Typecheck packages and tests
         run: bun run typecheck
 
@@ -51,34 +54,49 @@ jobs:
           node -e "const p = require('./packages/react-native-nitro-webrtc/app.plugin.js'); if (typeof p !== 'function') process.exit(1);"
           node -e "const p = require('./packages/react-native-nitro-webrtc-noise-suppression/app.plugin.js'); if (typeof p !== 'function') process.exit(1);"
 
+      - name: Verify npm tarballs (dry-run pack check)
+        run: node scripts/publish-npm.mjs --skip-build
+
       - name: Run host C/C++ native tests (-Werror + ASan/UBSan)
         run: |
           clang --version
           bun run test:native
 
-  apple-swiftpm-and-spi:
-    name: Apple SwiftPM Manifests & iOS Simulator SPI Compile
+  apple-cocoapods-and-spi:
+    name: Apple CocoaPods Specs, Swift Parse & iOS Simulator SPI Compile
     runs-on: macos-latest
 
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Show Swift and Xcode versions
+      - name: Show Xcode, Swift, Ruby and CocoaPods versions
         run: |
           xcodebuild -version
           swift --version
+          ruby --version
+          pod --version
 
-      - name: Validate SwiftPM manifests across all 3 native packages
+      - name: Validate CocoaPods podspecs across all 3 native packages
         run: |
-          for pkg in \
-            packages/react-native-nitro-webrtc \
-            packages/react-native-nitro-webrtc-view \
-            packages/react-native-nitro-webrtc-noise-suppression
+          set -euo pipefail
+          for spec in \
+            packages/react-native-nitro-webrtc/NitroWebRTC.podspec \
+            packages/react-native-nitro-webrtc-view/NitroWebRTCView.podspec \
+            packages/react-native-nitro-webrtc-noise-suppression/NitroWebRTCNoiseSuppression.podspec
           do
-            echo "Validating $pkg/Package.swift ..."
-            (cd "$pkg" && swift package dump-package > /dev/null)
+            echo "Validating $spec ..."
+            ruby -c "$spec"
+            NITRO_SKIP_BINARY_DOWNLOAD=1 pod ipc spec --silent "$spec" > /dev/null
           done
+
+      - name: Parse-check all Swift sources (Swift 5 mode)
+        run: |
+          xcrun --sdk iphonesimulator swiftc -parse -swift-version 5 \
+            -target arm64-apple-ios16.0-simulator \
+            packages/react-native-nitro-webrtc/spi/swift/*.swift \
+            packages/react-native-nitro-webrtc/ios/*.swift \
+            packages/react-native-nitro-webrtc-view/ios/*.swift
 
       - name: Compile NitroWebRTCSPI (C + Swift) for iOS Simulator
         run: |
@@ -98,7 +116,7 @@ jobs:
           cp -R "$CORE/spi/c/include/NitroWebRTCSPI" "$OUT/NitroWebRTCSPI"
 
           xcrun --sdk iphonesimulator clang \
-            -target arm64-apple-ios16.4-simulator \
+            -target arm64-apple-ios16.0-simulator \
             -isysroot "$SDK" \
             -std=c11 -Wall -Wextra -Werror \
             -I"$CORE/spi/c/include" \
@@ -106,10 +124,9 @@ jobs:
             -o "$OUT/NitroWebRTCSPIC.o"
 
           xcrun --sdk iphonesimulator swiftc \
-            -target arm64-apple-ios16.4-simulator \
+            -target arm64-apple-ios16.0-simulator \
             -sdk "$SDK" \
             -swift-version 5 \
-            -enable-upcoming-feature MemberImportVisibility \
             -module-name NitroWebRTCSPI \
             -I "$OUT" \
             -emit-module -emit-object \

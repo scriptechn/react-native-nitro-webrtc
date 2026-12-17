@@ -1,6 +1,6 @@
-internal import Foundation
-internal import NitroModules
-internal import WebRTC
+import Foundation
+import NitroModules
+import WebRTC
 
 final class HybridRtpReceiver: HybridRtpReceiverSpec {
   let nativeReceiver: RTCRtpReceiver
@@ -13,12 +13,12 @@ final class HybridRtpReceiver: HybridRtpReceiverSpec {
     nativeReceiver: RTCRtpReceiver,
     peerConnection: RTCPeerConnection?,
     ownerPeerConnection: HybridPeerConnection? = nil
-  ) throws {
+  ) {
     self.nativeReceiver = nativeReceiver
     self.peerConnection = peerConnection
     self.ownerPeerConnection = ownerPeerConnection
     self._requiresFrameEncryption = ownerPeerConnection?.requiresFrameEncryption ?? false
-    try super.init()
+    super.init()
   }
 
   func attachOwnerPeerConnection(_ owner: HybridPeerConnection) {
@@ -55,14 +55,14 @@ final class HybridRtpReceiver: HybridRtpReceiverSpec {
     return ownerPeerConnection?.requiresFrameEncryption ?? _requiresFrameEncryption
   }
 
-  func getStats() throws -> any Promise<RTCStatsReport> {
-    let promise = Promise___NitroWebRTC__RTCStatsReport.pending()
+  func getStats() throws -> Promise<RTCStatsReport> {
+    let promise = Promise<RTCStatsReport>()
     guard let pc = peerConnection else {
-      promise.reject(error: RuntimeError("PeerConnection is no longer active."))
+      promise.reject(withError: RuntimeError("PeerConnection is no longer active."))
       return promise
     }
     pc.statistics(for: nativeReceiver) { report in
-      promise.resolve(result: WebRTCConverters.toStatsReport(report))
+      promise.resolve(withResult: WebRTCConverters.toStatsReport(report))
     }
     return promise
   }

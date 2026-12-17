@@ -19,28 +19,5 @@ enum class ContinualGatheringPolicy(@DoNotStrip @Keep val value: Int) {
   GATHER_ONCE(0),
   GATHER_CONTINUALLY(1);
 
-  /**
-   * Get the String value this ContinualGatheringPolicy represents.
-   */
-  val stringValue: String
-    get() =
-      when (this) {
-        GATHER_ONCE -> "gather-once"
-        GATHER_CONTINUALLY -> "gather-continually"
-      }
-
-  override fun toString(): String = stringValue
-
-  companion object {
-    /**
-     * Get a ContinualGatheringPolicy for the given String value, or
-     * return `null` if the given value was invalid/unknown.
-     */
-    fun fromString(value: String): ContinualGatheringPolicy? =
-      when (value) {
-        "gather-once" -> GATHER_ONCE
-        "gather-continually" -> GATHER_CONTINUALLY
-        else -> null
-      }
-  }
+  companion object
 }

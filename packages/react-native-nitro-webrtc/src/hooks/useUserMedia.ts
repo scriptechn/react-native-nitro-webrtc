@@ -1,8 +1,8 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
-import type { AudioTrack } from '../specs/AudioTrack.nitro'
-import { MediaDevices } from '../specs/MediaDevices.nitro'
-import type { VideoTrack } from '../specs/VideoTrack.nitro'
-import type { UserMediaConstraints } from '../specs/types/MediaTypes'
+import type { AudioTrack } from '../specs/AudioTrack.nitro.js'
+import { MediaDevices } from '../native.js'
+import type { VideoTrack } from '../specs/VideoTrack.nitro.js'
+import type { UserMediaConstraints } from '../specs/types/MediaTypes.js'
 
 export interface UseUserMediaOptions {
   constraints: UserMediaConstraints

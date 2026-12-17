@@ -1,16 +1,11 @@
-import { Android, iOS } from 'react-native-nitro-modules'
-import { MediaStreamTrack } from './MediaStreamTrack.nitro'
+import type { MediaStreamTrack } from './MediaStreamTrack.nitro'
 import type { VideoConstraints, VideoTrackSettings } from './types/MediaTypes'
-
-export * from '#nitro/VideoTrack'
 
 /**
  * A live local or remote video track backed by Chromium libwebrtc.
  * Pass directly to `<RTCVideoView track={videoTrack} />` — no URL string indirection.
  */
-@iOS({ language: 'swift', implementation: { className: 'HybridVideoTrack' } })
-@Android({ language: 'kotlin', implementation: { className: 'HybridVideoTrack' } })
-export declare class VideoTrack extends MediaStreamTrack {
+export interface VideoTrack extends MediaStreamTrack {
   /** Whether this track is backed by a local camera capturer. */
   readonly isLocal: boolean
 

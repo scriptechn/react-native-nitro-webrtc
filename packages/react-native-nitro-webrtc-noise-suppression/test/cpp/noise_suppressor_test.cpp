@@ -1,6 +1,7 @@
 #include <NitroWebRTCNoiseSuppression/AudioResampler.hpp>
 #include <NitroWebRTCNoiseSuppression/DeepFilterNetEngine.hpp>
 #include <NitroWebRTCNoiseSuppression/HybridNoiseSuppressor.hpp>
+#include <HybridNoiseSuppressorFactory.hpp>
 #include <NitroWebRTCSPI/NitroWebRTCSPI.h>
 
 #include <atomic>
@@ -18,11 +19,8 @@ using namespace margelo::nitro;
 using namespace margelo::nitro::webrtcns;
 
 namespace margelo::nitro::webrtcns {
-HybridNoiseSuppressorSpec::~HybridNoiseSuppressorSpec() = default;
-const std::shared_ptr<const HybridClass>& HybridNoiseSuppressorSpec::Class::get() {
-  static const auto cls = std::make_shared<const HybridClass>();
-  return cls;
-}
+void HybridNoiseSuppressorSpec::loadHybridMethods() {}
+void HybridNoiseSuppressorFactorySpec::loadHybridMethods() {}
 } // namespace margelo::nitro::webrtcns
 
 namespace {
@@ -113,9 +111,10 @@ void testBridgeLifecycleAndFloatScaling() {
   std::vector<uint8_t> rawBytes(480 * sizeof(float));
   std::memcpy(rawBytes.data(), offlineIn.data(), rawBytes.size());
   auto outBuf = suppressor->processFrame(ArrayBuffer::copy(rawBytes.data(), rawBytes.size()));
-  assert(outBuf.size() == rawBytes.size());
+  assert(outBuf != nullptr);
+  assert(outBuf->size() == rawBytes.size());
   float firstOut = 0.0f;
-  std::memcpy(&firstOut, outBuf.data(), sizeof(float));
+  std::memcpy(&firstOut, outBuf->data(), sizeof(float));
   assert(std::abs(firstOut) < 0.002f);
 
   // 8) Teardown while bridge is still retained by Chromium audio thread must not UAF.
@@ -300,9 +299,21 @@ void testConcurrentAudioThreadAndTeardownRace() {
   }
 }
 
+void testFactoryCreatesSuppressor() {
+  HybridNoiseSuppressorFactory factory;
+  NoiseSuppressionConfig cfg(18.0, 0.01, std::nullopt);
+  auto suppressor = factory.create(cfg);
+  assert(suppressor != nullptr);
+  assert(suppressor->getIsReady());
+  assert(std::abs(suppressor->getAttenuationLimitDb() - 18.0) < 1e-4);
+  assert(std::abs(suppressor->getPostFilterBeta() - 0.01) < 1e-4);
+  suppressor->dispose();
+}
+
 } // namespace
 
 int main() {
+  testFactoryCreatesSuppressor();
   testBridgeLifecycleAndFloatScaling();
   testResampledBluetoothRatesAndMidCallSwitch();
   testConcurrentAudioThreadAndTeardownRace();

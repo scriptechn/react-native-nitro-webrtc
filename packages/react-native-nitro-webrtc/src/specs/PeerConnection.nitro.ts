@@ -1,4 +1,4 @@
-import { Android, iOS, type HybridObject } from 'react-native-nitro-modules'
+import type { HybridObject } from 'react-native-nitro-modules'
 import type { DataChannel } from './DataChannel.nitro'
 import type { MediaStreamTrack } from './MediaStreamTrack.nitro'
 import type { RtpReceiver } from './RtpReceiver.nitro'
@@ -21,8 +21,6 @@ import type { RTCConfiguration } from './types/RTCConfiguration'
 import type { RTCStatsReport, RtpTransceiverInit } from './types/RtpTypes'
 import type { TrackEvent } from './types/TrackEvent'
 
-export * from '#nitro/PeerConnection'
-
 /**
  * Unified Plan WebRTC peer connection backed directly by upstream Chromium libwebrtc.
  *
@@ -31,11 +29,7 @@ export * from '#nitro/PeerConnection'
  * - Signaling/stats methods return Promises executed off the React Native JS thread.
  * - Early ICE candidates and remote tracks are buffered until the first listener attaches.
  */
-@iOS({ language: 'swift', implementation: { className: 'HybridPeerConnection' } })
-@Android({ language: 'kotlin', implementation: { className: 'HybridPeerConnection' } })
-export declare class PeerConnection extends HybridObject {
-  public constructor(configuration: RTCConfiguration)
-
+export interface PeerConnection extends HybridObject<{ ios: 'swift'; android: 'kotlin' }> {
   readonly connectionState: PeerConnectionState
   readonly iceConnectionState: IceConnectionState
   readonly iceGatheringState: IceGatheringState

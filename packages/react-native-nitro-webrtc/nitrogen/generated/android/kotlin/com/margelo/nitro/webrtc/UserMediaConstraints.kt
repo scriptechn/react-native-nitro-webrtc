@@ -9,6 +9,7 @@ package com.margelo.nitro.webrtc
 
 import androidx.annotation.Keep
 import com.facebook.proguard.annotations.DoNotStrip
+import java.util.Objects
 
 
 /**
@@ -30,21 +31,24 @@ data class UserMediaConstraints(
   @Keep
   val audio: AudioConstraints?
 ) {
+  /* primary constructor */
+
   override fun equals(other: Any?): Boolean {
     if (this === other) return true
     if (other !is UserMediaConstraints) return false
-    return (this.enableVideo == null && other.enableVideo == null || this.enableVideo != null && other.enableVideo != null && this.enableVideo == other.enableVideo)
-      && (this.enableAudio == null && other.enableAudio == null || this.enableAudio != null && other.enableAudio != null && this.enableAudio == other.enableAudio)
-      && (this.video == null && other.video == null || this.video != null && other.video != null && this.video == other.video)
-      && (this.audio == null && other.audio == null || this.audio != null && other.audio != null && this.audio == other.audio)
+    return Objects.deepEquals(this.enableVideo, other.enableVideo)
+      && Objects.deepEquals(this.enableAudio, other.enableAudio)
+      && Objects.deepEquals(this.video, other.video)
+      && Objects.deepEquals(this.audio, other.audio)
   }
 
   override fun hashCode(): Int {
-    var result = (if (this.enableVideo != null) this.enableVideo.hashCode() else 0)
-    result = 31 * result + (if (this.enableAudio != null) this.enableAudio.hashCode() else 0)
-    result = 31 * result + (if (this.video != null) this.video.hashCode() else 0)
-    result = 31 * result + (if (this.audio != null) this.audio.hashCode() else 0)
-    return result
+    return arrayOf<Any?>(
+      enableVideo,
+      enableAudio,
+      video,
+      audio
+    ).contentDeepHashCode()
   }
 
   companion object {

@@ -19,28 +19,5 @@ enum class CameraFacing(@DoNotStrip @Keep val value: Int) {
   FRONT(0),
   BACK(1);
 
-  /**
-   * Get the String value this CameraFacing represents.
-   */
-  val stringValue: String
-    get() =
-      when (this) {
-        FRONT -> "front"
-        BACK -> "back"
-      }
-
-  override fun toString(): String = stringValue
-
-  companion object {
-    /**
-     * Get a CameraFacing for the given String value, or
-     * return `null` if the given value was invalid/unknown.
-     */
-    fun fromString(value: String): CameraFacing? =
-      when (value) {
-        "front" -> FRONT
-        "back" -> BACK
-        else -> null
-      }
-  }
+  companion object
 }

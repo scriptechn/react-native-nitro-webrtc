@@ -7,7 +7,7 @@ import com.facebook.react.module.model.ReactModuleInfoProvider
 
 /**
  * React Native autolinking entry point. Loads `libNitroWebRTC.so`, whose `JNI_OnLoad` registers every
- * WebRTC HybridObject with Nitro's `HybridClassRegistry`. It exposes no TurboModules of its own.
+ * WebRTC HybridObject with Nitro's `HybridObjectRegistry`. It exposes no TurboModules of its own.
  */
 class NitroWebRTCPackage : BaseReactPackage() {
   override fun getModule(name: String, reactContext: ReactApplicationContext): NativeModule? {

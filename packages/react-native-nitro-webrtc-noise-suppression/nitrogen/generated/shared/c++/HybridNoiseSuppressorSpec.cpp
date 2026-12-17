@@ -5,10 +5,28 @@
 /// Copyright © Marc Rousavy @ Margelo
 ///
 
-#include <NitroWebRTCNoiseSuppression/HybridNoiseSuppressorSpec.hpp>
+#include "HybridNoiseSuppressorSpec.hpp"
 
 namespace margelo::nitro::webrtcns {
 
-  HybridNoiseSuppressorSpec::~HybridNoiseSuppressorSpec() = default;
+  void HybridNoiseSuppressorSpec::loadHybridMethods() {
+    // load base methods/properties
+    HybridObject::loadHybridMethods();
+    // load custom methods/properties
+    registerHybrids(this, [](Prototype& prototype) {
+      prototype.registerHybridGetter("backend", &HybridNoiseSuppressorSpec::getBackend);
+      prototype.registerHybridGetter("isReady", &HybridNoiseSuppressorSpec::getIsReady);
+      prototype.registerHybridGetter("enabled", &HybridNoiseSuppressorSpec::getEnabled);
+      prototype.registerHybridSetter("enabled", &HybridNoiseSuppressorSpec::setEnabled);
+      prototype.registerHybridGetter("attenuationLimitDb", &HybridNoiseSuppressorSpec::getAttenuationLimitDb);
+      prototype.registerHybridSetter("attenuationLimitDb", &HybridNoiseSuppressorSpec::setAttenuationLimitDb);
+      prototype.registerHybridGetter("postFilterBeta", &HybridNoiseSuppressorSpec::getPostFilterBeta);
+      prototype.registerHybridSetter("postFilterBeta", &HybridNoiseSuppressorSpec::setPostFilterBeta);
+      prototype.registerHybridMethod("getNativeAudioBridgeHandle", &HybridNoiseSuppressorSpec::getNativeAudioBridgeHandle);
+      prototype.registerHybridMethod("processFrame", &HybridNoiseSuppressorSpec::processFrame);
+      prototype.registerHybridMethod("getStats", &HybridNoiseSuppressorSpec::getStats);
+      prototype.registerHybridMethod("resetStats", &HybridNoiseSuppressorSpec::resetStats);
+    });
+  }
 
 } // namespace margelo::nitro::webrtcns

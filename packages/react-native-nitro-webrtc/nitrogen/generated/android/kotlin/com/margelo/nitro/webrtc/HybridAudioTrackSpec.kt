@@ -11,8 +11,6 @@ import androidx.annotation.Keep
 import com.facebook.jni.HybridData
 import com.facebook.proguard.annotations.DoNotStrip
 import dalvik.annotation.optimization.FastNative
-import com.margelo.nitro.core.Callback
-import com.margelo.nitro.webrtc.HybridAudioTrack
 import com.margelo.nitro.core.HybridObject
 
 /**
@@ -35,9 +33,14 @@ abstract class HybridAudioTrackSpec: HybridMediaStreamTrackSpec() {
   abstract var volume: Double
 
   // Methods
+  abstract fun addOnAudioLevelListener(intervalMs: Double, listener: (info: AudioLevelInfo) -> Unit): ListenerSubscription
+  
   @DoNotStrip
   @Keep
-  abstract fun addOnAudioLevelListener(intervalMs: Double, listener: Callback<(info: AudioLevelInfo) -> Unit>): ListenerSubscription
+  private fun addOnAudioLevelListener_cxx(intervalMs: Double, listener: Func_void_AudioLevelInfo): ListenerSubscription {
+    val __result = addOnAudioLevelListener(intervalMs, listener)
+    return __result
+  }
 
   // Default implementation of `HybridObject.toString()`
   override fun toString(): String {
@@ -51,30 +54,12 @@ abstract class HybridAudioTrackSpec: HybridMediaStreamTrackSpec() {
     // C++ JHybridAudioTrackSpec::CxxPart::initHybrid(...)
     @FastNative
     external override fun initHybrid(): HybridData
-
-    companion object {
-      @DoNotStrip
-      @Keep
-      @JvmField
-      val implementationClass_cxx: Class<out HybridAudioTrackSpec> = HybridAudioTrack::class.java
-    }
   }
   override fun createCxxPart(): CxxPart {
     return CxxPart(this)
   }
 
-  interface Companion {
-    // Static Properties
-
-
-    // Static Methods
-
-  }
-
-  protected companion object Bridge {
+  companion object {
     protected const val TAG = "HybridAudioTrackSpec"
-
-    private val implementationCompanion: Companion
-      get() = HybridAudioTrack
   }
 }

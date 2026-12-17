@@ -1,26 +1,12 @@
-import { Android, iOS, type HybridObject } from 'react-native-nitro-modules'
+import type { HybridObject } from 'react-native-nitro-modules'
 import type { ListenerSubscription } from './types/ListenerSubscription'
 import type { MediaKind, TrackReadyState } from './types/MediaTypes'
-
-export * from '#nitro/MediaStreamTrack'
 
 /**
  * Base HybridObject representing a single live or ended media track (audio or video).
  * Subclassed natively by {@link VideoTrack} and {@link AudioTrack}.
  */
-@iOS({
-  language: 'swift',
-  allowMultipleImplementations: true,
-  allowInheritance: true,
-})
-@Android({
-  language: 'kotlin',
-  allowMultipleImplementations: true,
-  allowInheritance: true,
-})
-export declare class MediaStreamTrack extends HybridObject {
-  protected constructor()
-
+export interface MediaStreamTrack extends HybridObject<{ ios: 'swift'; android: 'kotlin' }> {
   readonly id: string
   readonly kind: MediaKind
   readonly label: string

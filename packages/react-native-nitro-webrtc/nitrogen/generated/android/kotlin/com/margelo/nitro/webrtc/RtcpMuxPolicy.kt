@@ -19,28 +19,5 @@ enum class RtcpMuxPolicy(@DoNotStrip @Keep val value: Int) {
   NEGOTIATE(0),
   REQUIRE(1);
 
-  /**
-   * Get the String value this RtcpMuxPolicy represents.
-   */
-  val stringValue: String
-    get() =
-      when (this) {
-        NEGOTIATE -> "negotiate"
-        REQUIRE -> "require"
-      }
-
-  override fun toString(): String = stringValue
-
-  companion object {
-    /**
-     * Get a RtcpMuxPolicy for the given String value, or
-     * return `null` if the given value was invalid/unknown.
-     */
-    fun fromString(value: String): RtcpMuxPolicy? =
-      when (value) {
-        "negotiate" -> NEGOTIATE
-        "require" -> REQUIRE
-        else -> null
-      }
-  }
+  companion object
 }

@@ -151,7 +151,7 @@ class HybridRtpReceiver(
     }
   }
 
-  companion object : HybridRtpReceiverSpec.Companion {
+  companion object {
     private val bridgeMethod: Method? by lazy {
       try {
         NativeRtpReceiver::class.java.getMethod(

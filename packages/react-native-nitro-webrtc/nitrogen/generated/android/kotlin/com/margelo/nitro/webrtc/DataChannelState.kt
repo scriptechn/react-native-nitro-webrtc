@@ -21,32 +21,5 @@ enum class DataChannelState(@DoNotStrip @Keep val value: Int) {
   CLOSING(2),
   CLOSED(3);
 
-  /**
-   * Get the String value this DataChannelState represents.
-   */
-  val stringValue: String
-    get() =
-      when (this) {
-        CONNECTING -> "connecting"
-        OPEN -> "open"
-        CLOSING -> "closing"
-        CLOSED -> "closed"
-      }
-
-  override fun toString(): String = stringValue
-
-  companion object {
-    /**
-     * Get a DataChannelState for the given String value, or
-     * return `null` if the given value was invalid/unknown.
-     */
-    fun fromString(value: String): DataChannelState? =
-      when (value) {
-        "connecting" -> CONNECTING
-        "open" -> OPEN
-        "closing" -> CLOSING
-        "closed" -> CLOSED
-        else -> null
-      }
-  }
+  companion object
 }

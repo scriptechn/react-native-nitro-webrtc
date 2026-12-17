@@ -1,6 +1,6 @@
-internal import Foundation
-internal import NitroModules
-internal import WebRTC
+import Foundation
+import NitroModules
+import WebRTC
 
 final class HybridDataChannel: HybridDataChannelSpec {
   private static let maxBufferedMessages = 64
@@ -46,12 +46,12 @@ final class HybridDataChannel: HybridDataChannelSpec {
   private var _pendingBinaryBytes = 0
 
   private var nextListenerId: UInt64 = 1
-  private var textListeners: [UInt64: any Callback<(String), Void>] = [:]
-  private var binaryListeners: [UInt64: any Callback<(ArrayBuffer), Void>] = [:]
-  private var stateListeners: [UInt64: any Callback<(DataChannelState), Void>] = [:]
-  private var bufferedLowListeners: [UInt64: any Callback<(), Void>] = [:]
+  private var textListeners: [UInt64: (String) -> Void] = [:]
+  private var binaryListeners: [UInt64: (ArrayBuffer) -> Void] = [:]
+  private var stateListeners: [UInt64: (DataChannelState) -> Void] = [:]
+  private var bufferedLowListeners: [UInt64: () -> Void] = [:]
 
-  init(nativeChannel: RTCDataChannel) throws {
+  init(nativeChannel: RTCDataChannel) {
     self.nativeChannel = nativeChannel
     self.lastKnownId = nativeChannel.channelId
     self.cachedLabel = nativeChannel.label
@@ -60,7 +60,7 @@ final class HybridDataChannel: HybridDataChannelSpec {
     let initialBuffered = nativeChannel.bufferedAmount
     self._bufferedAmount = initialBuffered
     self._readyState = WebRTCConverters.toDataChannelState(nativeChannel.readyState)
-    try super.init()
+    super.init()
     let proxy = DataChannelDelegateProxy(owner: self)
     self.delegateProxy = proxy
     self.nativeChannel.delegate = proxy
@@ -244,13 +244,13 @@ final class HybridDataChannel: HybridDataChannelSpec {
     }
   }
 
-  func addOnTextMessageListener(listener: any Callback<(String), Void>) throws -> ListenerSubscription {
+  func addOnTextMessageListener(listener: @escaping (_ text: String) -> Void) throws -> ListenerSubscription {
     let shouldDrain: Bool
     let id: UInt64
     lock.lock()
     if isClosed {
       lock.unlock()
-      return ListenerSubscription(remove: Callback_void.native {})
+      return ListenerSubscription(remove: {})
     }
     id = nextListenerId
     nextListenerId += 1
@@ -268,7 +268,7 @@ final class HybridDataChannel: HybridDataChannelSpec {
       drainTextMessages()
     }
 
-    return ListenerSubscription(remove: Callback_void.native { [weak self] in
+    return ListenerSubscription(remove: { [weak self] in
       guard let self else { return }
       self.lock.lock()
       self.textListeners.removeValue(forKey: id)
@@ -276,13 +276,13 @@ final class HybridDataChannel: HybridDataChannelSpec {
     })
   }
 
-  func addOnBinaryMessageListener(listener: any Callback<(ArrayBuffer), Void>) throws -> ListenerSubscription {
+  func addOnBinaryMessageListener(listener: @escaping (_ data: ArrayBuffer) -> Void) throws -> ListenerSubscription {
     let shouldDrain: Bool
     let id: UInt64
     lock.lock()
     if isClosed {
       lock.unlock()
-      return ListenerSubscription(remove: Callback_void.native {})
+      return ListenerSubscription(remove: {})
     }
     id = nextListenerId
     nextListenerId += 1
@@ -300,7 +300,7 @@ final class HybridDataChannel: HybridDataChannelSpec {
       drainBinaryMessages()
     }
 
-    return ListenerSubscription(remove: Callback_void.native { [weak self] in
+    return ListenerSubscription(remove: { [weak self] in
       guard let self else { return }
       self.lock.lock()
       self.binaryListeners.removeValue(forKey: id)
@@ -308,14 +308,14 @@ final class HybridDataChannel: HybridDataChannelSpec {
     })
   }
 
-  func addOnStateChangeListener(listener: any Callback<(DataChannelState), Void>) throws -> ListenerSubscription {
+  func addOnStateChangeListener(listener: @escaping (_ state: DataChannelState) -> Void) throws -> ListenerSubscription {
     lock.lock()
     let id = nextListenerId
     nextListenerId += 1
     stateListeners[id] = listener
     lock.unlock()
 
-    return ListenerSubscription(remove: Callback_void.native { [weak self] in
+    return ListenerSubscription(remove: { [weak self] in
       guard let self else { return }
       self.lock.lock()
       self.stateListeners.removeValue(forKey: id)
@@ -323,14 +323,14 @@ final class HybridDataChannel: HybridDataChannelSpec {
     })
   }
 
-  func addOnBufferedAmountLowListener(listener: any Callback<(), Void>) throws -> ListenerSubscription {
+  func addOnBufferedAmountLowListener(listener: @escaping () -> Void) throws -> ListenerSubscription {
     lock.lock()
     let id = nextListenerId
     nextListenerId += 1
     bufferedLowListeners[id] = listener
     lock.unlock()
 
-    return ListenerSubscription(remove: Callback_void.native { [weak self] in
+    return ListenerSubscription(remove: { [weak self] in
       guard let self else { return }
       self.lock.lock()
       self.bufferedLowListeners.removeValue(forKey: id)
@@ -392,14 +392,14 @@ final class HybridDataChannel: HybridDataChannelSpec {
     lock.unlock()
 
     for listener in listeners {
-      listener.callAndForget(mapped)
+      listener(mapped)
     }
   }
 
   private func drainTextMessages() {
     while true {
       let nextText: String
-      let listeners: [any Callback<(String), Void>]
+      let listeners: [(String) -> Void]
       lock.lock()
       if isClosed || _pendingTextHead >= _pendingTextMessages.count {
         _pendingTextMessages.removeAll()
@@ -430,7 +430,7 @@ final class HybridDataChannel: HybridDataChannelSpec {
       lock.unlock()
 
       for listener in listeners {
-        listener.callAndForget(nextText)
+        listener(nextText)
       }
     }
   }
@@ -438,7 +438,7 @@ final class HybridDataChannel: HybridDataChannelSpec {
   private func drainBinaryMessages() {
     while true {
       let nextData: ArrayBuffer
-      let listeners: [any Callback<(ArrayBuffer), Void>]
+      let listeners: [(ArrayBuffer) -> Void]
       lock.lock()
       if isClosed || _pendingBinaryHead >= _pendingBinaryMessages.count {
         _pendingBinaryMessages.removeAll()
@@ -469,7 +469,7 @@ final class HybridDataChannel: HybridDataChannelSpec {
       lock.unlock()
 
       for listener in listeners {
-        listener.callAndForget(nextData)
+        listener(nextData)
       }
     }
   }
@@ -497,7 +497,7 @@ final class HybridDataChannel: HybridDataChannelSpec {
         return
       }
 
-      let directListeners: [any Callback<(ArrayBuffer), Void>]?
+      let directListeners: [(ArrayBuffer) -> Void]?
       lock.lock()
       if isClosed {
         lock.unlock()
@@ -534,7 +534,7 @@ final class HybridDataChannel: HybridDataChannelSpec {
 
       if let directListeners {
         for listener in directListeners {
-          listener.callAndForget(arrayBuffer)
+          listener(arrayBuffer)
         }
       }
       drainBinaryMessages()
@@ -557,7 +557,7 @@ final class HybridDataChannel: HybridDataChannelSpec {
 
       let text = String(data: buffer.data, encoding: .utf8) ?? ""
 
-      let directListeners: [any Callback<(String), Void>]?
+      let directListeners: [(String) -> Void]?
       lock.lock()
       if isClosed {
         lock.unlock()
@@ -594,7 +594,7 @@ final class HybridDataChannel: HybridDataChannelSpec {
 
       if let directListeners {
         for listener in directListeners {
-          listener.callAndForget(text)
+          listener(text)
         }
       }
       drainTextMessages()
@@ -603,7 +603,7 @@ final class HybridDataChannel: HybridDataChannelSpec {
 
   func handleBufferedAmountChange(_ previousAmount: UInt64) {
     let current = nativeChannel.bufferedAmount
-    let listeners: [any Callback<(), Void>]
+    let listeners: [() -> Void]
     lock.lock()
     if isClosed {
       lock.unlock()
@@ -623,7 +623,7 @@ final class HybridDataChannel: HybridDataChannelSpec {
     lock.unlock()
 
     for listener in listeners {
-      listener.callAndForget(())
+      listener()
     }
   }
 }

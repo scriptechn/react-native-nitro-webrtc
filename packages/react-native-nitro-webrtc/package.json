@@ -1,14 +1,12 @@
 {
   "name": "@scriptechn/react-native-nitro-webrtc",
   "version": "0.1.0",
-  "description": "Chromium WebRTC M159 for React Native 0.88+ (New Architecture) powered by Nitro Modules v1",
+  "description": "Chromium WebRTC M159 for React Native 0.85+ (New Architecture) powered by Nitro Modules",
   "author": "Script Technical Solutions",
   "license": "MIT",
-  "main": "./src/index.ts",
-  "module": "./src/index.ts",
-  "types": "./src/index.ts",
-  "react-native": "./src/index.ts",
-  "source": "./src/index.ts",
+  "main": "./dist/index.js",
+  "module": "./dist/index.js",
+  "types": "./dist/index.d.ts",
   "publishConfig": {
     "access": "public"
   },
@@ -30,9 +28,10 @@
     "voice-ai",
     "ios",
     "android",
-    "swiftpm"
+    "cocoapods"
   ],
   "files": [
+    "dist",
     "src",
     "spi",
     "ios",
@@ -45,12 +44,12 @@
     "nitrogen/generated",
     "app.plugin.js",
     "react-native.config.js",
-    "Package.swift",
     "NitroWebRTC.podspec",
     "nitro.json",
     "README.md",
     "CHANGELOG.md",
     "LICENSE",
+    "!ios/Frameworks",
     "!**/.build",
     "!**/.swiftpm",
     "!android/build",
@@ -58,27 +57,26 @@
   ],
   "scripts": {
     "specs": "nitrogen",
+    "build": "node -e \"require('fs').rmSync('dist',{recursive:true,force:true})\" && tsc -p tsconfig.build.json && node -e \"require('fs').writeFileSync('dist/package.json',JSON.stringify({type:'module'},null,2)+'\\n')\"",
+    "prepublishOnly": "bun run build",
     "typecheck": "tsc --noEmit"
   },
   "exports": {
     ".": {
-      "types": "./src/index.ts",
-      "default": "./src/index.ts"
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
     },
     "./hooks": {
-      "types": "./src/hooks/index.ts",
-      "default": "./src/hooks/index.ts"
+      "types": "./dist/hooks/index.d.ts",
+      "default": "./dist/hooks/index.js"
     },
     "./app.plugin.js": "./app.plugin.js",
     "./package.json": "./package.json"
   },
-  "imports": {
-    "#nitro/*": "./nitrogen/generated/shared/javascript/*.cjs"
-  },
   "peerDependencies": {
     "react": ">=19.0.0",
-    "react-native": ">=0.88.0",
-    "react-native-nitro-modules": ">=1.0.0-alpha.nightly.138.g43e09c161101"
+    "react-native": ">=0.85.0",
+    "react-native-nitro-modules": ">=0.37.2 <1.0.0"
   },
   "peerDependenciesMeta": {
     "react": {
@@ -92,11 +90,5 @@
     "react-native": "catalog:",
     "react-native-nitro-modules": "catalog:",
     "typescript": "catalog:"
-  },
-  "swiftpmConfig": {
-    "name": "NitroWebRTC",
-    "dependencies": [
-      "react-native-nitro-modules"
-    ]
   }
 }

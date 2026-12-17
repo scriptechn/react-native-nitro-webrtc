@@ -1,18 +1,30 @@
 {
   "$schema": "https://nitro.margelo.com/nitro.schema.json",
-  "environment": "react-native",
   "cxxNamespace": ["webrtcview"],
-  "apple": {
-    "moduleName": "NitroWebRTCView"
+  "ios": {
+    "iosModuleName": "NitroWebRTCView"
   },
   "android": {
-    "namespace": ["webrtcview"],
-    "cxxLibName": "NitroWebRTCView"
+    "androidNamespace": ["webrtcview"],
+    "androidCxxLibName": "NitroWebRTCView"
+  },
+  "autolinking": {
+    "NativeRTCVideoView": {
+      "ios": {
+        "language": "swift",
+        "implementationClassName": "HybridNativeRTCVideoView"
+      },
+      "android": {
+        "language": "kotlin",
+        "implementationClassName": "HybridNativeRTCVideoView"
+      }
+    }
   },
   "ignorePaths": [
     "**/node_modules",
     "**/.build",
     "**/.swiftpm",
+    "**/dist",
     "**/test"
   ]
 }

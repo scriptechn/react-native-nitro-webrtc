@@ -1,6 +1,6 @@
 # React Native Nitro WebRTC
 
-Chromium WebRTC M159 for React Native 0.88+, built on [Nitro Modules](https://nitro.margelo.com) v1. Peer connections, capture, DataChannels, audio routing, a Fabric video view, a browser-compatible API for web SDKs such as `mediasoup-client`, and DeepFilterNet3 noise suppression. Media stays native and never passes through JavaScript.
+Chromium WebRTC M159 for React Native 0.85+, built on stable [Nitro Modules](https://nitro.margelo.com) (`0.37.2+`). Peer connections, capture, DataChannels, audio routing, a Fabric video view, a browser-compatible API for web SDKs such as `mediasoup-client`, and DeepFilterNet3 noise suppression. Media stays native and never passes through JavaScript.
 
 | Package | What it is |
 | --- | --- |
@@ -13,12 +13,12 @@ Chromium WebRTC M159 for React Native 0.88+, built on [Nitro Modules](https://ni
 
 | | Version |
 | --- | --- |
-| React Native | `0.88` or newer, New Architecture (Fabric, bridgeless) |
-| `react-native-nitro-modules` | `1.0.0-alpha.nightly.138.g43e09c161101` or a newer v1 nightly |
-| iOS | 16.0 or newer. React Native's **Swift Package Manager** integration, Xcode with a Swift 6.4 toolchain |
-| Android | `minSdk 24`, `compileSdk 36`, NDK `29.0.14206865`, Android Gradle Plugin 9 |
+| React Native | `0.85` or newer, New Architecture (Fabric, bridgeless) — verified on RN `0.88.2` (Expo 58) & `0.89.1` |
+| `react-native-nitro-modules` | `>=0.37.2 <1.0.0` (latest stable Nitro Modules) |
+| iOS | 16.0 or newer, CocoaPods autolinking (`pod install`), Xcode 16+ |
+| Android | `minSdk 24`, `compileSdk 36`, NDK `29.0.14206865`, Android Gradle Plugin 8/9 |
 
-CocoaPods builds are not supported. Each package ships a `Package.swift`. The `.podspec` files are only discovery metadata for the React Native CLI.
+Each package ships compiled ESM JavaScript + `.d.ts` declarations in `dist/` and production CocoaPods `.podspec` files for iOS.
 
 ## Installation
 
@@ -30,7 +30,7 @@ bun add @scriptechn/react-native-nitro-webrtc-web-compat mediasoup-client
 bun add @scriptechn/react-native-nitro-webrtc-noise-suppression
 ```
 
-**iOS (SwiftPM).** No `pod install`. On the next iOS build, React Native's SwiftPM autolinking finds each package through the `swiftpmConfig` block in its `package.json`. It links the package at `ios/build/generated/autolinking/libs/<Name>`, using the names `NitroWebRTC`, `NitroWebRTCView` and `NitroWebRTCNoiseSuppression`. The binaries are fetched and verified by checksum on the first package resolution:
+**iOS (CocoaPods).** Run `pod install` (or `npx expo prebuild --platform ios`). React Native autolinking picks up `NitroWebRTC.podspec`, `NitroWebRTCView.podspec`, and `NitroWebRTCNoiseSuppression.podspec`. On first `pod install`, the podspecs download, SHA-256 verify, and cache the prebuilt XCFrameworks under `${HOME}/.cache/nitro-webrtc/` (with local overrides via `NITRO_WEBRTC_XCFRAMEWORK_PATH` and `NITRO_DEEPFILTERNET_XCFRAMEWORK_PATH`):
 
 - Chromium WebRTC `159.8154.2`, as `WebRTC.xcframework`.
 - DeepFilterNet3, as `DeepFilterNet.xcframework`.
@@ -141,7 +141,7 @@ if (isNativeNoiseSuppressionSupported(AudioSession) && suppressor.isReady) {
 }
 ```
 
-The processor is C++20, shared by iOS and Android. It runs at the engine's `DENOISE` audio stage. 8, 16, 24 and 32 kHz audio (Bluetooth HFP) is resampled to and from 48 kHz. On Android it links the core's **single** `libNitroWebRTCSPI.so` through Prefab, and on iOS the `NitroWebRTCSPI` SwiftPM product. There is never a second SPI registry. You can opt out at build time with `NITRO_DEEPFILTERNET_DISABLE=1` (iOS) or `-PnitroDeepFilterNetDisabled=true` (Android).
+The processor is C++20, shared by iOS and Android. It runs at the engine's `DENOISE` audio stage. 8, 16, 24 and 32 kHz audio (Bluetooth HFP) is resampled to and from 48 kHz. On Android it links the core's **single** `libNitroWebRTCSPI.so` through Prefab, and on iOS it links against the `NitroWebRTC` CocoaPod's single C SPI registry. There is never a second SPI registry. You can opt out at build time with `NITRO_DEEPFILTERNET_DISABLE=1` (iOS) or `-PnitroDeepFilterNetDisabled=true` (Android).
 
 ## Native plugins and CallKit: `NitroWebRTCSPI`
 
@@ -163,7 +163,7 @@ On iOS, hand CallKit's activated session straight to Chromium's `RTCAudioSession
 ```swift
 import AVFoundation
 import CallKit
-import NitroWebRTCSPI
+import NitroWebRTC
 
 final class CallProviderDelegate: NSObject, CXProviderDelegate {
   func provider(_ provider: CXProvider, didActivate audioSession: AVAudioSession) {
@@ -183,12 +183,10 @@ final class CallProviderDelegate: NSObject, CXProviderDelegate {
 }
 ```
 
-The plugin's `Package.swift` depends on the core as React Native's autolinking lays it out. Its `package.json` lists `"@scriptechn/react-native-nitro-webrtc"` in `swiftpmConfig.dependencies`:
+The plugin's `.podspec` declares a CocoaPods dependency on the core pod:
 
-```swift
-dependencies: [.package(name: "NitroWebRTC", path: "../NitroWebRTC")],
-// target dependency:
-.product(name: "NitroWebRTCSPI", package: "NitroWebRTC")
+```ruby
+s.dependency "NitroWebRTC"
 ```
 
 On Android, the Kotlin facade is `com.margelo.nitro.webrtc.spi.NitroWebRTCSPI`. It provides `listAudioTracks()`, `setAllLocalAudioEnabled()`, `setMicrophoneMute()`, `setSpeakerMute()`, `currentActivity` and more, through `implementation project(':scriptechn_react-native-nitro-webrtc')`. C/C++ plugins link the shared registry through Prefab:
@@ -204,7 +202,8 @@ Plugins also need `buildFeatures { prefab true }`, and must exclude `**/libNitro
 
 ```bash
 bun install
-bun run specs        # nitrogen for every native package (also refreshes the Package.swift nitrogen sections)
+bun run specs        # nitrogen (0.37.2) for every native package
+bun run build        # emit compiled ESM JS + .d.ts into dist/ for all 4 packages
 bun run typecheck    # each package, then the tests (tsconfig.test.json)
 bun run test         # JS tests, including mediasoup-client (Chrome111) against fake native HybridObjects
 bun run test:native  # host C/C++ tests for the SPI registry and the noise suppressor (ASan/UBSan)

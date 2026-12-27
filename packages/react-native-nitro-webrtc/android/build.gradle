@@ -48,9 +48,9 @@ def getExtOrIntegerDefault(name) {
 // Air-gapped CI and enterprise mirrors can replace the GitHub Releases download with:
 //   -PnitroWebRtcMavenCoord=com.example:libwebrtc:M159-e2ee
 // ---------------------------------------------------------------------------------------------
-def nitroWebRtcVersion = "159.8154.2"
+def nitroWebRtcVersion = "159.8154.3"
 def nitroWebRtcUrl = "https://github.com/qusaieilouti99/nitro-ui-webrtc-xcframework/releases/download/${nitroWebRtcVersion}/libwebrtc.aar"
-def nitroWebRtcSha256 = "4d809cb3d739e77bfeea141bd02615e7d13f7e2129d418b4e3774db3290158e1"
+def nitroWebRtcSha256 = "8affca270f541001fee7fed338c6050752a034ccff68bb73b7b3f9211d8c799e"
 def nitroShortSha = nitroWebRtcSha256.take(12)
 
 def nitroWebRtcAndroidDir = (buildscript.sourceFile ?: file(".")).parentFile

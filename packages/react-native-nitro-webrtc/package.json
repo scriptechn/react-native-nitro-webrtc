@@ -1,6 +1,6 @@
 {
   "name": "@scriptechn/react-native-nitro-webrtc",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Chromium WebRTC M159 for React Native 0.85+ (New Architecture) powered by Nitro Modules",
   "author": "Script Technical Solutions",
   "license": "MIT",

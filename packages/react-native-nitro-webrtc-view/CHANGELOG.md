@@ -1,5 +1,9 @@
 # @scriptechn/react-native-nitro-webrtc-view
 
+## 0.1.1
+
+- **Android: the video plays again after another screen covered it.** The view made a new video surface when it came back, and React Native never gave it a size, so it stayed blank.
+
 ## 0.1.0
 
 - **React Native 0.85+ port on stable Nitro Modules `0.37.2`.** Published as `@scriptechn/react-native-nitro-webrtc-view` with compiled ESM JavaScript + `.d.ts` (`dist/`). The view is a Nitro `HybridView` rendered with Fabric via `getHostComponent()`.

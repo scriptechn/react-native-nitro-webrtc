@@ -1,6 +1,6 @@
 {
   "name": "@scriptechn/react-native-nitro-webrtc-view",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Hardware-accelerated Fabric <RTCVideoView /> (AVSampleBufferDisplayLayer / EGL) for @scriptechn/react-native-nitro-webrtc",
   "author": "Script Technical Solutions",
   "license": "MIT",

@@ -12,7 +12,7 @@ Keeping them there means installing the library never clones build scripts or la
 
 | | |
 | --- | --- |
-| Engine release | `159.8154.2` |
+| Engine release | Android `159.8154.3`, iOS `159.8154.2` |
 | Chromium milestone | M159 |
 | Chromium branch | `branch-heads/8154` |
 | iOS artifact | `WebRTC.xcframework.zip`, with `WebRTC.dSYMs.zip` for symbolication |
@@ -42,8 +42,8 @@ let webRTCVersion: Version = "159.8154.2"
 ```
 
 ```groovy
-def nitroWebRtcVersion = "159.8154.2"
-def nitroWebRtcSha256 = "4d809cb3d739e77bfeea141bd02615e7d13f7e2129d418b4e3774db3290158e1"
+def nitroWebRtcVersion = "159.8154.3"
+def nitroWebRtcSha256 = "8affca270f541001fee7fed338c6050752a034ccff68bb73b7b3f9211d8c799e"
 ```
 
 At runtime, `WebRTCDebug.getStats().chromiumMilestone` returns `"M159"`.
@@ -54,7 +54,7 @@ At runtime, `WebRTCDebug.getStats().chromiumMilestone` returns `"M159"`.
 
 The core package declares the engine repository as a SwiftPM dependency. Xcode resolves it like any other package. The engine repository's own `Package.swift` declares the XCFramework as a binary target with a checksum, so SwiftPM refuses a download that does not match.
 
-Both platforms pin the exact same engine release version (verified in CI). Moving to a new patch or milestone is always an explicit change in this repository.
+Both platforms pin the same milestone and branch. The patch number can differ when a release changes one platform only, as `159.8154.3` does for Android. Moving to a new patch or milestone is always an explicit change in this repository.
 
 Only the core links the engine. The other packages build against `NitroWebRTCSPI`, which has no Chromium types in it.
 
@@ -102,13 +102,15 @@ The engine is a normal SwiftPM dependency, so SwiftPM's dependency mirroring app
 
 Very little, on purpose.
 
-The engine is built from the upstream release branch. The media pipeline, ICE, DTLS, SRTP, SCTP and every codec are exactly what Chromium ships. Three small scripts in the engine repository add entry points to the platform SDK wrappers only: `patches/apply-ios-bridge-hooks.py`, `patches/apply-android-bridge-hooks.py` and `patches/apply-audio-bridge-hooks.py`.
+The engine is built from the upstream release branch. The media pipeline, ICE, DTLS, SRTP, SCTP and every codec are exactly what Chromium ships. Four small scripts in the engine repository add entry points to the platform SDK wrappers only: `patches/apply-ios-bridge-hooks.py`, `patches/apply-android-bridge-hooks.py`, `patches/apply-audio-bridge-hooks.py` and `patches/apply-android-simulcast-hooks.py`.
 
 | Hook | Lets native code outside the engine | In engine release |
 | --- | --- | --- |
 | Frame cryptor bridge (`NWC1`) | Supply a frame encryptor and decryptor for a sender or receiver | `159.8154.1` and newer |
 | Encoded frame transformer bridge (`NWT1`) | Supply a transformer that sees each encoded frame with its codec metadata | `159.8154.1` and newer |
 | Audio processing bridge (`NWA1`) | Process captured audio after echo cancellation, and observe capture and playout | `159.8154.2` and newer |
+
+The fourth script adds a Java class, `org.webrtc.SimulcastVideoEncoder` (Android, `159.8154.3` and newer), which runs one hardware encoder for each video size.
 
 All three bridges are plain C structs with a magic number and a version. No C++ type crosses the boundary. That is what allows the encryption and noise suppression packages to be compiled separately, with their own toolchains, and still plug into the engine. The struct layouts are in [`packages/react-native-nitro-webrtc/spi/c/include/NitroWebRTCSPI`](../packages/react-native-nitro-webrtc/spi/c/include/NitroWebRTCSPI), and [ARCHITECTURE.md](../ARCHITECTURE.md#the-plugin-interface-nitrowebrtcspi) explains how they reach the engine.
 

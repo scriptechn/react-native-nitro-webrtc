@@ -18,7 +18,6 @@ import java.lang.reflect.Method
 import java.util.concurrent.ScheduledFuture
 import java.util.concurrent.TimeUnit
 import org.webrtc.DefaultVideoDecoderFactory
-import org.webrtc.DefaultVideoEncoderFactory
 import org.webrtc.EglBase
 import org.webrtc.PeerConnectionFactory
 import org.webrtc.VideoFrame
@@ -1472,7 +1471,7 @@ object WebRTCEngine {
         }
 
         val sharedContext = eglBase.eglBaseContext
-        val encoderFactory = DefaultVideoEncoderFactory(sharedContext, true, true)
+        val encoderFactory = SimulcastEncoderFactory(sharedContext)
         val decoderFactory = DefaultVideoDecoderFactory(sharedContext)
         val audioDeviceModule = JavaAudioDeviceModule.builder(ctx)
           .setUseHardwareAcousticEchoCanceler(true)

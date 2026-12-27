@@ -73,6 +73,16 @@ function assertNoProtocolLeaks(pkgName, pkgJson) {
   }
 }
 
+/** Whether this exact version is on npm already, so a release can leave out packages that did not change. */
+function isPublished(name, version) {
+  try {
+    return run('npm', ['view', `${name}@${version}`, 'version'], { capture: true }).trim() === version
+  } catch (error) {
+    if (`${error.stdout}${error.stderr}`.includes('E404')) return false
+    throw error
+  }
+}
+
 if (!skipBuild) {
   console.log('[publish-npm] Running workspace build...')
   run('bun', ['run', 'build'])
@@ -151,10 +161,14 @@ try {
   }
 
   for (const item of tarballs) {
+    if (isPublished(item.name, item.version)) {
+      console.log(`[publish-npm] ${item.name}@${item.version} is on npm already, skipped.`)
+      continue
+    }
     console.log(`[publish-npm] Publishing ${item.name}@${item.version} to npm (--access public)...`)
     run('npm', ['publish', item.tgzPath, '--access', 'public'])
   }
-  console.log('[publish-npm] All 4 packages published successfully.')
+  console.log('[publish-npm] All 4 packages are on npm.')
 } finally {
   fs.rmSync(tmpDir, { recursive: true, force: true })
 }

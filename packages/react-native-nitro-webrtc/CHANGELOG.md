@@ -1,5 +1,10 @@
 # @scriptechn/react-native-nitro-webrtc
 
+## 0.1.1
+
+- **Android: H264 and VP8 are sent in every size asked for.** A hardware encoder makes one size, so a camera with three encodings sent only the first, at full size. One encoder now runs per encoding, on devices that can run three at a time. Others keep sending one size. Sizes are rounded down to a multiple of 16, for example 320×176, by cropping the edges.
+- **Android engine `159.8154.3`.** It adds the simulcast encoder this needs. iOS has no changes and stays on `159.8154.2`.
+
 ## 0.1.0
 
 - **React Native 0.85+ port on stable Nitro Modules `0.37.2`.** Published as `@scriptechn/react-native-nitro-webrtc` on stable `react-native-nitro-modules@0.37.2` (`>=0.37.2 <1.0.0`), compatible with consumer apps using Nitro `0.37.x` libraries (such as `react-native-unistyles`) on Expo 58 / React Native `0.88.2` and React Native `0.89.1`.

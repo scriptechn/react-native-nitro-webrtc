@@ -8,6 +8,7 @@ import android.os.Handler
 import android.os.Looper
 import android.view.Gravity
 import android.view.TextureView
+import android.view.View
 import android.widget.FrameLayout
 import com.margelo.nitro.webrtc.spi.NitroRegistrationToken
 import com.margelo.nitro.webrtc.spi.NitroVideoFrame
@@ -284,6 +285,7 @@ internal class RTCVideoHostView(context: Context) : FrameLayout(context), NitroV
               0,
               LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT, Gravity.CENTER)
             )
+            layoutVideoView(tv)
           }
 
           AndroidRenderMode.SURFACE -> {
@@ -301,10 +303,27 @@ internal class RTCVideoHostView(context: Context) : FrameLayout(context), NitroV
               0,
               LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT, Gravity.CENTER)
             )
+            layoutVideoView(sv)
           }
         }
       }
     }
+  }
+
+  /**
+   * React Native lays this view out only when its own size changes and ignores `requestLayout()`.
+   * A video view added later, for example when the screen comes back to the front, would keep
+   * a size of 0 and stay blank.
+   */
+  private fun layoutVideoView(view: View) {
+    if (width <= 0 || height <= 0) return
+    view.measure(
+      MeasureSpec.makeMeasureSpec(width, MeasureSpec.EXACTLY),
+      MeasureSpec.makeMeasureSpec(height, MeasureSpec.EXACTLY)
+    )
+    val left = (width - view.measuredWidth) / 2
+    val top = (height - view.measuredHeight) / 2
+    view.layout(left, top, left + view.measuredWidth, top + view.measuredHeight)
   }
 
   private fun teardownSession(markDisposed: Boolean) {
